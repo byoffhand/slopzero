@@ -94,11 +94,11 @@
   const REACH = 0.13;
   /* Each chosen colour takes the place whose lightness suits it, so the set keeps the light and dark it was designed with. What is left over
      follows the chosen hues, except that a single colour keeps the designer's accents for company. Then every pair that could be read against each other still can. */
-  /* `ground` is the place that covers most of the sheet, or -1 when the style fades its background almost to white */
-  V.dress = function (set, mine, ground = 0) {
-    const old = leaves(set), ink = Array.isArray(set) ? set[1] : set.ink, P = Object.fromEntries(old.map((h) => [h, polar(h)])), map = {}, exact = new Set(); let cost = 0;
-    mine.forEach((u, i) => { const p = polar(u); let best = null; for (const h of old) { if (map[h] || h === '#ffffff' && p[0] < 0.97) continue; const q = P[h], bg = h === old[ground]; let s = Math.abs(p[0] - q[0]) * (bg ? 1.15 : 1) + (p[1] > 0.05 && q[1] < 0.035 && !bg ? 0.1 : 0) + (h === ink && p[1] > 0.05 ? 0.08 : 0) + (h === old[0] && ground < 0 ? 0.4 : bg ? (i === 0 ? -0.2 : 0.05) : 0) + (mine.length === 1 ? Math.min(0.3, apart(u, h)) * 0.5 : 0); if (!best || s < best.s) best = { h, s }; }
-      if (!best) return; const q = P[best.h], far = best.h === old[ground] && i === 0 ? REACH * 1.5 : REACH, L = Math.min(q[0] + far, Math.max(q[0] - far, p[0])); map[best.h] = Math.abs(L - p[0]) < 1e-6 ? u : show(L, p[1], p[2]); if (map[best.h] === u) exact.add(best.h); cost += (best.s + Math.abs(L - p[0]) * 3) / (1 + i * 0.6); });
+  /* `ground` names the places that cover most of the sheet: usually the first, none at all when the style fades its background almost to white */
+  V.dress = function (set, mine, ground = [0]) {
+    const old = leaves(set), wide = ground.map((i) => old[i] && (Array.isArray(set) ? set[i] : old[i])), /* in the longer sets the last two places only colour small parts of drawings */ flat = Array.isArray(set) && set.length > 5, minor = Array.isArray(set) ? set.slice(5).filter((h) => !set.slice(0, 5).includes(h)) : [], ink = Array.isArray(set) ? set[1] : set.ink, P = Object.fromEntries(old.map((h) => [h, polar(h)])), map = {}, exact = new Set(); let cost = 0;
+    mine.forEach((u, i) => { const p = polar(u); let best = null; for (const h of old) { if (map[h] || h === '#ffffff' && p[0] < 0.97) continue; const q = P[h], bg = wide.includes(h); let s = Math.abs(p[0] - q[0]) * (bg ? 1.15 : 1) + (p[1] > 0.05 && q[1] < 0.035 && !bg ? 0.1 : 0) + (h === ink && p[1] > 0.05 ? 0.08 : 0) + (h === old[0] && !wide.length ? 0.4 : bg ? (i === 0 ? -0.2 : 0.05) : 0) + (minor.includes(h) ? (i === 0 ? 0.4 : 0.15) : 0) + (mine.length === 1 ? Math.min(0.3, apart(u, h)) * 0.5 : 0); if (!best || s < best.s) best = { h, s }; }
+      if (!best) return; const q = P[best.h], far = wide.includes(best.h) && i === 0 ? REACH * (flat ? 2.6 : 1.5) : REACH, L = Math.min(q[0] + far, Math.max(q[0] - far, p[0])); map[best.h] = Math.abs(L - p[0]) < 1e-6 ? u : show(L, p[1], p[2]); if (map[best.h] === u) exact.add(best.h); cost += (best.s + Math.abs(L - p[0]) * 3) / (1 + i * 0.6); });
     const U = mine.map(polar), lead = U.slice().sort((a, b) => b[1] - a[1])[0], used = U.map(() => 0);
     for (const h of old) { if (map[h]) continue; const [L, c, t] = P[h];
       if (h === '#ffffff' || (mine.length === 1 && c > 0.05 && L > 0.3 && L < 0.93 && h !== old[0])) { map[h] = h; continue; }
@@ -106,7 +106,7 @@
       const order = U.map((u, i) => [Math.abs(u[0] - L) + used[i] * 0.22 + (u[1] < 0.03 ? 0.15 : 0), i]).sort((a, b) => a[0] - b[0]); let pick = null;
       for (const [, i] of order) for (const d of [0, 0.08, -0.08]) { const v = show(L + d, Math.min(c, U[i][1] * 1.05), U[i][2]); if (!pick && old.every((o) => !map[o] || apart(o, h) < 0.12 || apart(map[o], v) > 0.07)) { pick = v; used[i]++; } }
       map[h] = pick || show(L, Math.min(c, U[order[0][1]][1]), U[order[0][1]][2]); }
-    for (let r = 0; r < 4; r++) for (let i = 0; i < old.length; i++) for (let j = i + 1; j < old.length; j++) { const a = old[i], b = old[j], was = C.contrast(a, b); if (was < 2.9) continue; const need = Math.min(was, i === 0 ? (b === ink ? 6 : 4.2) : 3.05); if (C.contrast(map[a], map[b]) >= need) continue;
+    for (let r = 0; r < 4; r++) for (let i = 0; i < old.length; i++) for (let j = i + 1; j < old.length; j++) { const a = old[i], b = old[j], was = C.contrast(a, b); if (was < 2.9 || (flat && a !== ink && b !== ink)) continue; /* those longer sets outline everything, so only the ink has to stand clear */ const need = Math.min(was, i === 0 ? (b === ink ? 6 : 4.2) : 3.05); if (C.contrast(map[a], map[b]) >= need) continue;
       const m = i === 0 || (exact.has(a) && !exact.has(b)) ? b : exact.has(b) ? a : b, o = m === a ? b : a;
       /* one moves away first, and the other only if that isn't enough */
       for (const [x, y] of [[m, o], [o, m]]) { const dir = P[x][0] > P[y][0] ? 1 : -1, q = polar(map[x]), held = map[x]; for (let k = 0; k < 40 && C.contrast(map[a], map[b]) < need && q[0] > 0 && q[0] < 1; k++) { q[0] += dir * 0.02; map[x] = show(...q); } if (exact.has(x) && map[x] !== held) cost += 0.2; } }

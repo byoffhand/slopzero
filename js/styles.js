@@ -262,7 +262,7 @@
   }
 
   /* 8. Overprint: large plain shapes in transparent inks, with a strict grid of type */
-  styles.overprint = { name: 'Overprint', ground: -1, palettes: ['linen', 'cyanotype', 'bone', 'rosewood', 'mint', 'lemon', 'sky', 'lilac', 'brick'], make(d, R, p, seed) {
+  styles.overprint = { name: 'Overprint', ground: [], palettes: ['linen', 'cyanotype', 'bone', 'rosewood', 'mint', 'lemon', 'sky', 'lilac', 'brick'], make(d, R, p, seed) {
     /* codes chosen by hand keep their drawing. Among the rest, half of the plain circles and arches stay, and new drawings take the place of everything else */
     const mode = R.art.i(0, 3), q0 = SZ.rng(`${seed}:overprint:new-pick`), stay = ['x739', 'gdjm', 'rewr', 'tbd3', 'j264', '42dd'].includes(seed) || (mode % 3 === 0 && q0.chance(0.5)), kind = stay ? '' : q0.pick(['giant', 'rings', 'petals', 'nested', 'grids']), night = !stay && q0.chance(0.22), bleed = kind === 'giant' || kind === 'rings'; if (night) return dotted(d, R, p);
     const L = lines(d), bg = C.L(p.bg) > 0.86 ? p.bg : C.mix(p.bg, '#fffdf6', 0.72), ink = C.on(bg, [p.dark], 7), tf = R.type.pick(['schibsted', 'schibsted', 'bricolage', 'bricolage', 'archivo', 'archivo', 'sofia', 'sofia', 'league', 'bodoni']), sf = 'schibstedm', M = 58, tight = tf === 'league' || tf === 'sofia', inks = R.colour.shuffle([p.a, p.c, p.b, p.bg].filter((c) => C.contrast(c, bg) > 1.35 && c !== ink)); while (inks.length < 3) inks.push(C.shift(inks[0] || p.a, 0.12 * (SZ.tones.now ? inks.length : 1), 0, SZ.tones.now ? 0 : 70 * inks.length));
