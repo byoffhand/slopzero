@@ -1,7 +1,8 @@
-/* The saved, paste, copy and compare panels. `page` is the maker: now() gives the poster on show, use() changes it, draw() makes one. */
+/* The saved, paste, share and compare panels. `page` is the maker: now() gives the poster on show, use() changes it, draw() makes one. */
 (function () {
   const SZ = (window.SZ = window.SZ || {});
   const HEART = '<svg class="heart" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.500 12 2.500 8.400 2.500 5.500 4.700 3.500 7.300 3.500c2 0 3.700 1.100 4.700 3 1-1.900 2.700-3 4.700-3 2.600 0 4.800 2 4.800 4.900 0 3.600-2.500 7.100-9.500 12.100z"/></svg>';
+  const ARROW = '<svg class="heart" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round"><path d="M12 15V3M7.5 7 12 2.500 16.500 7M8 10.500H5.500V21.500h13V10.500H16"/></svg>';
   const $ = (id) => document.getElementById(id);
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const button = (text, onclick, cls) => make('button', { type: 'button', textContent: text, onclick, className: cls || '' });
@@ -11,6 +12,8 @@
     const stack = [], top = () => stack[stack.length - 1] || document.body;
     const panel = (id, name) => { const d = make('dialog', { id, className: 'panel' }), h = make('h2', { textContent: name, id: id + '-h' }), tools = make('div', { className: 'tools' }), body = make('div', { className: 'body' });
       d.setAttribute('aria-labelledby', h.id); d.append(make('header', {}, h, tools, button('Close', () => d.close(), 'shut')), body); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.addEventListener('close', () => { stack.splice(stack.indexOf(d), 1); top().append(toast); }); document.body.append(d); return { d, body, tools, h, open: () => { stack.push(d); d.showModal(); } }; };
+
+    const fetchAway = (blob, name) => { const a = make('a', { href: URL.createObjectURL(blob), download: name }); top().append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
 
     /* ---------- a short message, with a way back ---------- */
     let gone; const toast = make('div', { id: 'toast', role: 'status' });
@@ -30,13 +33,23 @@
     const drop = (its) => { const before = K.all().saved; K.remove(its); refresh(); return () => { K.set(before); refresh(); if (shelf.d.open) draw(); }; };
 
     /* ---------- copy ---------- */
-    const copy = panel('copy', 'Copy this poster');
     const put = async (text, box) => { try { await navigator.clipboard.writeText(text); say('Copied.'); return; } catch { /* falls through to the older way */ } if (box) { box.focus(); box.select(); } else { box = make('textarea', { value: text, className: 'off' }); top().append(box); box.select(); }
       let ok = false; try { ok = document.execCommand('copy'); } catch { /* no copying here */ } if (box.className === 'off') box.remove(); say(ok ? 'Copied.' : 'This browser blocked copying. Select the text and copy it yourself.'); };
-    const openCopy = () => { const it = page.now(), framed = window.self !== window.top, rows = [['The design', 'The style and shuffle. It works with anyone’s words.', code(it), true], ['A link to the design', 'Opens the maker on this design.', K.link(location.href, it.s, it.c), !framed], ['A link to the whole poster', 'Includes everything you typed, so anyone with the link can read it.', K.link(location.href, it.s, it.c, it.w), !framed]];
-      const art = make('div', { className: 'art' }); art.innerHTML = page.draw(it.s, it.c, null);
-      const list = make('div', { className: 'ways' }); rows.forEach(([h, p, v, on]) => { const box = make('input', { value: v, readOnly: true, disabled: !on }), b = button('Copy', () => put(v, box), h === 'The design' ? 'main' : ''); box.setAttribute('aria-label', h); b.setAttribute('aria-label', `Copy ${h.toLowerCase()}`); b.disabled = !on; box.onfocus = () => box.select(); list.append(make('section', {}, make('h3', { textContent: h }), make('p', { textContent: on ? p : 'Links work once this page is open at its own address, not inside another page.' }), make('div', { className: 'line' }, box, b))); });
-      copy.body.replaceChildren(make('div', { className: 'two' }, art, list)); copy.open(); };
+
+    /* ---------- share: the poster as an image, or as a link ---------- */
+    const picture = async (svg, w = 1800, h = 2400) => { const box = new DOMParser().parseFromString(svg, 'text/html').querySelector('svg'); box.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); box.setAttribute('width', w); box.setAttribute('height', h);
+      const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(box)); await img.decode();
+      const c = make('canvas', { width: w, height: h }); c.getContext('2d').drawImage(img, 0, 0, w, h); return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('no image'))), 'image/png')); };
+    const share = panel('share', 'Share this poster'); let turn = 0;
+    const openShare = () => { const it = page.now(), me = ++turn, framed = window.self !== window.top, art = make('div', { className: 'art' }), svg = page.draw(it.s, it.c, null); art.innerHTML = svg;
+      const send = button('Share image', null, 'main'), down = button('Download image'), ways = make('div', { className: 'ways' }, make('section', {}, make('h3', { textContent: 'An image' }), make('p', { textContent: 'A PNG for messages, email and social posts.' }), make('div', { className: 'line' }, send, down))); send.disabled = down.disabled = true; send.hidden = !navigator.canShare;
+      [['A link to the poster', 'Includes everything you typed, so anyone with the link can read it.', K.link(location.href, it.s, it.c, it.w)], ['A link to the design', 'Opens this design with sample text, ready for someone else’s.', K.link(location.href, it.s, it.c)]].forEach(([h, p, v]) => { const box = make('input', { value: v, readOnly: true, disabled: framed }), b = button('Copy link', () => put(v, box)); box.setAttribute('aria-label', h); b.setAttribute('aria-label', `Copy ${h.toLowerCase()}`); b.disabled = framed; box.onfocus = () => box.select();
+        ways.append(make('section', {}, make('h3', { textContent: h }), make('p', { textContent: framed ? 'Links work once this page is open at its own address, not inside another page.' : p }), make('div', { className: 'line' }, box, b))); });
+      share.body.replaceChildren(make('div', { className: 'two' }, art, ways)); share.open();
+      const name = `${it.w.title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'poster'}-${code(it).toLowerCase()}.png`;
+      /* the image is ready before the press, because a browser only opens its share menu straight after one */
+      picture(svg).then((blob) => { if (me !== turn) return; const file = new File([blob], name, { type: 'image/png' }); down.disabled = false; down.onclick = () => { fetchAway(blob, name); say('Downloading the image.'); };
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { send.disabled = false; send.onclick = async () => { try { await navigator.share({ files: [file], title: it.w.title }); } catch (e) { if (e.name !== 'AbortError') say('The share menu didn’t open here. Download the image instead.'); } }; } else { send.hidden = true; down.className = 'main'; } }).catch(() => { if (me === turn) say('The image couldn’t be made. Close this and try again.'); }); };
 
     /* ---------- compare ---------- */
     const side = panel('compare', 'Compare');
@@ -61,7 +74,7 @@
     /* ---------- saved ---------- */
     const shelf = panel('shelf', 'Saved posters'); let only = '', mine = false, picked = new Set();
     const file = make('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { const f = file.files[0]; file.value = ''; if (!f) return; const before = K.all().saved, r = f.size < 2e7 ? K.restore(await f.text()) : null; if (!r) { say('That isn’t a Slop Zero backup, so nothing changed.'); return; } refresh(); draw(); kept(r.added ? `Added ${r.added} from the backup.` : 'Everything in that backup was already here.', () => { K.set(before); refresh(); draw(); }); } });
-    const backup = () => { const a = make('a', { href: URL.createObjectURL(new Blob([K.backup()], { type: 'application/json' })), download: 'slopzero-saved.json' }); shelf.d.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
+    const backup = () => fetchAway(new Blob([K.backup()], { type: 'application/json' }), 'slopzero-saved.json');
     const saveOut = button('Back up', backup); shelf.tools.prepend(button('Paste codes', () => openPaste()), saveOut, button('Restore', () => file.click()), file);
     const bar = make('div', { className: 'bar' }); shelf.d.append(bar);
     const words = (it) => (mine ? it.w || null : null);
@@ -79,7 +92,7 @@
       if (recent.length) { const row = make('div', { className: 'recent' }); recent.forEach((it) => row.append(make('div', {}, thumb(it, null, () => use(it, null)), make('p', { className: 'code', textContent: code(it) })))); out.push(make('h3', { textContent: 'Recent shuffles, kept automatically' }), row); }
       shelf.body.replaceChildren(...out); drawBar(); };
 
-    $('saved').onclick = () => { only = ''; picked.clear(); draw(); shelf.open(); }; $('copy-it').onclick = openCopy; $('paste-it').onclick = () => openPaste();
+    $('saved').onclick = () => { only = ''; picked.clear(); draw(); shelf.open(); }; $('copy-it').onclick = () => put(code(page.now())); $('share-it').innerHTML = ARROW + 'Share'; $('share-it').onclick = openShare; $('paste-it').onclick = () => openPaste();
     $('save').onclick = () => { const it = page.now(); if (K.isSaved(it)) say('Removed from Saved.', drop([it])); else { const r = keep([{ ...it, n: it.w.title }]); kept(r.full ? 'Saved, but the list is full at 500, so the oldest was dropped.' : 'Saved.'); } };
     window.addEventListener('storage', () => { picked.clear(); refresh(); if (shelf.d.open) draw(); });
     return { refresh, openPaste };
