@@ -120,7 +120,7 @@
       if (sc <= 0) continue;
       let score = Math.min(h, o.maxH) / o.maxH * (sc < 1 ? Math.pow(sc, 1.6) : 1) - Math.max(0, ratio - (o.ratio || 2)) * 0.18;
       for (const l of lines) if (lonely(l)) score -= 0.7;
-      lines.slice(0, -1).forEach((l) => { if (dangling(l)) score -= 0.35; });
+      lines.slice(0, -1).forEach((l) => { if (dangling(l)) score -= /[+&]$/.test(l) ? 0.9 : 0.35; });
       if (!best || score > best.score) best = { score, sc, lines, gs, ss: ss.map((s) => s * sc) };
     }
     let y = o.y; const items = best.lines.map((l, i) => { const t = SZ.text(l, { font: o.font, size: best.ss[i] * 100, track: o.track, x: o.x, y, top: true, anchor: o.anchor, fill: o.fill }); y = t.y2 + gap; return t; });
@@ -142,7 +142,7 @@
       const wmax = Math.max(...gs.map((g) => g.w)); let s = Math.min(o.width / wmax, (o.maxSize || 1e9) / 100);
       const top = -gs[0].y1, bot = gs[k - 1].y2, h = (top + bot + (k - 1) * lead * 100) * s;
       if (h > o.maxH) s *= o.maxH / h;
-      let score = s * (1 - 0.02 * k); for (const l of lines) if (lonely(l)) score *= 0.7; lines.slice(0, -1).forEach((l) => { if (dangling(l)) score *= 0.8; });
+      let score = s * (1 - 0.02 * k); for (const l of lines) if (lonely(l)) score *= 0.7; lines.slice(0, -1).forEach((l) => { if (dangling(l)) score *= /[+&]$/.test(l) ? 0.5 : 0.8; });
       if (!best || score > best.score) best = { score, lines, s, top, lead };
     }
     const base = o.y + best.top * best.s;

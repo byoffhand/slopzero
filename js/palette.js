@@ -24,6 +24,7 @@
     sky: ['#a9d2ea', '#16283f', '#ee4e2d', '#fdf7e8', '#f2b632'],
     lemon: ['#f4e04d', '#16171c', '#2456d6', '#ffffff', '#ee5532'],
     brick: ['#f0e4cf', '#8c2318', '#c93a22', '#d9b77c', '#2c211b'],
+    dusk: ['#f0dcc4', '#2b1b3a', '#e2603a', '#f4b07c', '#4d8a94'],
     carbon: ['#141414', '#f2efe6', '#b7e63c', '#7d7d78', '#ffffff'],
   };
   SZ.palettes = Object.keys(sets);

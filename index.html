@@ -30,7 +30,8 @@ figure{margin:0}
 figcaption{display:flex;align-items:center;gap:8px;margin-top:16px}
 figcaption div{flex:1}
 figcaption h2{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
-.code{font:14px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+.code{display:block;width:9ch;margin:2px 0 0 -6px;padding:2px 5px;border:1px solid transparent;border-radius:5px;background:none;font:16px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-transform:uppercase}.code:hover{border-color:var(--rule)}.code:focus{outline:2px solid var(--amber);color:var(--fg)}
+#views{display:flex;gap:6px;margin-top:20px}[hidden]{display:none!important}
 dialog{border:0;padding:0;background:none;max-width:none;max-height:none;margin:auto}
 dialog::backdrop{background:rgb(20 19 17/.86)}
 dialog .big{height:min(calc(100dvh - 110px),calc((100vw - 32px)*4/3));aspect-ratio:3/4}
@@ -44,7 +45,8 @@ dialog button{background:#E6E0D4;color:#1C1B19}dialog button:hover{background:#f
 <body>
 <header class="wrap">
 <h1>Nine poster styles</h1>
-<p>Pick a text, then shuffle. Click a poster to see it large. The code under each one recreates it exactly, so you can use it to say which posters work and which don’t.</p>
+<p>Pick a text, then shuffle. Click a poster to see it large. The code under each one recreates it, and you can type a code to bring a poster back.</p>
+<div id="views" role="group" aria-label="View"><button data-id="styles" aria-pressed="true">All nine styles</button><button data-id="picks" aria-pressed="false">Your picks</button></div>
 </header>
 <div class="bar"><div class="wrap"><div class="texts" id="texts" role="group" aria-label="Sample text"></div><button class="main" id="all">Shuffle all</button></div></div>
 <main class="wrap" id="grid"><p id="status">Loading typefaces…</p></main>
@@ -58,33 +60,46 @@ dialog button{background:#E6E0D4;color:#1C1B19}dialog button:hover{background:#f
 <script>
 {
   const SZ = window.SZ, $ = (id) => document.getElementById(id), names = Object.keys(SZ.styles);
-  const faces = 'grenze pirata unifrak germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian spectral'.split(' ');
-  const start = { engraved: 'M', sunrise: 'K', incline: 'R', headliner: 'R', cutout: 'M', archway: 'W', folk: 'W', overprint: 'R', glow: 'K' };
-  const past = {}; names.forEach((n) => (past[n] = [start[n]]));
-  let text = SZ.examples[0], open = null;
+  const faces = 'grenze pirata unifrak germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian spectral dmserif'.split(' ');
+  const start = { engraved: 'L33L', sunrise: '5WDN', incline: 'VLT9', headliner: 'BPYC', cutout: '8HCF', archway: 'HXXS', folk: 'UKNF', overprint: 'X739', glow: 'AF62' };
+  const picks = 'engraved L33L,engraved HH58,engraved BMQK,sunrise 5WDN,incline VLT9,incline KQPK,headliner BPYC,headliner R3XY,headliner VKF7,cutout 8HCF,cutout EQMP,archway JXTK,archway BCEB,archway HXXS,folk X7WA,folk UKNF,folk P76G,folk DT47,overprint X739,overprint GDJM,overprint REWR,overprint TBD3,glow 4V6P,glow 6G7X,glow UTE4,glow AF62,glow VJ3C,glow YZDX'.split(',').map((q) => q.split(' '));
+  const views = { styles: names.map((n) => ({ style: n, past: [start[n]] })), picks: picks.map(([style, c]) => ({ style, past: [c] })) };
+  let text = SZ.examples[0], view = 'styles', open = null;
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const code = () => Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
-  const seed = (n) => past[n][past[n].length - 1];
-  const draw = (n) => {
-    const f = $('f-' + n), svg = SZ.make(n, text, seed(n).toLowerCase()).svg;
-    f.querySelector('.poster').innerHTML = svg;
-    f.querySelector('.poster').setAttribute('aria-label', `Open ${SZ.styles[n].name} poster, ${text.title}`);
-    f.querySelector('.code').textContent = seed(n);
-    f.querySelector('.back').disabled = past[n].length < 2;
-    if (open === n) { $('big').innerHTML = SZ.make(n, text, seed(n).toLowerCase()).svg; $('vback').disabled = past[n].length < 2; }
+  const last = (it) => it.past[it.past.length - 1], name = (it) => SZ.styles[it.style].name;
+  const draw = (it) => {
+    const f = it.el, svg = () => SZ.make(it.style, text, last(it).toLowerCase()).svg;
+    f.querySelector('.poster').innerHTML = svg();
+    f.querySelector('.poster').setAttribute('aria-label', `Open ${name(it)} poster, ${text.title}`);
+    f.querySelector('.code').value = last(it);
+    f.querySelector('.back').disabled = it.past.length < 2;
+    if (open === it) { $('big').innerHTML = svg(); $('vback').disabled = it.past.length < 2; }
   };
-  const shuffle = (n) => { past[n].push(code()); draw(n); }, back = (n) => { if (past[n].length > 1) { past[n].pop(); draw(n); } };
-  const pick = (t) => { text = t; document.querySelectorAll('#texts button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === t.id)); names.forEach(draw); };
+  const go = (it, c) => { it.past.push(c); draw(it); }, shuffle = (it) => go(it, code()), back = (it) => { if (it.past.length > 1) { it.past.pop(); draw(it); } };
+  const show = () => {
+    $('grid').innerHTML = '';
+    document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === view));
+    document.querySelectorAll('#texts button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === text.id));
+    $('all').hidden = view !== 'styles';
+    views[view].forEach((it) => {
+      const f = (it.el = document.createElement('figure')), nm = name(it);
+      f.innerHTML = `<button class="poster"></button><figcaption><div><h2>${nm}</h2><input class="code" aria-label="${nm} code" maxlength="12" spellcheck="false" autocomplete="off"></div><button class="back" aria-label="Previous ${nm}">Back</button><button class="next" aria-label="Shuffle ${nm}">Shuffle</button></figcaption>`;
+      f.querySelector('.next').onclick = () => shuffle(it); f.querySelector('.back').onclick = () => back(it);
+      f.querySelector('.poster').onclick = () => { open = it; draw(it); $('view').showModal(); };
+      f.querySelector('.code').onchange = (e) => { const c = e.target.value.trim().toUpperCase(); if (c && c !== last(it)) go(it, c); else e.target.value = last(it); };
+      $('grid').append(f); draw(it);
+    });
+  };
   SZ.load(Object.fromEntries(faces.map((f) => [f, `fonts/${f}.woff`]))).then(() => {
     $('texts').innerHTML = SZ.examples.map((e) => `<button data-id="${e.id}">${e.label}</button>`).join('');
-    $('grid').innerHTML = names.map((n) => `<figure id="f-${n}"><button class="poster"></button><figcaption><div><h2>${SZ.styles[n].name}</h2><span class="code"></span></div><button class="back" aria-label="Previous ${SZ.styles[n].name}">Back</button><button class="next" aria-label="Shuffle ${SZ.styles[n].name}">Shuffle</button></figcaption></figure>`).join('');
-    names.forEach((n) => { const f = $('f-' + n); f.querySelector('.next').onclick = () => shuffle(n); f.querySelector('.back').onclick = () => back(n); f.querySelector('.poster').onclick = () => { open = n; draw(n); $('view').showModal(); }; });
-    $('texts').onclick = (e) => { const b = e.target.closest('button'); if (b) pick(SZ.examples.find((x) => x.id === b.dataset.id)); };
-    $('all').onclick = () => names.forEach(shuffle);
+    $('texts').onclick = (e) => { const b = e.target.closest('button'); if (b) { text = SZ.examples.find((x) => x.id === b.dataset.id); show(); } };
+    $('views').onclick = (e) => { const b = e.target.closest('button'); if (b) { view = b.dataset.id; show(); } };
+    $('all').onclick = () => views.styles.forEach(shuffle);
     $('vnext').onclick = () => shuffle(open); $('vback').onclick = () => back(open); $('vclose').onclick = () => $('view').close();
     $('view').onclose = () => { open = null; $('big').innerHTML = ''; };
     $('view').onclick = (e) => { if (e.target === $('view')) $('view').close(); };
-    pick(text);
+    show();
   }).catch((e) => { $('status').textContent = 'The typefaces didn’t load. Refresh the page to try again.'; console.error(e); });
 }
 </script>
