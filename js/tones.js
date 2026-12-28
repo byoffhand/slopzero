@@ -75,6 +75,10 @@
     const list = out.filter((c, i) => out.findIndex((o) => o.hex === c.hex) === i); return { list: list.slice(0, V.MOST), over: list.slice(V.MOST), odd: [...new Set(odd)] };
   };
 
+  /* the plainest name for a colour, for people who can't see it or want to say it */
+  const PLAIN = 'red orange yellow green blue purple pink brown black white grey teal navy cream mint coral mustard burgundy sky lilac peach olive charcoal sand rust plum forest blush'.split(' ');
+  V.call = (h) => PLAIN.map((k) => [apart(h, names[k]), k]).sort((a, b) => a[0] - b[0])[0][1];
+
   /* ---------- a photo, as pixels: the most widespread colour first, then the ones that stand out ---------- */
   V.sample = function (px) {
     const bins = new Map(); for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 128) continue; const k = (px[i] >> 4) * 256 + (px[i + 1] >> 4) * 16 + (px[i + 2] >> 4), b = bins.get(k) || [0, 0, 0, 0]; b[0] += px[i]; b[1] += px[i + 1]; b[2] += px[i + 2]; b[3]++; bins.set(k, b); }

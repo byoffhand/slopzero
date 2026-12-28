@@ -44,12 +44,14 @@ They cover text sorting, colours and codes. No test covers the drawings yet, so 
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The poster maker |
+| `index.html`, `css/page.css`, `js/page.js` | The poster maker |
+| `js/picks.js` | The designs offered first, and the examples |
 | `js/parse.js` | Sorts typed text into poster parts |
 | `js/styles.js`, `js/layouts.js`, `js/stickers.js` | The styles |
 | `js/art.js`, `js/forms.js` | Artwork, drawn from paths |
 | `js/palette.js`, `js/tones.js` | Colour sets, and colours people choose |
 | `js/core.js` | Seeded randomness, colour maths and vector text |
+| `js/parts.js` | Changes the typeface, colours, graphics or layout on its own |
 | `js/codes.js`, `js/shelf.js` | Codes, links and saved posters |
 | `js/pdf.js` | Image and PDF files |
 

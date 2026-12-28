@@ -43,7 +43,7 @@
 
   /* everything the page needs to know about one poster */
   SZ.look = function (style, data, code, size, mine) { const r = SZ.make(style, data, code.toLowerCase(), size, mine), o = split(code);
-    return { svg: r.svg, code, lead: r.cast.lead || '', face: r.cast.face, faces: r.cast.faces, colours: swatch(r.svg), art: r.cast.notes.art || { key: '', name: '' }, layout: ((l) => ({ name: l.name, key: l.sure ? l.key : `${l.key}|${r.cast.trail.join()}` }))(r.cast.notes.layout || { key: '', name: '' }), changed: ['type', 'colour', 'art', 'layout'].filter((k) => o[k]) }; };
+    return { svg: r.svg, spelled: SZ.spelled, code, lead: r.cast.lead || '', face: r.cast.face, faces: r.cast.faces, colours: swatch(r.svg), art: r.cast.notes.art || { key: '', name: '' }, layout: ((l) => ({ name: l.name, key: l.sure ? l.key : `${l.key}|${r.cast.trail.join()}` }))(r.cast.notes.layout || { key: '', name: '' }), changed: ['type', 'colour', 'art', 'layout'].filter((k) => o[k]) }; };
 
   const near = (a, b) => a.length === b.length && a.every((h, i) => { const p = SZ.colour.lab(h), q = SZ.colour.lab(b[i]); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.08; });
   const same = (part, a, b) => (part === 'colour' ? near(a.colours, b.colours) : a[part].key === b[part].key);

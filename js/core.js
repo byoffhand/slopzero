@@ -68,12 +68,16 @@
   }
   SZ.has = (font, str) => [...str].every((ch) => ch === ' ' || SZ.fonts[font].charToGlyphIndex(ch) > 0);
   SZ.outline = outline;
-  SZ.map = (cmds, fn) => cmds.map((c) => { const o = { type: c.type };
+  /* which words each outline spells, so a click on the poster can find its field. Outlines keep their words when they are bent */
+  SZ.spelled = [];
+  const carry = (from, to) => { if (from.str) to.str = from.str; return to; };
+  SZ.map = (cmds, fn) => carry(cmds, cmds.map((c) => { const o = { type: c.type };
     if (c.x1 !== undefined) [o.x1, o.y1] = fn(c.x1, c.y1);
     if (c.x2 !== undefined) [o.x2, o.y2] = fn(c.x2, c.y2);
     if (c.x !== undefined) [o.x, o.y] = fn(c.x, c.y);
-    return o; });
-  SZ.d = (cmds) => cmds.map((c) => c.type === 'Z' ? 'Z' : c.type === 'C' ? `C${n(c.x1)} ${n(c.y1)} ${n(c.x2)} ${n(c.y2)} ${n(c.x)} ${n(c.y)}` : c.type === 'Q' ? `Q${n(c.x1)} ${n(c.y1)} ${n(c.x)} ${n(c.y)}` : `${c.type}${n(c.x)} ${n(c.y)}`).join('');
+    return o; }));
+  const spell = (cmds) => cmds.map((c) => c.type === 'Z' ? 'Z' : c.type === 'C' ? `C${n(c.x1)} ${n(c.y1)} ${n(c.x2)} ${n(c.y2)} ${n(c.x)} ${n(c.y)}` : c.type === 'Q' ? `Q${n(c.x1)} ${n(c.y1)} ${n(c.x)} ${n(c.y)}` : `${c.type}${n(c.x)} ${n(c.y)}`).join('');
+  SZ.d = (cmds) => { const d = spell(cmds); if (cmds.str) SZ.spelled.push([d, cmds.str]); return d; };
   /* split long straight edges and curves so a warp bends them smoothly */
   SZ.dice = (cmds, step) => {
     const out = []; let px = 0, py = 0, sx = 0, sy = 0;
@@ -87,7 +91,7 @@
         else out.push({ type: 'L', x: u * u * x0 + 2 * u * t * c.x1 + t * t * c.x, y: u * u * y0 + 2 * u * t * c.y1 + t * t * c.y }); } }
       px = c.x; py = c.y;
     }
-    return out;
+    return carry(cmds, out);
   };
   /* One line of text. y is the baseline unless top is set. Alignment uses the ink, not the side bearings. */
   SZ.text = function (str, o) {
@@ -97,8 +101,8 @@
     if (o.width) s = o.width / g.w;
     const w = g.w * s, dx = (o.anchor === 'm' ? o.x - w / 2 : o.anchor === 'r' ? o.x - w : o.x) - g.x1 * s;
     const dy = o.top ? o.y - g.y1 * s : o.y;
-    const cmds = SZ.map(g.cmds, (x, y) => [x * s + dx, y * s + dy]);
-    return { cmds, d: SZ.d(cmds), svg: `<path d="${SZ.d(cmds)}" fill="${o.fill || '#000'}"/>`, size: s * 100, x1: g.x1 * s + dx, x2: g.x2 * s + dx, y1: g.y1 * s + dy, y2: g.y2 * s + dy, w, h: g.h * s };
+    const cmds = SZ.map(g.cmds, (x, y) => [x * s + dx, y * s + dy]); cmds.str = str; const d = SZ.d(cmds);
+    return { cmds, d, svg: `<path d="${d}" fill="${o.fill || '#000'}"/>`, size: s * 100, x1: g.x1 * s + dx, x2: g.x2 * s + dx, y1: g.y1 * s + dy, y2: g.y2 * s + dy, w, h: g.h * s };
   };
   SZ.capH = (font, size) => -outline(font, 'H', 0).y1 * size / 100;
 

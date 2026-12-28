@@ -2,89 +2,85 @@
 <html lang="en-CA">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SlopZero</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#F3EFE7,#141311);--fg:light-dark(#1C1B19,#F3EFE7);--body:light-dark(#3B3A36,#D6D0C4);--muted:light-dark(#6E6A62,#A8A296);--rule:light-dark(#CFC7B8,#45423C);--tile:light-dark(#E6E0D4,#1F1E1B);--tile-hover:light-dark(#DDD6C8,#2A2926);--field:light-dark(#FBF9F4,#1B1A17);--amber:#D9912B;--gutter:clamp(20px,4vw,48px)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-.wrap{max-width:1280px;margin:0 auto;padding:clamp(24px,3.4vw,44px) var(--gutter) 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"say show" "fix show";grid-template-rows:auto 1fr;gap:32px clamp(32px,5vw,72px);align-items:start}
-.say{grid-area:say}.fix{grid-area:fix}.show{grid-area:show;position:sticky;top:24px}
-h1{margin:0 0 18px;font-size:clamp(38px,4.6vw,58px);font-weight:600;letter-spacing:-.045em;line-height:1}
-label{display:block;font-size:16px;font-weight:500;margin-bottom:6px}
-textarea,input{display:block;width:100%;font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--rule);border-radius:8px;padding:11px 14px;resize:none}
-textarea:focus,input:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:transparent}
-#say{font-size:21px;line-height:1.42;min-height:150px;padding:16px 18px;resize:vertical}
-.try{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.try span{color:var(--muted);font-size:16px;margin-right:4px}
-button{font:500 16px/1 "Instrument Sans",system-ui,sans-serif;color:var(--fg);background:var(--tile);border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;transition:background-color .2s}
-button:hover{background:var(--tile-hover)}
-button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
-button.main{background:var(--fg);color:var(--bg)}
-button:disabled{opacity:.4;cursor:default}
-h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fields .full{grid-column:1/-1}
-.fields textarea{min-height:50px}
-#notes{margin:16px 0 0;padding:0;list-style:none;color:var(--body);font-size:16px}#notes li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding:8px 0;min-height:44px}
-#again{margin-top:14px}
-#poster{width:min(100%,calc((100dvh - 268px)*.75));min-width:min(100%,300px);margin:0 auto;aspect-ratio:3/4;border-radius:3px;overflow:hidden;background:var(--tile);box-shadow:0 1px 2px rgb(0 0 0/.18),0 14px 36px rgb(0 0 0/.16)}
-#poster svg,.pick svg{display:block;width:100%;height:100%}
-.row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px}
-#code{width:17ch;min-height:44px;padding:0 10px;text-align:center;background:none;border-color:var(--rule);font:16px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-transform:uppercase}
-#picks{display:grid;grid-template-columns:repeat(11,1fr);gap:7px;margin-top:18px}
-.pick{padding:0;border-radius:3px;min-height:0;aspect-ratio:3/4;overflow:hidden;opacity:.82;transition:transform .25s ease,opacity .2s}.pick:hover{opacity:1}.pick[aria-pressed=true]{opacity:1;outline:3px solid var(--amber);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){.pick:hover{transform:translateY(-3px)}}
-#style{text-align:center;color:var(--muted);font-size:16px;margin:10px 0 0}
-@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "show" "fix";grid-template-rows:none}.show{position:static}#poster{width:min(100%,460px)}#picks{display:flex;overflow-x:auto;margin-inline:calc(var(--gutter)*-1);padding:5px var(--gutter)}.pick{flex:0 0 72px}}
-@media (max-width:480px){.fields{grid-template-columns:1fr}#code{flex:0 1 100%}.row{flex-wrap:wrap;gap:6px}.row:not(.codes) button{padding:0 12px}}
-.codes{margin-top:14px;flex-wrap:wrap}#style.done{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.heart{vertical-align:-3px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.save[aria-pressed=true] .heart{fill:var(--amber);stroke:var(--amber)}
-.panel{width:min(1080px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--fg);box-shadow:0 24px 80px rgb(0 0 0/.35)}.panel[open]{display:flex;flex-direction:column}.panel::backdrop{background:rgb(0 0 0/.45)}
-.panel header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:20px clamp(16px,3vw,28px) 14px;border-bottom:1px solid var(--rule)}.panel h2{margin:0;font-size:26px}.panel h3{margin:28px 0 12px;font-size:18px;font-weight:600;letter-spacing:-.01em}html:has(dialog[open]){overflow:hidden}.tools{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.tools:empty{display:none}.panel header{column-gap:6px}
-.panel .body{overflow:auto;padding:20px clamp(16px,3vw,28px) 28px}.panel p{margin:0}#paste{width:min(760px,calc(100vw - 32px))}#share{width:min(900px,calc(100vw - 32px))}#pasted{font:16px/1.5 "IBM Plex Mono",ui-monospace,monospace;resize:vertical}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.chips span{color:var(--muted);font-size:16px;margin-right:4px}[role=group] button[aria-pressed=true]:not(.pick),.chips button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:22px 16px;margin-top:20px}.cards.small{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin:0 0 18px}.card{position:relative}
-.thumb{display:block;width:100%;padding:0;border-radius:3px;min-height:0;aspect-ratio:3/4;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.16),0 6px 16px rgb(0 0 0/.12)}.thumb svg{display:block;width:100%;height:100%}
-.panel .code{margin-top:10px;font:14px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}.name{margin-left:-1px;padding:6px 0;min-height:44px;background:none;border-color:transparent;border-radius:4px;font-weight:500;text-overflow:ellipsis}.name:hover{border-bottom-color:var(--rule)}.name:focus{padding-inline:8px;background:var(--field)}
-.tick{position:absolute;top:0;right:0;margin:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.tick input{width:24px;height:24px;margin:0;accent-color:var(--amber);cursor:pointer;box-shadow:0 0 0 2px var(--bg);border-radius:4px}
-.recent{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 12px;margin-inline:-4px}.recent>div{flex:0 0 112px}.recent .code{font-size:12px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px clamp(16px,3vw,28px);border-top:1px solid var(--rule)}.bar span{margin-right:auto;font-weight:500}
-.compare{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:24px 18px}.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.ways .line{flex-wrap:nowrap}.ways input{flex:1;font:15px/1.4 "IBM Plex Mono",ui-monospace,monospace;text-overflow:ellipsis}.ways input:disabled{opacity:.5}
-.two{display:grid;grid-template-columns:300px 1fr;gap:32px;align-items:start}.stage{height:460px;display:grid;place-items:center}.stage svg{display:block;max-width:100%;max-height:100%;width:300px;height:auto;border-radius:3px;box-shadow:0 1px 2px rgb(0 0 0/.18),0 8px 22px rgb(0 0 0/.14)}.ways .chips{margin-bottom:8px}.ways section+section{margin-top:22px}.ways h3{margin:0 0 2px}.ways p{color:var(--body);font-size:16px}
-.ask{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px!important;padding:12px 14px;border-radius:8px;background:var(--tile);font-size:16px}.ask span{flex:1 1 220px}.ask button{background:var(--bg)}.off{position:fixed;left:-999px}
-#toast{position:fixed;z-index:9;left:50%;bottom:24px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px);padding:10px 12px 10px 20px;min-height:52px;border-radius:14px;background:var(--fg);color:var(--bg);font-size:16px;box-shadow:0 8px 30px rgb(0 0 0/.3);opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s,transform .2s,visibility .2s}#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#toast button{background:none;color:inherit;text-decoration:underline;padding:0 8px}
-@media (max-width:640px){.tools{order:3;flex-basis:100%;margin:0}.panel{width:100vw!important;max-width:none;height:100dvh;max-height:none;border-radius:0}.compare{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}.cards.small{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.stage{height:300px}.stage svg{width:auto;height:100%}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.tones{margin-top:26px}.tones .line{margin:0;flex-wrap:nowrap}.tones .line input{flex:1}.tones .line button{flex:none}#chosen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}#chosen:empty{display:none}#chosen button{display:flex;align-items:center;gap:9px;padding:0 14px 0 8px;font-weight:400}#chosen i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(128 128 128/.45)}#chosen b{font-weight:400;color:var(--muted);font-size:20px;line-height:1}#tones-say{margin:10px 0 0;font-size:16px;color:var(--muted)}#tones-say:empty{display:none}.tones.over .line input{outline:2px dashed var(--amber)}
-</style>
+<meta name="description" content="Instant posters. No AI. Tell us what’s happening and get a finished poster to print or post.">
+<link rel="preload" href="fonts/page/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/page.css">
 </head>
-<body>
-<main class="wrap">
-<section class="say">
-<h1>SlopZero</h1>
-<label for="say">What’s the poster for?</label>
-<textarea id="say" spellcheck="true"></textarea>
-<div class="try" id="try"><span>Try</span></div>
-<div class="tones"><label for="tones">Colours</label>
-<div class="line"><input id="tones" placeholder="Pale mossy green, deep burgundy" maxlength="600" spellcheck="false" autocomplete="off" aria-describedby="tones-say"><button id="photo-it">From a photo</button><input id="photo" type="file" accept="image/*" hidden></div>
-<ul id="chosen" aria-label="Colours in use"></ul>
-<p id="tones-say" aria-live="polite"></p></div>
-</section>
-<section class="show" aria-label="Poster">
-<div id="poster" role="img"></div>
-<div class="row"><button id="back">Back</button><button id="shuffle" class="main">Shuffle</button><button id="save" class="save" aria-pressed="false">Save</button><button id="share-it">Share</button></div>
-<div id="picks" role="group" aria-label="Style"></div>
-<p id="style">Loading typefaces…</p>
-<div class="row codes"><input id="code" aria-label="Poster code" maxlength="2000" spellcheck="false" autocomplete="off"><button id="copy-it">Copy</button><button id="paste-it">Paste</button><button id="saved">Saved</button></div>
-</section>
-<section class="fix">
-<h2>Fix anything that landed in the wrong place</h2>
-<div class="fields" id="fields"></div>
-<ul id="notes" aria-live="polite"></ul>
-<button id="again" hidden>Undo my fixes</button>
-</section>
-</main>
+<body data-view="start">
+<header class="top">
+  <div class="brand"><a href="#" id="home">SlopZero</a> <span>by offhand</span></div>
+  <button type="button" class="link" id="saved">Saved posters</button>
+</header>
+
+<div id="start">
+  <div class="wall" id="wall"></div>
+  <main class="hello">
+    <h1>Instant posters.<br>No AI.</h1>
+    <p class="lead">Tell us what’s happening and get a finished poster to print or post. It’s free, with no account.</p>
+    <form id="ask">
+      <label for="say">Who, what, when and where</label>
+      <div class="saybox">
+        <textarea id="say" maxlength="4000" spellcheck="true"></textarea>
+        <p id="hint" aria-hidden="true"></p>
+      </div>
+      <button class="main big" id="go">Make my poster</button>
+    </form>
+    <div class="tries" id="tries" role="group" aria-label="Examples"><span>Or try</span></div>
+  </main>
+  <section class="steps" aria-label="How it works">
+    <div><h2>Say it</h2><p>Type it the way you’d text a friend.</p></div>
+    <div><h2>Pick a look</h2><p>See your words in eight designs.</p></div>
+    <div><h2>Print or post</h2><p>Download a PDF or an image.</p></div>
+  </section>
+</div>
+
+<div id="work">
+  <main id="pick">
+    <div class="phonebar"><button type="button" class="back" data-to="start">Start over</button><button type="button" class="soft" id="pick-details">Details</button></div>
+    <div class="headline"><h1>Pick one to start with</h1><button type="button" class="soft" id="more" data-icon="shuffle">Show me more</button></div>
+    <p>You can change the typeface, colours and everything else next.</p>
+    <div class="grid" id="grid" role="group" aria-label="Designs"></div>
+  </main>
+
+  <main id="edit" aria-label="Your poster">
+    <div class="phonebar"><button type="button" class="back" data-to="pick">All designs</button><button type="button" class="save plain" data-icon="heart" aria-pressed="false" aria-label="Save"></button></div>
+    <div class="room"><div id="poster"><div id="art" role="img"></div><div id="mark" hidden></div></div></div>
+    <div class="acts"><button type="button" class="line undo" data-icon="undo">Undo</button><button type="button" class="line everything" data-icon="shuffle">Shuffle everything</button><button type="button" class="line save" data-icon="heart" aria-pressed="false">Save</button></div>
+    <div class="tiles" role="group" aria-label="Change the poster"><button type="button" data-open="details">Details<span>The words</span></button><button type="button" data-open="design">Design<span>The look</span></button><button type="button" data-open="output">Output<span>Size and file</span></button></div>
+  </main>
+
+  <aside id="side" aria-label="Your poster’s settings">
+    <div class="sheettop"><h2 id="sheet-name"></h2><button type="button" class="plain" id="shut" data-icon="close" aria-label="Close"></button></div>
+    <div class="folds">
+      <section class="fold" id="fold-details">
+        <h2><button type="button" aria-controls="in-details" aria-expanded="true">Details<span class="gist"></span></button></h2>
+        <div class="in" id="in-details">
+          <div class="ask" id="which" hidden></div>
+          <div id="fields"></div>
+          <button type="button" class="soft" id="next">Next</button>
+          <div class="links"><button type="button" class="link" id="more-fields">More fields</button><button type="button" class="link" id="retype">Retype everything</button></div>
+          <ul id="notes" aria-live="polite"></ul>
+          <p class="quiet" id="all-eight">Fix anything here and every design changes with it.</p>
+        </div>
+      </section>
+      <section class="fold" id="fold-design">
+        <h2><button type="button" aria-controls="in-design" aria-expanded="true">Design<span class="gist"></span></button></h2>
+        <div class="in" id="in-design"><div id="parts"></div><div id="part" hidden></div></div>
+      </section>
+      <section class="fold" id="fold-output">
+        <h2><button type="button" aria-controls="in-output" aria-expanded="false">Output<span class="gist"></span></button></h2>
+        <div class="in" id="in-output" hidden></div>
+      </section>
+    </div>
+    <div class="finish"><button type="button" class="main big" id="use">Use this design</button><button type="button" class="main big download">Download</button></div>
+  </aside>
+
+  <div class="bar" id="pick-bar"><button type="button" class="soft" id="more-phone" data-icon="shuffle">More</button><button type="button" class="main" id="use-phone">Use this design</button></div>
+  <div class="bar" id="edit-bar"><button type="button" class="soft round undo" data-icon="undo" aria-label="Undo"></button><button type="button" class="soft everything" data-icon="shuffle">Shuffle</button><button type="button" class="main download">Download</button></div>
+</div>
+
 <script src="vendor/opentype.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/palette.js"></script>
@@ -98,89 +94,8 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 <script src="js/parse.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/codes.js"></script>
+<script src="js/picks.js"></script>
 <script src="js/shelf.js"></script>
-<script>
-{
-  const SZ = window.SZ, $ = (id) => document.getElementById(id), names = Object.keys(SZ.styles);
-  const tries = {
-    Concert: 'Neon Harbour are headlining the Starlight Ballroom on March 13, with Paper Tigers and June Moon opening. Doors at 7, show at 8. Tickets are $25 at the door, all ages.',
-    Fundraiser: 'We’re hosting a chili cook-off to raise money for the Eastside Food Bank. It’s on February 20 from noon to 4pm at Grant Park Pavilion. $10 a bowl, kids eat free. Live music by The Porch Lights.',
-    Class: 'Learn to throw a pot! Beginner pottery class every Tuesday, 6 to 8pm at Mudlark Studio, 88 King Street. $40 per class, clay and tools included. Sign up at mudlarkstudio.com',
-    Opening: 'Grand opening! Fern & Fig opens on April 10 at 8am, 55 Water Street. Free coffee and cinnamon buns all morning. Dogs welcome.',
-  };
-  /* the styles that suit each example, and codes known to look good in each style */
-  const suits = { Concert: names, Fundraiser: ['engraved', 'cutout', 'folk', 'sticker', 'slap'], Class: ['engraved', 'cutout', 'folk', 'glow', 'sticker', 'slap'], Opening: ['engraved', 'cutout', 'folk', 'sticker', 'slap'] };
-  const good = { engraved: 'L33L HH58 BMQK AG3X', sunrise: '5WDN DZ66 HL9N XTFA ZA68 DWMR UVRL T7F2 RR88 BN4V 87AZ J777 MFNU', incline: 'VLT9 KQPK 4DHW W4KU L2DW 7RWZ W6E3 QZNP TYAL K69T 3LNB WAPH 3W8C TFLD', headliner: 'BPYC R3XY VKF7 CUSD LQ59 V3QY EP54 CM6K KEXL ESAT 4JWU S7EU A6VU', cutout: '8HCF EQMP PE84 K23S 6AJG LDV9 4RGP MRPA 9RYL 23E3 NBRK EJL7 XB5U 7XY5 FCCV KWVJ K73Q', archway: 'JXTK BCEB HXXS TCV2 FF87 DHKK GDUM FAQL TR97 X2W3 UXEE', folk: 'X7WA UKNF P76G DT47 5VGD 33SC', overprint: 'X739 GDJM REWR TBD3 J264 42DD DJ2B AW9L 7TLU 6WT8 M8YK FA2L 2NBY 7246 48HP D4TD R23T 9ZUG 8ALT QHKA HLPX VVLP 72L9 GL5T 6BT3', glow: '4V6P 6G7X UTE4 AF62 VJ3C YZDX GZKZ QSSD 32EQ SCFM QEDQ BRHA VLWC', sticker: '9BNA C9GG QC2G 5TGQ G6C3 XS57 544Z VMYU WXHG 7HRN VB6X NK3L XBMP 5RRK B5UX', slap: '9BNA G6C3 CX73 VMYU XS57 USQK VAK2 D5VV N7G6 LVJB' };
-  const spec = [['title', 'Headline', 'full'], ['kicker', 'Line above'], ['support', 'Supporting lines'], ['when', 'Date and time'], ['where', 'Place'], ['fine', 'Small print', 'full']], lists = ['support', 'when', 'where', 'fine'];
-  /* codes known to look good, so the first poster in each style is a strong one */
-  const past = Object.fromEntries(Object.entries({ engraved: 'L33L', sunrise: '5WDN', incline: 'KQPK', headliner: 'LQ59', cutout: '6AJG', archway: 'JXTK', folk: 'UKNF', overprint: 'X739', glow: 'UTE4', sticker: 'QC2G', slap: 'CX73' }).map(([k, v]) => [k, [v]]));
-  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = () => Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
-  let tones = [], style = '', shelf = null, read = null, touched = new Set(), added = new Set(), timer, job = 0;
-  const last = (s) => past[s][past[s].length - 1], el = (k) => $('f-' + k);
-  const settle = (d) => { d = { ...d };
-    /* with no headline, the next most useful line steps up */
-    if (!d.title.trim()) { const k = ['kicker', 'support', 'when', 'where', 'fine'].find((q) => [].concat(d[q]).some((v) => v.trim())); if (k === 'kicker') { d.title = d.kicker; d.kicker = ''; } else if (k) { const i = d[k].findIndex((v) => v.trim()); d.title = d[k][i]; d[k] = d[k].filter((_, j) => j !== i); } else d.title = 'Your words here'; }
-    return d; };
-  const typed = () => { const d = { say: $('say').value }; for (const [k] of spec) { const v = el(k).value; d[k] = lists.includes(k) ? v.split('\n').filter((l) => l.trim()) : v.replace(/\s*\n\s*/g, ' '); } d.topics = read.topics; return SZ.codes.words(d); };
-  const data = () => settle(typed());
-  const make = (s) => SZ.make(s, data(), last(s).toLowerCase(), null, tones).svg;
-  const grow = (t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
-  const main = () => { $('poster').innerHTML = make(style); $('poster').setAttribute('aria-label', `${SZ.styles[style].name} poster: ${data().title}`); $('code').value = SZ.codes.write(style, last(style), tones); $('code').style.width = Math.min(31, Math.max(17, $('code').value.length + 3)) + 'ch'; if (shelf) shelf.refresh(); $('back').disabled = past[style].length < 2; $('style').textContent = SZ.styles[style].name;
-    document.querySelectorAll('.pick').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === style)); };
-  /* the small posters fill in one at a time so typing stays quick */
-  const small = (only) => { const id = ++job, todo = only ? [only] : names.slice(); const step = () => { if (id !== job || !todo.length) return; const s = todo.shift(); document.querySelector(`.pick[data-id=${s}]`).innerHTML = make(s); setTimeout(step, 0); }; step(); };
-  const all = () => { main(); clearTimeout(timer); timer = setTimeout(() => small(), 250); };
-  const notes = () => { const ul = $('notes'); ul.textContent = '';
-    const note = (text, act, label) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = text; li.append(s); if (act) { const b = document.createElement('button'); b.textContent = label || 'Add it'; b.onclick = act; li.append(b); } ul.append(li); };
-    read.notes.forEach((q) => note(q));
-    if (read.swap && el('kicker').value.trim()) note(`Lead with “${el('kicker').value}” instead?`, () => { [el('title').value, el('kicker').value] = [el('kicker').value, el('title').value]; for (const k of ['title', 'kicker']) { touched.add(k); grow(el(k)); } notes(); all(); }, 'Swap');
-    read.unused.filter((q) => !added.has(q)).forEach((q) => note(`Left out “${q}”.`, () => { added.add(q); const f = el('support'); f.value = [f.value, q[0].toUpperCase() + q.slice(1)].filter(Boolean).join('\n'); touched.add('support'); grow(f); notes(); all(); }));
-    const odd = [...new Set([...spec.map(([k]) => el(k).value).join('')].filter((c) => /\S/.test(c) && !SZ.fit('schibsted', c)))]; if (odd.length) note(`These typefaces don’t have ${odd.slice(0, 8).join(' ')}, so the poster skips ${odd.length > 1 ? 'them' : 'it'}.`);
-    $('again').hidden = !touched.size; };
-  /* a solemn message steps away from the two cheerful styles once; choosing one afterwards still works */
-  const sort = () => { const was = !!read && read.topics.includes('quiet'); read = SZ.parse($('say').value); if (!was && read.topics.includes('quiet') && ['sticker', 'slap'].includes(style)) style = 'sunrise'; for (const [k] of spec) if (!touched.has(k)) { el(k).value = [].concat(read[k]).join('\n'); grow(el(k)); } notes(); all(); };
-  const any = (list) => list[Math.floor(Math.random() * list.length)];
-  /* an example lands on a style that suits it, and a different one each time */
-  const land = (k) => { style = any(suits[k].filter((s) => s !== style)); const c = any(good[style].split(' ')); if (c !== last(style)) past[style].push(c); SZ.codes.saw(style, c, tones); $('say').value = tries[k]; grow($('say')); fresh(); };
-  const fresh = () => { touched.clear(); added.clear(); sort(); };
-  const go = (c) => { past[style].push(c); SZ.codes.saw(style, c, tones); main(); small(style); };
-  /* fills the page with a saved or linked poster: whatever differs from a fresh reading counts as a fix */
-  const fill = (w) => { $('say').value = w.say; grow($('say')); touched.clear(); added.clear(); read = SZ.parse(w.say); for (const [k] of spec) { const v = [].concat(w[k]).join('\n'); if (v !== [].concat(read[k]).join('\n')) touched.add(k); el(k).value = v; grow(el(k)); } read.topics = w.topics; notes(); };
-  /* the box is the only record of the colours, so typing, a photo and a pasted code all go through it */
-  const mix = (redraw, from) => { const r = SZ.tones.read($('tones').value), was = String(tones), quote = (l) => l.map((q) => `“${q}”`).join(', '); tones = r.list.map((q) => q.hex);
-    $('chosen').replaceChildren(...r.list.map((q) => { const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), x = document.createElement('b'); i.style.background = q.hex; x.textContent = '×'; x.setAttribute('aria-hidden', 'true'); b.append(i, q.name, x); b.setAttribute('aria-label', `Remove ${q.name}`); b.onclick = () => { $('tones').value = r.list.filter((o) => o !== q).map((o) => o.name).join(', '); mix(true); $('tones').focus(); }; li.append(b); return li; }));
-    $('tones-say').textContent = from || [r.odd.length ? `Didn’t recognize ${quote(r.odd.slice(0, 4))}.` : '', r.over.length ? `A poster takes up to eight colours, so ${quote(r.over.slice(0, 4).map((q) => q.name))} ${r.over.length > 1 ? 'are' : 'is'} left out.` : ''].filter(Boolean).join(' ');
-    if (redraw && String(tones) !== was) all(); };
-  const photo = async (file) => { if (!file) return; try { const l = await SZ.tones.photo(file); if (!l.length) throw new Error('empty'); $('tones').value = l.join(', '); mix(true, 'Taken from your photo, which stays on your device.'); } catch { $('tones-say').textContent = 'That file couldn’t be read as a photo. Try a JPEG or PNG.'; } $('photo').value = ''; };
-  const page = {
-    now: () => ({ s: style, c: last(style), w: typed(), ...(tones.length ? { p: tones.slice() } : {}) }),
-    draw: (s, c, w, size, p) => SZ.make(s, w ? settle(w) : data(), c.toLowerCase(), size, p).svg,
-    use: (s, c, w, p) => { const was = { tones: $('tones').value, s: style, c: style && last(style), w: typed(), touched: [...touched], added: [...added] }; style = s; if (c !== last(s)) past[s].push(c); SZ.codes.saw(s, c, p); const dye = String(p || '') !== String(tones); if (dye) { $('tones').value = (p || []).join(', '); mix(); } if (w) fill(w); if (w || dye) all(); else { main(); small(s); }
-      return () => { if (c === last(s) && past[s].length > 1 && !(was.s === s && was.c === c)) past[s].pop(); style = was.s; $('tones').value = was.tones; mix(); if (w) { fill(was.w); touched = new Set(was.touched); added = new Set(was.added); notes(); } all(); }; },
-  };
-  $('fields').innerHTML = spec.map(([k, l, c]) => `<div class="${c || ''}"><label for="f-${k}">${l}</label><textarea id="f-${k}" rows="1"></textarea></div>`).join('');
-  $('picks').innerHTML = names.map((s) => `<button class="pick" data-id="${s}" aria-label="${SZ.styles[s].name}" title="${SZ.styles[s].name}"></button>`).join('');
-  for (const k in tries) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { if (SZ.ready) land(k); }; $('try').append(b); }
-  $('say').value = tries.Concert; grow($('say'));
-  SZ.load(SZ.faces).then(() => {
-    SZ.ready = true; $('style').className = 'done'; let wait, reread, dye;
-    $('say').oninput = () => { grow($('say')); clearTimeout(reread); reread = setTimeout(sort, 180); };
-    $('fields').oninput = (e) => { touched.add(e.target.id.slice(2)); grow(e.target); notes(); clearTimeout(wait); wait = setTimeout(all, 120); };
-    $('tones').oninput = () => { clearTimeout(dye); dye = setTimeout(() => mix(true), 250); }; $('photo-it').onclick = () => $('photo').click(); $('photo').onchange = (e) => photo(e.target.files[0]);
-    const zone = document.querySelector('.tones'), over = (on) => (e) => { if (![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); zone.classList.toggle('over', on); }; zone.ondragover = over(true); zone.ondragleave = over(false); zone.ondrop = (e) => { over(false)(e); photo(e.dataTransfer.files[0]); };
-    $('again').onclick = fresh;
-    $('picks').onclick = (e) => { const b = e.target.closest('.pick'); if (b) { style = b.dataset.id; main(); } };
-    $('shuffle').onclick = () => go(code()); $('back').onclick = () => { if (past[style].length > 1) { past[style].pop(); main(); small(style); } };
-    /* a bare code stays in this style, a full one can switch style, and anything longer opens the paste panel */
-    $('code').onchange = (e) => { const t = e.target.value.trim(), r = SZ.codes.read(t, style), it = r.found[0]; e.target.value = SZ.codes.write(style, last(style), tones); if (!t || t.toUpperCase() === e.target.value) return;
-      if (r.found.length === 1 && !r.unsure.length) { if (/^[a-z0-9]{1,12}$/i.test(t)) go(it.c); else if (it.w || !SZ.codes.same(it, page.now())) page.use(it.s, it.c, it.w, it.p); } else if (/^[a-z0-9]{1,12}$/i.test(t) && !names.includes(t.toLowerCase())) go(t.toUpperCase()); else shelf.openPaste(t); };
-    $('code').onfocus = (e) => e.target.select();
-    $('code').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
-    const linked = () => { const it = SZ.codes.fromLink(location.hash); if (!it) return false; if (!read) read = SZ.parse($('say').value); page.use(it.s, it.c, it.w, it.p); if (!it.w) all(); return true; };
-    shelf = SZ.shelf(page); window.addEventListener('hashchange', linked);
-    mix(); const own = $('say').value !== tries.Concert; if (own) { style = any(names); fresh(); } if (linked()) { if (!own && !SZ.codes.fromLink(location.hash).w) sort(); } else if (!own) land('Concert'); 
-  }).catch((e) => { $('style').textContent = 'The typefaces didn’t load. Refresh the page to try again.'; console.error(e); });
-}
-</script>
+<script src="js/page.js"></script>
 </body>
 </html>
