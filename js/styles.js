@@ -131,19 +131,21 @@
     return wrapSvg(bg, A.clip(`M26 26H${W - 26}V${n(bot)}H26Z`, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, b + kick + G(`translate(0 ${n(y0)})`, title))) + B(26, bot, W - 52, 5, ink) + G(`translate(0 ${n(fy)})`, f.svg) + S(`M26 26H${W - 26}V${H - 26}H26Z`, ink, 5));
   };
 
-  /* the headline drags a trail of coloured copies of itself down from the top edge */
+  /* the headline rings out above and below in coloured copies of itself, each step thinner than the last */
   leans.echo = function (d, R, p) {
-    const L = lines(d), bg = p.bg, ink = p.ink, c = relief(p, bg, ink), dir = R.layout.chance(0.5) ? -1 : 1, k = R.layout.r(0.2, 0.27) * dir, tf = R.type.pick(incFonts), sf = R.type.pick(['league', 'barlow', 'sofia']), cx = W / 2, M = 64, fill = filler(R, c.shade);
-    const t = SZ.stack(up(d.title), { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 470 * Y, maxLines: 3, gap: 30, track: 0.012, ratio: 1.9 }), f = factRows(L, t.y2 + 58, { sf, x: M, w: W - 2 * M - 10, ink, hot: C.on(bg, [p.a, p.c, ink], 3) });
-    const drop = Math.abs(k) * (W / 2 - M), y0 = H - 66 - drop - f.y, ids = t.items.map(() => SZ.id()), defs = t.items.map((it, i) => `<path id="${ids[i]}" d="${it.d}"/>`).join('');
-    const cols = inkset(bg, p).filter((v) => v !== ink), step = 34, N = Math.ceil((y0 + drop + 60) / step); let e = ''; for (let i = N; i > 0; i--) { const col = i === 1 ? c.edge : [...cols, c.paper === bg ? ink : c.paper][(i - 2) % (cols.length + 1)]; e += `<g fill="${col}" stroke="${col}" stroke-width="42" stroke-linejoin="round"><use href="#${ids[0]}" y="${n(-i * step)}"/></g>`; } e += `<g fill="${c.edge}" stroke="${c.edge}" stroke-width="30" stroke-linejoin="round">${ids.map((id) => `<use href="#${id}"/>`).join('')}</g>`;
-    /* the line above the headline would sit in the trail, so it leads the facts instead */
-    const supp = d.kicker ? { ...L, support: [d.kicker, ...L.support] } : L, f2 = d.kicker ? factRows(supp, t.y2 + 58, { sf, x: M, w: W - 2 * M - 10, ink, hot: C.on(bg, [p.a, p.c, ink], 3) }) : f;
-    return wrapSvg(bg, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, G(`translate(0 ${n(y0 - (f2.y - f.y))})`, `<defs>${defs}</defs>` + e + t.items.map((it) => faced(it.d, it, c, fill)).join('') + f2.svg)));
+    const L = lines(d), bg = p.bg, ink = p.ink, c = relief(p, bg, ink), dir = R.layout.chance(0.5) ? -1 : 1, k = R.layout.r(0.2, 0.27) * dir, tf = R.type.pick(incFonts), sf = R.type.pick(['league', 'barlow', 'sofia']), cx = W / 2, M = 64, fill = filler(R, c.shade), hot = C.on(bg, [p.a, p.c, ink], 3);
+    const t = SZ.stack(up(d.title), { font: tf, x: cx, anchor: 'm', y: 0, width: W - 2 * M, maxH: 400 * Y, maxLines: 3, gap: 30, track: 0.012, ratio: 1.9 }), f = factRows(L, 0, { sf, x: M, w: W - 2 * M - 10, ink, hot }), kick = d.kicker ? T(up(d.kicker), { font: sf, size: 42, x: M, y: 0, fill: hot, maxW: W - 2 * M }) : null, kh = kick ? 74 : 0;
+    /* the same reach on both sides, as far as the sheet allows */
+    const drop = Math.abs(k) * (W / 2 - M), free = H - 96 - drop * 2 - t.y2 - f.y - kh - 64, K = 7, reach = Math.max(70, Math.min(215 * Y, free / 2)), sum = (1 - 0.8 ** K) / 0.2, at = (i) => (reach * (1 - 0.8 ** i)) / 0.2 / sum;
+    const ids = t.items.map(() => SZ.id()), cols = inkset(bg, p).filter((v) => v !== ink), set = [...cols, c.paper === bg ? ink : c.paper], last = ids.length - 1; let e = `<defs>${t.items.map((it, i) => `<path id="${ids[i]}" d="${it.d}"/>`).join('')}</defs>`;
+    for (let i = K; i > 0; i--) { const col = i === 1 ? c.edge : set[(i - 2) % set.length]; e += `<g fill="${col}" stroke="${col}" stroke-width="42" stroke-linejoin="round"><use href="#${ids[0]}" y="${n(-at(i))}"/><use href="#${ids[last]}" y="${n(at(i))}"/></g>`; }
+    e += `<g fill="${c.edge}" stroke="${c.edge}" stroke-width="30" stroke-linejoin="round">${ids.map((id) => `<use href="#${id}"/>`).join('')}</g>`;
+    const all = kh + reach + t.y2 + reach + 64 + f.y, y0 = (H - all) / 2 + kh + reach;
+    return wrapSvg(bg, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, (kick ? G(`translate(0 ${n(y0 - reach - 46)})`, kick.svg) : '') + G(`translate(0 ${n(y0)})`, e + t.items.map((it) => faced(it.d, it, c, fill)).join('')) + G(`translate(0 ${n(y0 + t.y2 + reach + 64)})`, f.svg)));
   };
   /* codes chosen by hand keep the layout they were chosen in; the trail is a loud idea, so it turns up only now and then */
   { const first = styles.incline.make, kept = ['vlt9', 'kqpk'];
-    styles.incline.make = function (d, R0, p, seed) { if (kept.includes(seed)) return first(d, R0, p); const q = (k) => SZ.rng(`${seed}:incline:new-${k}`), R = { type: q('type'), layout: q('layout'), art: q('art'), colour: q('colour') }, v = q('pick').f(); return v < 0.16 ? first(d, R0, p) : v < 0.26 ? leans.echo(d, R, p) : v < 0.6 ? leans.sweep(d, R, p) : leans.panel(d, R, p); }; }
+    styles.incline.make = function (d, R0, p, seed) { if (kept.includes(seed)) return first(d, R0, p); const q = (k) => SZ.rng(`${seed}:incline:new-${k}`), R = { type: q('type'), layout: q('layout'), art: q('art'), colour: q('colour') }, v = q('pick').f(); return v < 0.1 ? first(d, R0, p) : v >= 0.16 && v < 0.26 ? leans.echo(d, R, p) : v >= 0.26 && v < 0.52 ? leans.sweep(d, R, p) : leans.panel(d, R, p); }; }
 
   /* 4. Headliner: type as wide as the sheet, one big halftone object */
   styles.headliner = { name: 'Headliner', palettes: ['tomato', 'bone', 'carbon', 'mustard', 'ultramarine', 'brick', 'lemon', 'slate', 'clay', 'rosewood'], make(d, R, p) {
