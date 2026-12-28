@@ -2,7 +2,7 @@
 (function () {
   const SZ = (window.SZ = window.SZ || {});
   const PARTS = ['say', 'title', 'kicker', 'support', 'when', 'where', 'fine', 'topics'], LISTS = ['support', 'when', 'where', 'fine', 'topics'];
-  const FOUR = /^[A-HJ-NP-Z2-9]{4}$/i, ANY = /^[A-Z0-9]{1,12}$/i, KEY = 'slopzero-1', RECENT = 40, MOST = 500;
+  const FOUR = /^[A-HJ-NP-Z2-9]{4}$/i, /* one letter and three more for each part changed on its own: T typeface, C colours, G graphics, L layout */ OWN = '(?:-t\\d\\d)?' + [...'cgl'].map((k) => `(?:-${k}[a-hj-np-z2-9]{3}(?![a-z0-9]))?`).join(''), SEED = `[a-z0-9]{1,12}${OWN}`, ANY = new RegExp(`^${SEED}$`, 'i'), KEY = 'slopzero-1', RECENT = 40, MOST = 500;
   const K = (SZ.codes = {});
   const styles = () => Object.keys(SZ.styles);
 
@@ -19,7 +19,7 @@
   K.pack = (w) => { const bytes = new TextEncoder().encode(JSON.stringify(PARTS.map((k) => w[k]))); let s = ''; bytes.forEach((b) => (s += String.fromCharCode(b))); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   K.unpack = (t) => { try { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), l = JSON.parse(new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0)))); return Array.isArray(l) ? K.words(Object.fromEntries(PARTS.map((k, i) => [k, l[i]]))) : null; } catch { return null; } };
   K.link = (base, s, c, w, p) => `${base.split('#')[0]}#${K.write(s, c, p)}${w ? '&w=' + K.pack(w) : ''}`;
-  K.fromLink = (hash) => { const m = new RegExp('#([a-z]+)-([a-z0-9]{1,12})' + TINTS + '(?:&w=([\\w-]+))?', 'i').exec(hash); return m && styles().includes(m[1].toLowerCase()) ? it4(m[1], m[2], m[4] ? K.unpack(m[4]) : null, tints(m[3])) : null; };
+  K.fromLink = (hash) => { const m = new RegExp(`#([a-z]+)-(${SEED})` + TINTS + '(?:&w=([\\w-]+))?', 'i').exec(hash); return m && styles().includes(m[1].toLowerCase()) ? it4(m[1], m[2], m[4] ? K.unpack(m[4]) : null, tints(m[3])) : null; };
 
   /* ---------- finding codes in a messy list ---------- */
   const apart = (a, b) => { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; };
@@ -27,10 +27,10 @@
   /* gives { found: [{ s, c, w }], unsure: [{ word, s, c }] }; a code with no style in front belongs to the last style named, or to `now` */
   K.read = (text, now) => { const found = [], unsure = [], names = styles();
     const add = (it) => { if (!found.some((f) => K.same(f, it) && !f.w === !it.w)) found.push(it); };
-    const whole = new RegExp('^\\s*([a-z]+)\\s*[-\\u2013 ]\\s*([a-z0-9]{1,12})' + TINTS + '\\s*$', 'i').exec(text);
+    const whole = new RegExp('^\\s*([a-z]+)\\s*[-\\u2013 ]\\s*(' + SEED + ')' + TINTS + '\\s*$', 'i').exec(text);
     if (whole && names.includes(whole[1].toLowerCase())) return { found: [it4(whole[1], whole[2], null, tints(whole[3]))], unsure };
-    text = text.replace(/\S*#[a-z]+-[a-z0-9]{1,12}(?:-[0-9a-f]{6}){0,8}(?:&w=[\w-]+)?/gi, (m) => { const it = K.fromLink(m); if (it) add(it); return it ? ' ' : m; });
-    text = text.replace(/\b([a-z]+)-([a-z0-9]{1,12})((?:-[0-9a-f]{6}){1,8})(?![a-z0-9])/gi, (m, s, c, p) => { if (!names.includes(s.toLowerCase())) return m; add(it4(s, c, null, tints(p))); return ` ${s} `; });
+    text = text.replace(new RegExp(`\\S*#[a-z]+-${SEED}(?:-[0-9a-f]{6}){0,8}(?:&w=[\\w-]+)?`, 'gi'), (m) => { const it = K.fromLink(m); if (it) add(it); return it ? ' ' : m; });
+    text = text.replace(new RegExp(`\\b([a-z]+)-(${SEED})((?:-[0-9a-f]{6}){0,8})(?![a-z0-9])`, 'gi'), (m, s, c, p) => { if (!names.includes(s.toLowerCase()) || (!p && !c.includes('-'))) return m; add(it4(s, c, null, tints(p))); return ` ${s} `; });
     const words = [...text.matchAll(/[\p{L}\p{N}]+/gu)]; let style = null, guess = null;
     words.forEach((m, i) => { const word = m[0], low = word.toLowerCase(), next = words[i + 1], prev = words[i - 1];
       if (names.includes(low)) { style = low; guess = null; return; }

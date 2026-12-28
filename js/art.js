@@ -200,7 +200,7 @@
     diamond: (m, a, b) => P('M0 -46L24 0L0 46L-24 0Z', m) + P('M0 -26L13 0L0 26L-13 0Z', b) + P(A.star(9, 4, 0.36), a),
   };
   const topicMotif = { music: ['note', 'guitar', 'note'], food: ['bowl', 'bowl', 'heart'], library: ['book', 'house', 'book'], garden: ['tulip', 'sprig', 'daisy'], cat: ['cat', 'cat', 'heart'], any: ['heart', 'house', 'sun'] };
-  A.motifsFor = (topic, R) => { const t = topicMotif[topic.find((q) => topicMotif[q])] || topicMotif.any; const rest = R.shuffle(['daisy', 'rosette', 'tulip', 'tree', 'fir', 'bird', 'sun', 'sprig', 'star', 'moon', 'diamond']); return { lead: t, rest }; };
+  A.motifsFor = (topic, R) => { let t = topicMotif[topic.find((q) => topicMotif[q])] || topicMotif.any; if (R.free) t = R.pick([t, topicMotif.any, ['bird', 'tulip', 'bird'], ['house', 'tree', 'house'], ['sun', 'moon', 'star'], ['daisy', 'rosette', 'sprig']]); const rest = R.shuffle(['daisy', 'rosette', 'tulip', 'tree', 'fir', 'bird', 'sun', 'sprig', 'star', 'moon', 'diamond']); return { lead: t, rest }; };
 
   /* ---------- cut-out objects. c: {base, shade, light, accent}. Roughly 400 tall, centred. ---------- */
   const shaded = (d, base, dot, box, fn, cell) => P(d, base) + A.clip(d, A.dots(box, cell || 9, 0.5, fn, dot));
@@ -256,11 +256,19 @@
     iris: (c) => { let f = ''; for (let i = 0; i < 72; i++) { const a = (i / 72) * 6.283, [x, y] = pt(74 + (i % 3) * 9, a), [u, v] = pt(i % 2 ? 150 : 136, a + 0.03); f += `M${n(x)} ${n(y)}L${n(u)} ${n(v)}`; } return disc(200, c.base, c.shade, (x, y) => Math.max(0, Math.hypot(x - 0.42, y - 0.42) * 1.7 - 0.55)) + ring(196, c.shade, 7) + O(0, 0, 164, c.shade) + disc(154, c.accent, c.shade, sheen(0.5, 1.9)) + S(f, c.shade, 3.4, 'stroke-linecap="round"') + O(0, 0, 70, c.shade) + O(-30, -34, 20, c.light) + O(26, 30, 8, c.light); },
   };
   const topicDisc = { music: ['ripple', 'rosette', 'record', 'reel'], jazz: ['reel', 'record', 'sway'], food: ['bowl'], library: ['shelf', 'turned'], garden: ['sunflower'], cat: ['cat'], any: ['iris', 'sunflower', 'swell'] };
-  A.discFor = (topics, R) => R.pick(topicDisc[topics.find((t) => topicDisc[t])] || topicDisc.any);
+  /* once someone asks for other graphics, abstract drawings that suit any message join the ones picked for the topic */
+  const suited = (map, topics, R, more) => { const own = map[topics.find((t) => map[t])] || map.any; return R.pick(R.free ? [...new Set([...own, ...more])] : own); };
+  A.discFor = (topics, R) => suited(topicDisc, topics, R, ['iris', 'sunflower', 'swell', 'ripple', 'sway', 'turned', 'gather']);
 
   const topicObject = { music: ['mic', 'cassette', 'record', 'trumpet'], jazz: ['trumpet', 'record', 'mic'], food: ['bowl'], library: ['building', 'megaphone'], garden: ['flower'], cat: ['cat'], any: ['megaphone', 'eye', 'flower'] };
   /* visual centre and size of each object, so they all sit the same way in a box */
   const fit = { mic: [0, 10, 1], record: [0, 0, 0.98], cassette: [0, 0, 0.98], trumpet: [-14, 0, 0.94], bowl: [0, -20, 0.95], building: [0, 0, 0.92], megaphone: [24, 0, 1.05], flower: [0, -8, 0.9], cat: [20, 22, 1], eye: [0, -14, 1.05] };
   A.setObject = (kind, pal, x, y, s, rot) => { const [dx, dy, k] = fit[kind]; return G(`translate(${n(x)} ${n(y)}) scale(${n(s * k * 100) / 100}) rotate(${n(rot)}) translate(${-dx} ${-dy})`, A.object[kind](pal)); };
-  A.objectFor = (topics, R) => R.pick(topicObject[topics.find((t) => topicObject[t])] || topicObject.any);
+  A.objectFor = (topics, R) => suited(topicObject, topics, R, ['eye', 'flower', 'megaphone']);
+
+  /* what the page calls each drawing */
+  const called = { ripple: 'Meeting rings', simmer: 'Rising circles', swell: 'Swelling ball', sway: 'Swinging rings', pluck: 'Plucked lines', gather: 'Overlapping leaves', turned: 'Turned shape', stack: 'Stacked shapes', door: 'Open door', rosette: 'Guitar rosette', reel: 'Tape reel', bowl: 'Bowl', shelf: 'Bookshelf', sunflower: 'Sunflower', cat: 'Cat', iris: 'Eye', eye: 'Eye', mic: 'Microphone', cassette: 'Cassette', record: 'Record', trumpet: 'Trumpet', building: 'Building', megaphone: 'Megaphone', flower: 'Flower' };
+  A.artName = (k) => called[k] || k[0].toUpperCase() + k.slice(1);
+  A.plural = (k) => ({ daisy: 'Daisies', bowl: 'Bowls', cat: 'Cats', tulip: 'Tulips' })[k] || k[0].toUpperCase() + k.slice(1) + 's';
+  A.viewName = (k) => ({ sea: 'Sea', camp: 'Campsite', tropics: 'Palm trees' })[k] || k[0].toUpperCase() + k.slice(1);
 })();

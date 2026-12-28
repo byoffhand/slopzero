@@ -25,4 +25,8 @@ assert.equal(K.restore('nope'), null); assert.equal(K.restore('{"saved":[]}'), n
 K.remove([{ s: 'glow', c: 'UTE4' }]); assert.equal(K.all().saved.length, 2);
 for (let i = 0; i < 60; i++) K.saw('folk', 'A' + i); K.saw('folk', 'A30'); assert.equal(K.all().recent.length, 40); assert.equal(K.all().recent[0].c, 'A30');
 box['slopzero-1'] = '{broken'; assert.equal(K.all().saved.length >= 0, true); blocked = true; K.save([a]); assert.equal(K.kept, false); assert.ok(K.isSaved(a));
+/* codes with parts changed on their own */
+list('FOLK-UKNF-T03-C7KQ', 'FOLK-UKNF-T03-C7KQ'); list('I like folk-uknf-gx7a-lbcd, and Glow UTE4-T17 too', 'FOLK-UKNF-GX7A-LBCD GLOW-UTE4'); list('FOLK-UKNF-T03-C7KQ-GABC-L234', 'FOLK-UKNF-T03-C7KQ-GABC-L234');
+const own = { s: 'folk', c: 'UKNF-T03-L2AB', w, p: ['#77814a'] }; assert.deepEqual(K.fromLink(K.link('https://e.com/', own.s, own.c, w, own.p)), own); assert.deepEqual(K.read('FOLK-UKNF-T03-L2AB-77814A').found, [{ ...own, w: null }]);
+blocked = false; K.set([]); K.save([own]); assert.equal(K.all().saved[0].c, 'UKNF-T03-L2AB');
 console.log(`codes ok, ${n} lists read`);
