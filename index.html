@@ -73,10 +73,11 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 {
   const SZ = window.SZ, $ = (id) => document.getElementById(id), names = Object.keys(SZ.styles);
   const tries = {
-    Concert: 'A concert at Phil’s Bar on Main, 9pm this Friday, Alley Cats are opening and Jess + the Freaks are headlining',
-    Fundraiser: 'Soup for the Shelter, a winter fundraiser. Saturday February 6 from 5 to 8pm at St. Luke’s Hall, 44 Birch Avenue. $15 at the door, kids eat free',
-    'Lost cat': 'Lost cat named Biscuit. Orange tabby, white paws, very shy. Last seen near Oak and 5th. Call 555-0142',
-    Notice: 'Please wash your dishes. Your mother doesn’t work here.',
+    Concert: 'Neon Harbour are headlining the Starlight Ballroom on March 13, with Paper Tigers and June Moon opening. Doors at 7, show at 8. Tickets are $25 at the door, all ages.',
+    Fundraiser: 'We’re hosting a chili cook-off to raise money for the Eastside Food Bank. It’s on February 20 from noon to 4pm at Grant Park Pavilion. $10 a bowl, kids eat free. Live music by The Porch Lights.',
+    Notice: 'The rooftop pool will be closed for repairs from March 1 to March 12. The gym and sauna are still open. Questions? Call the front desk at 555-0142.',
+    Class: 'Learn to throw a pot! Beginner pottery class every Tuesday, 6 to 8pm at Mudlark Studio, 88 King Street. $40 per class, clay and tools included. Sign up at mudlarkstudio.com',
+    'Grand opening': 'Grand opening! Fern & Fig opens on April 10 at 8am, 55 Water Street. Free coffee and cinnamon buns all morning. Dogs welcome.',
   };
   const spec = [['title', 'Headline', 'full'], ['kicker', 'Line above'], ['support', 'Supporting lines'], ['when', 'Date and time'], ['where', 'Place'], ['fine', 'Small print', 'full']], lists = ['support', 'when', 'where', 'fine'];
   /* codes known to look good, so the first poster in each style is a strong one */
