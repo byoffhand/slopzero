@@ -7,7 +7,7 @@
   const styles = () => Object.keys(SZ.styles);
 
   /* chosen colours follow the code: FOLK-UKNF-77814A-F7EED8 */
-  const TINTS = '((?:-[0-9a-f]{6}){1,5}(?![a-z0-9]))?', tints = (t) => (t ? t.toLowerCase().split('-').filter(Boolean).map((h) => '#' + h) : null), paint = (p) => (Array.isArray(p) && p.length ? p.filter((h) => /^#[0-9a-f]{6}$/i.test(h)).slice(0, 5).map((h) => h.toLowerCase()) : []);
+  const TINTS = '((?:-[0-9a-f]{6}){1,8}(?![a-z0-9]))?', tints = (t) => (t ? t.toLowerCase().split('-').filter(Boolean).map((h) => '#' + h) : null), paint = (p) => (Array.isArray(p) && p.length ? p.filter((h) => /^#[0-9a-f]{6}$/i.test(h)).slice(0, 8).map((h) => h.toLowerCase()) : []);
   const it4 = (s, c, w, p) => ({ s: s.toLowerCase(), c: c.toUpperCase(), w, ...(p ? { p } : {}) });
   K.write = (s, c, p) => [s, c, ...paint(p).map((h) => h.slice(1))].join('-').toUpperCase();
   K.same = (a, b) => a.s === b.s && a.c === b.c && String(a.p || '') === String(b.p || '');
@@ -29,8 +29,8 @@
     const add = (it) => { if (!found.some((f) => K.same(f, it) && !f.w === !it.w)) found.push(it); };
     const whole = new RegExp('^\\s*([a-z]+)\\s*[-\\u2013 ]\\s*([a-z0-9]{1,12})' + TINTS + '\\s*$', 'i').exec(text);
     if (whole && names.includes(whole[1].toLowerCase())) return { found: [it4(whole[1], whole[2], null, tints(whole[3]))], unsure };
-    text = text.replace(/\S*#[a-z]+-[a-z0-9]{1,12}(?:-[0-9a-f]{6}){0,5}(?:&w=[\w-]+)?/gi, (m) => { const it = K.fromLink(m); if (it) add(it); return it ? ' ' : m; });
-    text = text.replace(/\b([a-z]+)-([a-z0-9]{1,12})((?:-[0-9a-f]{6}){1,5})(?![a-z0-9])/gi, (m, s, c, p) => { if (!names.includes(s.toLowerCase())) return m; add(it4(s, c, null, tints(p))); return ` ${s} `; });
+    text = text.replace(/\S*#[a-z]+-[a-z0-9]{1,12}(?:-[0-9a-f]{6}){0,8}(?:&w=[\w-]+)?/gi, (m) => { const it = K.fromLink(m); if (it) add(it); return it ? ' ' : m; });
+    text = text.replace(/\b([a-z]+)-([a-z0-9]{1,12})((?:-[0-9a-f]{6}){1,8})(?![a-z0-9])/gi, (m, s, c, p) => { if (!names.includes(s.toLowerCase())) return m; add(it4(s, c, null, tints(p))); return ` ${s} `; });
     const words = [...text.matchAll(/[\p{L}\p{N}]+/gu)]; let style = null, guess = null;
     words.forEach((m, i) => { const word = m[0], low = word.toLowerCase(), next = words[i + 1], prev = words[i - 1];
       if (names.includes(low)) { style = low; guess = null; return; }

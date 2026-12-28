@@ -1,6 +1,6 @@
 /* Colours people choose: reading them from words, numbers or a photo, and working them into a colour set that was designed for the poster. */
 (function () {
-  const SZ = (window.SZ = window.SZ || {}), C = SZ.colour, V = (SZ.tones = { now: null, MOST: 5, /* chosen by hand in these colours, so they stay exactly as they were */ kept: ['archway-729u', 'folk-whzp', 'overprint-34z7', 'glow-65f6', 'sunrise-c8rc', 'glow-ejkc', 'cutout-h5qd'], held: false });
+  const SZ = (window.SZ = window.SZ || {}), C = SZ.colour, V = (SZ.tones = { now: null, MOST: 8, /* chosen by hand in these colours, so they stay exactly as they were */ kept: ['archway-729u', 'folk-whzp', 'overprint-34z7', 'glow-65f6', 'sunrise-c8rc', 'glow-ejkc', 'cutout-h5qd'], held: false });
   const polar = (h) => { const [L, a, b] = C.lab(h); return [L, Math.hypot(a, b), Math.atan2(b, a)]; };
   /* a colour the screen can't show loses strength, never its hue */
   const show = (L, c, t) => { L = Math.min(1, Math.max(0, L)); for (let i = 0; i < 40; i++) { const r = C.unlab([L, c * Math.cos(t), c * Math.sin(t)]); if (r.every((v) => v > -0.004 && v < 1.004)) return C.hex(r); c *= 0.93; } return C.hex([L, L, L]); };
@@ -61,7 +61,7 @@
   const N = '[-+]?\\d*\\.?\\d+(?:\\s*(?:%|°|deg))?', G = '(?:\\s*[,/]\\s*|\\s+)', nums = (s) => (s.match(/[-+]?\d*\.?\d+/g) || []).map(Number);
   const LETTERS = [['cmyk', 'c', 'm', 'y', 'k'], ['rgb', 'r', 'g', 'b'], ['hsl', 'h', 's', 'l'], ['hsb', 'h', 's', 'b'], ['hsb', 'h', 's', 'v'], ['lab', 'l', 'a', 'b']];
 
-  /* text in, up to five colours out, with the words that meant nothing */
+  /* text in, up to eight colours out, with the words that meant nothing */
   V.read = function (text) {
     const got = [], odd = []; let rest = String(text).slice(0, 600).replace(/[\u2212\u2013]/g, '-');
     const take = (re, f) => { rest = rest.replace(re, (m, ...g) => { const hex = f(m, g); if (hex === undefined) return m; if (hex) got.push({ hex, name: m.trim() }); else odd.push(m.trim()); return `,\u0001${hex ? got.length - 1 : 'x'}\u0001,`; }); };
@@ -80,7 +80,7 @@
     const bins = new Map(); for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 128) continue; const k = (px[i] >> 4) * 256 + (px[i + 1] >> 4) * 16 + (px[i + 2] >> 4), b = bins.get(k) || [0, 0, 0, 0]; b[0] += px[i]; b[1] += px[i + 1]; b[2] += px[i + 2]; b[3]++; bins.set(k, b); }
     const pts = [...bins.values()].map((b) => ({ v: C.lab(C.hex([0, 1, 2].map((i) => b[i] / b[3] / 255))), w: b[3] })); if (!pts.length) return [];
     const gap = (p, q) => (p[0] - q[0]) ** 2 * 0.7 + (p[1] - q[1]) ** 2 * 2.2 + (p[2] - q[2]) ** 2 * 2.2, total = pts.reduce((s, p) => s + p.w, 0);
-    let mid = [pts.slice().sort((a, b) => b.w - a.w)[0].v]; while (mid.length < Math.min(9, pts.length)) { let best = null, far = -1; for (const p of pts) { const s = Math.min(...mid.map((m) => gap(p.v, m))) * Math.sqrt(p.w); if (s > far) { far = s; best = p; } } mid.push(best.v); }
+    let mid = [pts.slice().sort((a, b) => b.w - a.w)[0].v]; while (mid.length < Math.min(14, pts.length)) { let best = null, far = -1; for (const p of pts) { const s = Math.min(...mid.map((m) => gap(p.v, m))) * Math.sqrt(p.w); if (s > far) { far = s; best = p; } } mid.push(best.v); }
     let heaps; for (let r = 0; r < 10; r++) { heaps = mid.map(() => [0, 0, 0, 0]); for (const p of pts) { let j = 0, d = 1e9; mid.forEach((m, i) => { const g = gap(p.v, m); if (g < d) { d = g; j = i; } }); const h = heaps[j]; for (let i = 0; i < 3; i++) h[i] += p.v[i] * p.w; h[3] += p.w; } mid = mid.map((m, i) => (heaps[i][3] ? heaps[i].slice(0, 3).map((v) => v / heaps[i][3]) : m)); }
     const all = mid.map((v, i) => ({ v, hex: C.hex(C.unlab(v)), w: heaps[i][3] / total })).filter((q) => q.w > 0.004).sort((a, b) => b.w - a.w), out = [all[0]];
     const rank = (q) => Math.pow(q.w, 0.4) * (0.05 + Math.hypot(q.v[1], q.v[2])); for (const q of all.slice(1).sort((a, b) => rank(b) - rank(a))) if (out.length < V.MOST && out.every((o) => apart(o.hex, q.hex) > 0.11)) out.push(q);

@@ -87,7 +87,7 @@ dialog button{background:#E6E0D4;color:#1C1B19}dialog button:hover{background:#f
     $('all').hidden = view !== 'styles';
     views[view].forEach((it) => {
       const f = (it.el = document.createElement('figure')), nm = name(it);
-      f.innerHTML = `<button class="poster"></button><figcaption><div><h2>${nm}</h2><input class="code" aria-label="${nm} code" maxlength="50" spellcheck="false" autocomplete="off"></div><button class="back" aria-label="Previous ${nm}">Back</button><button class="next" aria-label="Shuffle ${nm}">Shuffle</button></figcaption>`;
+      f.innerHTML = `<button class="poster"></button><figcaption><div><h2>${nm}</h2><input class="code" aria-label="${nm} code" maxlength="72" spellcheck="false" autocomplete="off"></div><button class="back" aria-label="Previous ${nm}">Back</button><button class="next" aria-label="Shuffle ${nm}">Shuffle</button></figcaption>`;
       f.querySelector('.next').onclick = () => shuffle(it); f.querySelector('.back').onclick = () => back(it);
       f.querySelector('.poster').onclick = () => { open = it; draw(it); $('view').showModal(); };
       f.querySelector('.code').onchange = (e) => { const c = e.target.value.trim().toUpperCase(); if (c && c !== last(it)) go(it, c); else e.target.value = last(it); };
