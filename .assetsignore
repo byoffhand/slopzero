@@ -1,0 +1,10 @@
+# Upload nothing except what the page needs
+/*
+!/index.html
+!/css
+!/js
+!/fonts
+!/vendor
+!/LICENSE.md
+# only the style gallery uses this one
+/js/examples.js

@@ -1,0 +1,17 @@
+// Cloudflare deploy settings: plain files, no build step, served at byoffhand.com/slopzero.
+// A deploy puts the site live there. The rest of byoffhand.com belongs to another Worker.
+{
+  "name": "slopzero",
+  "compatibility_date": "2026-12-07",
+  "main": "worker.js",
+  // The star also catches /slopzero with no slash and /slopzero?anything
+  "routes": [{ "pattern": "byoffhand.com/slopzero*", "zone_name": "byoffhand.com" }],
+  "workers_dev": false,
+  "assets": {
+    "directory": ".", // .assetsignore lists what gets uploaded
+    "base_path": "/slopzero", // needs Wrangler 4.148.0 or later
+  },
+  // Branch builds are Cloudflare "Previews": their preview command must be
+  // `npx wrangler preview`, which needs this block (empty is fine).
+  "previews": {},
+}

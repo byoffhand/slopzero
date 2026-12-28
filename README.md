@@ -24,7 +24,7 @@ There is nothing to install or build. The page loads its fonts as files, so it n
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. To host it, copy the folder to any static host.
+Then open http://localhost:8000.
 
 `styles.html` is a gallery of every style, used for reviewing design changes.
 
@@ -33,13 +33,22 @@ Then open http://localhost:8000. To host it, copy the folder to any static host.
 The tests need Node and nothing else:
 
 ```
-node test/parse.test.mjs
-node test/tones.test.mjs
-node test/codes.test.mjs
-node test/draw.test.mjs
+npm test
 ```
 
-The last one draws 625 posters and reports any that changed. If you meant to change them, look at the gallery, then run it again with `--update`.
+They also run on GitHub with every push. One of them draws 625 posters and reports any that changed. If you meant to change them, look at the gallery, then run `node test/draw.test.mjs --update`.
+
+The code is formatted with [Prettier](https://prettier.io): `npx prettier --write .`
+
+## Put it online
+
+The page works from any static host, in any folder. For byoffhand.com/slopzero it has its own Cloudflare Worker:
+
+- `wrangler.jsonc` has the address and settings.
+- `.assetsignore` picks the files that get uploaded.
+- `worker.js` answers when no file matches.
+
+`npx wrangler dev` runs the same set-up on your computer, at http://localhost:8787/slopzero/. `npx wrangler deploy` puts it live.
 
 ## Find your way around
 
@@ -48,7 +57,9 @@ The last one draws 625 posters and reports any that changed. If you meant to cha
 | `index.html`, `css/page.css`, `js/page.js` | The poster maker |
 | `js/picks.js` | The designs offered first, and the examples |
 | `js/parse.js` | Sorts typed text into poster parts |
-| `js/styles.js`, `js/layouts.js`, `js/stickers.js` | The styles |
+| `js/make.js` | Draws a poster: sizes, typefaces and the call to a style |
+| `js/styles/` | The styles, one file each. `kit.js` holds what they share |
+| `js/stickers.js` | Drawings for Sticker and Slap |
 | `js/art.js`, `js/forms.js` | Artwork, drawn from paths |
 | `js/palette.js`, `js/tones.js` | Colour sets, and colours people choose |
 | `js/core.js` | Seeded randomness, colour maths and vector text |
