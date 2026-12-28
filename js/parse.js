@@ -20,7 +20,17 @@
     ['garden', /\b(garden\w*|seeds?|plants?|flowers?|greenhouse|farm\w*|bloom|trees?|spring|harvest|park|compost)\b/i],
   ];
 
-  SZ.topics = TOPICS.map(([k]) => k);
+  /* only the sticker drawings tell these apart */
+  const FINER = [
+    ['craft', /\b(potter\w*|ceramics?|clay|paint\w*|draw(?:ing)?|sketch\w*|crafts?|knit\w*|crochet|sew\w*|quilt\w*|weav\w*|printmaking|art (?:show|class|fair)|life drawing)\b/i],
+    ['tech', /\b(demo (?:night|day)|start-?ups?|coding|coders?|hack\w*|software|robot\w*|developers?|makers?|science|3d print\w*|web|tech\w*|ai)\b/i],
+    ['sport', /\b(5k|10k|fun run|race|marathon|tournament|soccer|football|baseball|basketball|hockey|volleyball|tennis|pickleball|softball|league|playoffs?|yoga)\b/i],
+    ['party', /\b(block party|birthday|house ?warming|cookout|picnic|neighbou?rhood|reunion|barbecue|bbq|street party|baby shower|party)\b/i],
+    ['shop', /\b(grand (?:re-?)?opening|now open|opening (?:day|soon)|stores?|shops?|boutique|yard sale|garage sale|market|bazaar|sale)\b/i],
+    ['cause', /\b(rais\w+ (?:money|funds)|fund-?rais\w+|charity|donat\w+|benefit|food bank|shelter|in aid of)\b/i],
+  ];
+
+  SZ.topics = [...TOPICS, ...FINER].map(([k]) => k);
 
   /* "Austin, TX" is one place, so its comma is hidden from the clause splitter */
   const REGION = '(?:A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCDSLTBU]|O[HKRN]|P[AREQ]|QC|RI|S[CDK]|T[NX]|UT|V[TA]|W[AVIY]|YT|AB|BC|MB|ON|UK|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New (?:Hampshire|Jersey|Mexico|York)|(?:North|South) (?:Carolina|Dakota)|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Alberta|British Columbia|Manitoba|New Brunswick|Newfoundland|Nova Scotia|Ontario|Prince Edward Island|Quebec|Québec|Saskatchewan|Canada|England|Scotland|Wales|Ireland|Australia|New Zealand|France|Germany|Spain|Italy)';
@@ -228,7 +238,8 @@
     out.fine = fine.sort((a, b) => a[0] - b[0]).map((f) => /^\S+\.\S+$/.test(f[1]) ? f[1] : cap(f[1])).filter((s, i, l) => l.indexOf(s) === i);
     /* artwork follows the headline first, so a cook-off with a band shows food */
     const about = (s) => TOPICS.filter(([, re]) => re.test(s)).map(([k]) => k), lead = about(`${out.title} ${out.kicker}`);
-    out.topics = lead.length ? lead : about(raw);
+    const finer = (s) => FINER.filter(([, re]) => re.test(s)).map(([k]) => k), near = finer(`${out.title} ${out.kicker}`), base = lead.length ? lead : about(raw);
+    out.topics = [...near, ...base, ...finer(raw).filter((k) => !near.includes(k))];
     if (shout) { const calm = (s) => titleCase(s.toLowerCase()); out.title = calm(out.title); out.kicker = cap(out.kicker.toLowerCase()); out.support = out.support.map((s) => cap(s.toLowerCase())); out.where = out.where.map(calm); out.fine = out.fine.map((s) => cap(s.toLowerCase())); }
     for (const k of ['kicker', 'title']) { const v = out[k]; if (/ /.test(v) && v.length > 6 && v === v.toUpperCase() && /[A-Z]{3}/.test(v)) out[k] = titleCase(v.toLowerCase()); out[k] = curl(out[k]); } for (const k of ['support', 'when', 'where', 'fine', 'unused']) out[k] = out[k].map(curl);
     const dots = (s) => s.replace(/\u2024/g, '.').replace(/\u201a/g, ','); for (const k of ['kicker', 'title']) out[k] = dots(out[k]); for (const k of ['support', 'when', 'where', 'fine', 'unused']) out[k] = out[k].map(dots);

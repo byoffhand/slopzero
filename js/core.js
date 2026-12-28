@@ -31,6 +31,7 @@
   C.lum = (h) => { const [r, g, b] = C.rgb(h).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   C.contrast = (x, y) => { const a = C.lum(x), b = C.lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
   C.L = (h) => C.lab(h)[0];
+  C.chroma = (h) => Math.hypot(...C.lab(h).slice(1));
   /* first candidate that clears the contrast floor, otherwise the best of them */
   C.on = (bg, list, min) => list.find((c) => C.contrast(bg, c) >= min) || list.slice().sort((p, q) => C.contrast(bg, q) - C.contrast(bg, p))[0];
 

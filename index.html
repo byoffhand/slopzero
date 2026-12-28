@@ -33,7 +33,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 #poster svg,.pick svg{display:block;width:100%;height:100%}
 .row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px}
 #code{width:17ch;min-height:44px;padding:0 10px;text-align:center;background:none;border-color:var(--rule);font:16px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-transform:uppercase}
-#picks{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:18px}
+#picks{display:grid;grid-template-columns:repeat(11,1fr);gap:7px;margin-top:18px}
 .pick{padding:0;border-radius:3px;min-height:0;aspect-ratio:3/4;overflow:hidden;opacity:.82;transition:transform .25s ease,opacity .2s}.pick:hover{opacity:1}.pick[aria-pressed=true]{opacity:1;outline:3px solid var(--amber);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.pick:hover{transform:translateY(-3px)}}
 #style{text-align:center;color:var(--muted);font-size:16px;margin:10px 0 0}
@@ -85,6 +85,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 <script src="js/palette.js"></script>
 <script src="js/art.js"></script>
 <script src="js/styles.js"></script>
+<script src="js/stickers.js"></script>
 <script src="js/parse.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/codes.js"></script>
@@ -99,11 +100,11 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
     Opening: 'Grand opening! Fern & Fig opens on April 10 at 8am, 55 Water Street. Free coffee and cinnamon buns all morning. Dogs welcome.',
   };
   /* the styles that suit each example, and codes known to look good in each style */
-  const suits = { Concert: names, Fundraiser: ['engraved', 'cutout', 'folk'], Class: ['engraved', 'cutout', 'folk', 'glow'], Opening: ['engraved', 'cutout', 'folk'] };
-  const good = { engraved: 'L33L HH58 BMQK', sunrise: '5WDN', incline: 'VLT9 KQPK', headliner: 'BPYC R3XY VKF7 CUSD', cutout: '8HCF EQMP PE84 K23S', archway: 'JXTK BCEB HXXS', folk: 'X7WA UKNF P76G DT47 5VGD', overprint: 'X739 GDJM REWR TBD3 J264 42DD', glow: '4V6P 6G7X UTE4 AF62 VJ3C YZDX GZKZ QSSD 32EQ SCFM' };
+  const suits = { Concert: names, Fundraiser: ['engraved', 'cutout', 'folk', 'sticker', 'slap'], Class: ['engraved', 'cutout', 'folk', 'glow', 'sticker', 'slap'], Opening: ['engraved', 'cutout', 'folk', 'sticker', 'slap'] };
+  const good = { engraved: 'L33L HH58 BMQK', sunrise: '5WDN', incline: 'VLT9 KQPK', headliner: 'BPYC R3XY VKF7 CUSD', cutout: '8HCF EQMP PE84 K23S', archway: 'JXTK BCEB HXXS', folk: 'X7WA UKNF P76G DT47 5VGD', overprint: 'X739 GDJM REWR TBD3 J264 42DD', glow: '4V6P 6G7X UTE4 AF62 VJ3C YZDX GZKZ QSSD 32EQ SCFM', sticker: '9BNA C9GG QC2G 5TGQ G6C3 XS57 544Z VMYU WXHG 7HRN VB6X NK3L', slap: '9BNA G6C3 CX73 VMYU XS57 USQK VAK2 D5VV' };
   const spec = [['title', 'Headline', 'full'], ['kicker', 'Line above'], ['support', 'Supporting lines'], ['when', 'Date and time'], ['where', 'Place'], ['fine', 'Small print', 'full']], lists = ['support', 'when', 'where', 'fine'];
   /* codes known to look good, so the first poster in each style is a strong one */
-  const past = Object.fromEntries(Object.entries({ engraved: 'L33L', sunrise: '5WDN', incline: 'KQPK', headliner: 'BPYC', cutout: 'PE84', archway: 'JXTK', folk: 'UKNF', overprint: 'X739', glow: 'UTE4' }).map(([k, v]) => [k, [v]]));
+  const past = Object.fromEntries(Object.entries({ engraved: 'L33L', sunrise: '5WDN', incline: 'KQPK', headliner: 'BPYC', cutout: 'PE84', archway: 'JXTK', folk: 'UKNF', overprint: 'X739', glow: 'UTE4', sticker: 'QC2G', slap: 'CX73' }).map(([k, v]) => [k, [v]]));
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = () => Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
   let style = '', shelf = null, read = null, touched = new Set(), added = new Set(), timer, job = 0;
   const last = (s) => past[s][past[s].length - 1], el = (k) => $('f-' + k);

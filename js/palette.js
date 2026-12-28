@@ -26,13 +26,23 @@
     brick: ['#f0e4cf', '#8c2318', '#c93a22', '#d9b77c', '#2c211b'],
     dusk: ['#f0dcc4', '#2b1b3a', '#e2603a', '#f4b07c', '#4d8a94'],
     carbon: ['#141414', '#f2efe6', '#b7e63c', '#7d7d78', '#ffffff'],
+    /* pale ground, ink, strong ground, two brights, then a second strong colour and a green for drawings */
+    butter: ['#ffeba6', '#141414', '#2c55e0', '#e5386f', '#ffd02e', '#2c55e0', '#2f9e64'],
+    ruby: ['#c9ecdb', '#141414', '#d62a45', '#d62a45', '#ffd23f', '#17805f', '#17805f'],
+    violet: ['#e2d8fb', '#141414', '#6440dc', '#ff6596', '#ffdb4d', '#6440dc', '#2f9e74'],
+    azure: ['#cbe5f9', '#141414', '#ffd12b', '#dd3047', '#ffd12b', '#2a66bd', '#2c8f5c'],
+    blush: ['#ffcfe0', '#141414', '#14764a', '#e0315f', '#ffd23f', '#14764a', '#14764a'],
+    aqua: ['#bfeae6', '#141414', '#a51f66', '#e0407f', '#ffd23f', '#127274', '#2f8f5b'],
+    limeade: ['#e3f3ab', '#141414', '#5a2fc2', '#e8356d', '#ffd23f', '#157a5c', '#2f9150'],
+    navy: ['#dfe6f2', '#141414', '#1d2f6b', '#e5386f', '#ffd02e', '#2a66bd', '#2c8f5c'],
+    teal: ['#ffe0ea', '#141414', '#0f7377', '#dd2f63', '#ffd23f', '#0f7377', '#2f8f5b'],
   };
   SZ.palettes = Object.keys(sets);
   SZ.palette = function (name, R, jitter) {
     const j = jitter === undefined ? 1 : jitter, turn = R.r(-7, 7) * j;
-    let [bg, ink, a, b, c] = sets[name].map((h, i) => (C.lum(h) > 0.93 ? h : C.shift(h, R.r(-0.012, 0.012) * j, R.r(-0.06, 0.06) * j, turn + R.r(-3, 3) * j)));
+    let [bg, ink, a, b, c, d, g] = sets[name].map((h, i) => (C.lum(h) > 0.93 ? h : C.shift(h, R.r(-0.012, 0.012) * j, R.r(-0.06, 0.06) * j, turn + R.r(-3, 3) * j)));
     if (C.contrast(bg, ink) < 6) ink = C.on(bg, ['#17130f', '#fffaf0'], 6);
-    const p = { name, bg, ink, a, b, c, all: [bg, ink, a, b, c] };
+    const p = { name, bg, ink, a, b, c, d, g, all: [bg, ink, a, b, c] };
     p.dark = p.all.slice().sort((x, y) => C.L(x) - C.L(y))[0];
     p.light = p.all.slice().sort((x, y) => C.L(y) - C.L(x))[0];
     p.isDark = C.L(bg) < 0.55;

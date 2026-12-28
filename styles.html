@@ -44,9 +44,9 @@ dialog button{background:#E6E0D4;color:#1C1B19}dialog button:hover{background:#f
 </head>
 <body>
 <header class="wrap">
-<h1>Nine poster styles</h1>
+<h1>Eleven poster styles</h1>
 <p>Pick a text, then shuffle. Click a poster to see it large. The code under each one recreates it, and you can type a code to bring a poster back.</p>
-<div id="views" role="group" aria-label="View"><button data-id="styles" aria-pressed="true">All nine styles</button><button data-id="picks" aria-pressed="false">Your picks</button></div>
+<div id="views" role="group" aria-label="View"><button data-id="styles" aria-pressed="true">All eleven styles</button><button data-id="picks" aria-pressed="false">Your picks</button></div>
 </header>
 <div class="bar"><div class="wrap"><div class="texts" id="texts" role="group" aria-label="Sample text"></div><button class="main" id="all">Shuffle all</button></div></div>
 <main class="wrap" id="grid"><p id="status">Loading typefaces…</p></main>
@@ -56,12 +56,13 @@ dialog button{background:#E6E0D4;color:#1C1B19}dialog button:hover{background:#f
 <script src="js/palette.js"></script>
 <script src="js/art.js"></script>
 <script src="js/styles.js"></script>
+<script src="js/stickers.js"></script>
 <script src="js/examples.js"></script>
 <script>
 {
   const SZ = window.SZ, $ = (id) => document.getElementById(id), names = Object.keys(SZ.styles);
-  const start = { engraved: 'L33L', sunrise: '5WDN', incline: 'VLT9', headliner: 'BPYC', cutout: '8HCF', archway: 'HXXS', folk: 'UKNF', overprint: 'X739', glow: 'AF62' };
-  const picks = 'engraved L33L,engraved HH58,engraved BMQK,sunrise 5WDN,incline VLT9,incline KQPK,headliner BPYC,headliner R3XY,headliner VKF7,headliner CUSD,cutout 8HCF,cutout EQMP,cutout PE84,cutout K23S,archway JXTK,archway BCEB,archway HXXS,folk X7WA,folk UKNF,folk P76G,folk DT47,folk 5VGD,overprint X739,overprint GDJM,overprint REWR,overprint TBD3,overprint J264,overprint 42DD,glow 4V6P,glow 6G7X,glow UTE4,glow AF62,glow VJ3C,glow YZDX,glow GZKZ,glow QSSD,glow 32EQ,glow SCFM'.split(',').map((q) => q.split(' '));
+  const start = { engraved: 'L33L', sunrise: '5WDN', incline: 'VLT9', headliner: 'BPYC', cutout: '8HCF', archway: 'HXXS', folk: 'UKNF', overprint: 'X739', glow: 'AF62', sticker: 'QC2G', slap: 'CX73' };
+  const picks = 'engraved L33L,engraved HH58,engraved BMQK,sunrise 5WDN,incline VLT9,incline KQPK,headliner BPYC,headliner R3XY,headliner VKF7,headliner CUSD,cutout 8HCF,cutout EQMP,cutout PE84,cutout K23S,archway JXTK,archway BCEB,archway HXXS,folk X7WA,folk UKNF,folk P76G,folk DT47,folk 5VGD,overprint X739,overprint GDJM,overprint REWR,overprint TBD3,overprint J264,overprint 42DD,glow 4V6P,glow 6G7X,glow UTE4,glow AF62,glow VJ3C,glow YZDX,glow GZKZ,glow QSSD,glow 32EQ,glow SCFM,sticker QC2G,sticker XS57,sticker 7HRN,slap CX73,slap 9BNA'.split(',').map((q) => q.split(' '));
   const views = { styles: names.map((n) => ({ style: n, past: [start[n]] })), picks: picks.map(([style, c]) => ({ style, past: [c] })) };
   let text = SZ.examples[0], view = 'styles', open = null;
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

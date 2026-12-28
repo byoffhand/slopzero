@@ -14,21 +14,22 @@
   /* ---------- geometry ---------- */
   const f = (v) => String(Math.round(v * 1000) / 1000), K = 0.5522847;
   const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+  const turn = (r, x, y) => { const c = Math.cos(r), s = Math.sin(r); return [c, s, -s, c, x - c * x + s * y, y - s * x - c * y]; };
   const matrix = (t) => { let m = [1, 0, 0, 1, 0, 0]; for (const [, k, v] of (t || '').matchAll(/(\w+)\(([^)]*)\)/g)) { const a = v.trim().split(/[\s,]+/).map(Number), r = (a[0] * Math.PI) / 180;
-    m = mul(m, k === 'translate' ? [1, 0, 0, 1, a[0], a[1] || 0] : k === 'scale' ? [a[0], 0, 0, a.length > 1 ? a[1] : a[0], 0, 0] : k === 'rotate' ? [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0] : a); } return m; };
+    m = mul(m, k === 'translate' ? [1, 0, 0, 1, a[0], a[1] || 0] : k === 'scale' ? [a[0], 0, 0, a.length > 1 ? a[1] : a[0], 0, 0] : k === 'rotate' ? turn(r, a[1] || 0, a[2] || 0) : a); } return m; };
   /* an elliptical arc as curves, each a quarter turn at most */
   const arc = (x0, y0, rx, ry, turn, big, sweep, x, y) => { if (!rx || !ry || (x0 === x && y0 === y)) return `${f(x)} ${f(y)} l\n`; const p = (turn * Math.PI) / 180, c = Math.cos(p), s = Math.sin(p), dx = (x0 - x) / 2, dy = (y0 - y) / 2, u = c * dx + s * dy, v = -s * dx + c * dy; rx = Math.abs(rx); ry = Math.abs(ry); const over = (u / rx) ** 2 + (v / ry) ** 2; if (over > 1) { rx *= Math.sqrt(over); ry *= Math.sqrt(over); }
     const q = (big === sweep ? -1 : 1) * Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * v * v - ry * ry * u * u) / (rx * rx * v * v + ry * ry * u * u))), a = (q * rx * v) / ry, b = (-q * ry * u) / rx, cx = c * a - s * b + (x0 + x) / 2, cy = s * a + c * b + (y0 + y) / 2, t1 = Math.atan2((v - b) / ry, (u - a) / rx); let d = Math.atan2((-v - b) / ry, (-u - a) / rx) - t1; if (sweep && d < 0) d += 2 * Math.PI; if (!sweep && d > 0) d -= 2 * Math.PI;
     const n = Math.ceil(Math.abs(d) / 1.571), st = d / n, k = (4 / 3) * Math.tan(st / 4), at = (X, Y) => `${f(cx + c * rx * X - s * ry * Y)} ${f(cy + s * rx * X + c * ry * Y)}`; let o = '';
     for (let i = 0; i < n; i++) { const g = t1 + i * st, h = g + st; o += `${at(Math.cos(g) - k * Math.sin(g), Math.sin(g) + k * Math.cos(g))} ${at(Math.cos(h) + k * Math.sin(h), Math.sin(h) - k * Math.cos(h))} ${at(Math.cos(h), Math.sin(h))} c\n`; } return o; };
-  const path = (d) => { let o = '', x = 0, y = 0, sx = 0, sy = 0, cx = 0, cy = 0, was = '', m; const seg = /([MLHVCSQAZ])([^MLHVCSQAZ]*)/gi;
-    while ((m = seg.exec(d))) { const up = m[1].toUpperCase(), rel = m[1] !== up, a = (m[2].match(/-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/gi) || []).map(Number), size = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 }[up];
+  const path = (d) => { let o = '', x = 0, y = 0, sx = 0, sy = 0, cx = 0, cy = 0, was = '', m; const seg = /([MLHVCSQTAZ])([^MLHVCSQTAZ]*)/gi;
+    while ((m = seg.exec(d))) { const up = m[1].toUpperCase(), rel = m[1] !== up, a = (m[2].match(/-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/gi) || []).map(Number), size = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }[up];
       if (up === 'Z') { o += 'h\n'; x = sx; y = sy; was = up; continue; }
       for (let i = 0; i + size <= a.length; i += size) { const v = a.slice(i, i + size), X = (j) => v[j] + (rel ? x : 0), Y = (j) => v[j] + (rel ? y : 0); let nx, ny;
         if (up === 'M' || up === 'L') { nx = X(0); ny = Y(1); const start = up === 'M' && !i; o += `${f(nx)} ${f(ny)} ${start ? 'm' : 'l'}\n`; if (start) { sx = nx; sy = ny; } }
         else if (up === 'H') { nx = X(0); ny = y; o += `${f(nx)} ${f(ny)} l\n`; } else if (up === 'V') { nx = x; ny = Y(0); o += `${f(nx)} ${f(ny)} l\n`; }
         else if (up === 'C' || up === 'S') { const s = up === 'S', c1 = s ? (/[CS]/.test(was) ? [2 * x - cx, 2 * y - cy] : [x, y]) : [X(0), Y(1)], b = s ? 0 : 2; cx = X(b); cy = Y(b + 1); nx = X(b + 2); ny = Y(b + 3); o += `${f(c1[0])} ${f(c1[1])} ${f(cx)} ${f(cy)} ${f(nx)} ${f(ny)} c\n`; }
-        else if (up === 'Q') { const qx = X(0), qy = Y(1); nx = X(2); ny = Y(3); o += `${f(x + (2 / 3) * (qx - x))} ${f(y + (2 / 3) * (qy - y))} ${f(nx + (2 / 3) * (qx - nx))} ${f(ny + (2 / 3) * (qy - ny))} ${f(nx)} ${f(ny)} c\n`; }
+        else if (up === 'Q' || up === 'T') { const q = up === 'Q', qx = q ? X(0) : /[QT]/.test(was) ? 2 * x - cx : x, qy = q ? Y(1) : /[QT]/.test(was) ? 2 * y - cy : y; cx = qx; cy = qy; nx = X(q ? 2 : 0); ny = Y(q ? 3 : 1); o += `${f(x + (2 / 3) * (qx - x))} ${f(y + (2 / 3) * (qy - y))} ${f(nx + (2 / 3) * (qx - nx))} ${f(ny + (2 / 3) * (qy - ny))} ${f(nx)} ${f(ny)} c\n`; }
         else { nx = X(5); ny = Y(6); o += arc(x, y, v[0], v[1], v[2], v[3], v[4], nx, ny); }
         x = nx; y = ny; was = up; } }
     return o; };
