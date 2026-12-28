@@ -40,14 +40,14 @@
 
   /* ---------- PDF ---------- */
   SZ.pdf = async (svg, size, title) => { const root = dom(svg), flat = root.querySelector('[data-flat]'), look = new Map([...root.querySelectorAll('[id]')].map((e) => [e.id, e])), ref = (v) => look.get(v.replace(/^url\(#|^#|\)$/g, '')), states = new Map(), forms = [];
-    const W = size.inch[0] * 72, H = size.inch[1] * 72, CAP = { round: 1, square: 2 }, JOIN = { round: 1, bevel: 2 }; let out = `${f(W / size.w)} 0 0 ${f(-H / size.h)} 0 ${f(H)} cm\n4 M\n`;
+    const W = size.inch[0] * 72, H = size.inch[1] * 72, CAP = { round: 1, square: 2 }, JOIN = { round: 1, bevel: 2 }, LINE = ['stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray']; let out = `${f(W / size.w)} 0 0 ${f(-H / size.h)} 0 ${f(H)} cm\n4 M\n`;
     const state = (k) => { if (!states.has(k)) states.set(k, 'G' + states.size); return `/${states.get(k)} gs\n`; };
-    const one = (e, c) => { const at = (k) => e.getAttribute(k), d = shape(e), fill = at('fill') || c.fill, line = at('stroke') && at('stroke') !== 'none', w = +at('stroke-width') || 1;
+    const one = (e, c) => { const at = (k) => e.getAttribute(k) || (LINE.includes(k) ? c[k] : null), d = shape(e), fill = at('fill') || c.fill, line = at('stroke') && at('stroke') !== 'none', w = +at('stroke-width') || 1;
       /* the outline pass draws the same shapes fatter, in paper white, for the cut edge */
       if (c.edge) { const pad = 16 / Math.sqrt(Math.abs(c.m[0] * c.m[3] - c.m[1] * c.m[2])); out += `${f(pad + (line ? w : 0))} w\n${d}${fill === 'none' ? 'S' : 'B'}\n`; return; }
       if (fill !== 'none') out += `${ink(fill)} rg\n`; if (line) out += `${ink(at('stroke'))} RG\n${f(w)} w\n${CAP[at('stroke-linecap')] || 0} J\n${JOIN[at('stroke-linejoin')] || 0} j\n[${at('stroke-dasharray') || ''}] 0 d\n`; out += d + (line ? (fill === 'none' ? 'S' : 'B') : fill === 'none' ? 'n' : 'f') + '\n'; };
     const walk = (e, c) => { const tag = e.tagName; if (!/^(g|path|rect|circle|ellipse|use)$/.test(tag)) return; if (e === flat) { out += `q\n${size.w} 0 0 ${-size.h} 0 ${size.h} cm\n/Im Do\nQ\n`; return; }
-      const t = matrix(e.getAttribute('transform')), style = e.getAttribute('style') || '', blend = /multiply/.test(style) ? 'Multiply' : '', op = e.getAttribute('opacity'), clip = e.getAttribute('clip-path'), next = { ...c, fill: e.getAttribute('fill') || c.fill, m: mul(c.m, t) }; out += 'q\n'; if (e.hasAttribute('transform')) out += t.map(f).join(' ') + ' cm\n'; if ((blend || op) && !c.edge) out += state(`/ca ${op || 1} /CA ${op || 1} /BM /${blend || 'Normal'}`);
+      const t = matrix(e.getAttribute('transform')), style = e.getAttribute('style') || '', blend = /multiply/.test(style) ? 'Multiply' : '', op = e.getAttribute('opacity'), clip = e.getAttribute('clip-path'), next = { ...c, fill: e.getAttribute('fill') || c.fill, m: mul(c.m, t) }; for (const k of LINE) if (e.hasAttribute(k)) next[k] = e.getAttribute(k); out += 'q\n'; if (e.hasAttribute('transform')) out += t.map(f).join(' ') + ' cm\n'; if ((blend || op) && !c.edge) out += state(`/ca ${op || 1} /CA ${op || 1} /BM /${blend || 'Normal'}`);
       if (clip && c.edge) { for (const q of ref(clip).children) one(q, { ...next, fill: '#000' }); out += 'Q\n'; return; }
       if (clip) { for (const q of ref(clip).children) out += shape(q); out += 'W n\n'; }
       if (tag === 'use') { const p = ref(e.getAttribute('href')); out += `1 0 0 1 ${f(+e.getAttribute('x') || 0)} ${f(+e.getAttribute('y') || 0)} cm\n`; one(p, next); }

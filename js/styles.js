@@ -100,6 +100,51 @@
     return wrapSvg(bg, G(sk, band(upper, m, false) + band(lower, m, true)) + G(sk, G(`translate(0 ${n(y0)})`, kicker + title + below)) + S(`M22 22H${W - 22}V${H - 22}H22Z`, bg, 46) + S(`M26 26H${W - 26}V${H - 26}H26Z`, ink, 5));
   } };
 
+  /* the letters' paper, edge and shading, chosen so every letter keeps its shape on any ground */
+  const relief = (p, bg, ink) => { const strong = C.chroma(bg) > 0.04, paper = strong ? C.mix(p.light, '#ffffff', 0.55) : bg, edge = strong && C.contrast(ink, paper) < 4.5 ? p.dark : ink, all = [p.a, p.c, p.b, bg]; return { paper, edge, shade: all.find((c) => C.contrast(c, edge) > 1.9 && C.contrast(c, paper) > 1.45) || C.mix(paper, edge, 0.3) }; };
+  const filler = (R, shade) => { const face = R.art.i(0, 2); return (it) => { const b = [it.x1, it.y1, it.w, it.h], f = Math.min(1.15, Math.max(0.6, it.h / 190)); if (face === 0) return A.lines(b, 7.4 * f, 1.1, 2.9 * f, shade); if (face === 1) return A.dots(b, 8.5 * f, 0.6, (x, yy) => Math.max(0, yy - 0.22) * 0.85, shade); let q = ''; const N = 13; for (let i = 0; i < N; i++) { const st = it.h / N; q += B(it.x1, it.y1 + i * st + st * (1 - i / N) * 0.6, it.w, st * (0.12 + (i / N) * 0.5), shade); } return q; }; };
+  const faced = (d, it, c, fill) => { const small = it.h < 95; return P(d, c.paper) + (small ? '' : A.clip(d, fill(it) + S(d, c.paper, Math.min(17, it.h * 0.085), 'stroke-linejoin="round"'))) + S(d, c.edge, small ? 2.6 : 3.6, 'stroke-linejoin="round"'); };
+  const incFonts = ['alfa', 'holtwood', 'ultra', 'bowlby', 'anton'];
+  const factRows = (L, y, o) => { let g = ''; [[L.support.length ? [L.support.map(up).join(' / ')] : [], 31, 0], [L.when.map(up), 45, 1], [L.where.map(up), 40, 1], [L.fine.map(up), 29, 0]].forEach(([q, size, hot]) => { if (!q.length) return; const s = row(q, { font: o.sf, size, wrap: true, x: o.x, y: y + SZ.capH(o.sf, size), anchor: o.anchor || 'l', maxW: o.w, fill: hot ? o.hot : o.ink }); g += s.svg; y = s.y2 + 17; }); return { svg: g, y: y - 17 }; };
+  const inkset = (bg, p) => { const l = [p.a, p.c, p.b, p.ink].filter((c, i, a) => C.contrast(c, bg) > 1.3 && a.indexOf(c) === i); return l; };
+
+  const leans = {};
+  /* the whole sheet leans: broad flat stripes run off every edge */
+  leans.sweep = function (d, R, p) {
+    const L = lines(d), bg = p.bg, ink = p.ink, c = relief(p, bg, ink), dir = R.layout.chance(0.5) ? -1 : 1, k = R.layout.r(0.26, 0.34) * dir, tf = R.type.pick(incFonts), sf = R.type.pick(['league', 'barlow', 'sofia']), cx = W / 2, M = 56, fill = filler(R, c.shade);
+    const t = SZ.stack(up(d.title), { font: tf, x: M, y: 0, width: W - 2 * M - 26, maxH: 470 * Y, maxLines: 3, gap: 40, track: 0.012, ratio: 1.9 }); let title = ''; const deep = 14, sx = -dir;
+    for (const it of t.items) { const id = SZ.id(); let ex = ''; for (let i = deep; i > 0; i--) ex += `<use href="#${id}" x="${n(i * 1.6 * sx)}" y="${n(i)}"/>`; title += `<g fill="${c.edge}"><path id="${id}" d="${it.d}"/>${ex}</g>` + faced(it.d, it, c, fill); }
+    const f = factRows(L, t.y2 + 44, { sf, x: M + 4, w: W - 2 * M - 20, ink, hot: C.on(bg, [p.a, p.c, ink], 3) }), kh = d.kicker ? 66 : 0, kick = d.kicker ? T(up(d.kicker), { font: sf, size: 42, x: M + 4, y: -30, fill: C.on(bg, [p.a, p.c, ink], 3), maxW: W - 2 * M }).svg : '';
+    const h = f.y, y0 = H / 2 - h / 2 + kh / 2, all = inkset(bg, p).filter((v) => v !== ink), hot = all.slice().sort((a, b) => C.chroma(b) - C.chroma(a)).slice(0, 2), corner = R.colour.pick(hot), cols = all.filter((v) => v !== corner), seq = [cols[0], cols[1 % cols.length], ink, corner];
+    const bands = (y, s) => { let o = '', q = y; [16, 26, 38].forEach((w, i) => { o += B(-60, s > 0 ? q : q - w, W + 120, w, seq[i]); q += s * (w + 13); }); return o + B(-60, s > 0 ? q : q - 1500, W + 120, 1500, seq[3]); };
+    return wrapSvg(bg, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, bands(y0 - kh - 62, -1) + bands(y0 + h + 58, 1) + G(`translate(0 ${n(y0)})`, kick + title + f.svg)));
+  };
+
+  /* a framed panel of fine stripes and a headline, all on one slope, over a level footer for the facts */
+  leans.panel = function (d, R, p) {
+    const L = lines(d), bg = p.bg, ink = p.ink, c = relief(p, bg, ink), k = R.layout.r(0.24, 0.32) * (R.layout.chance(0.7) ? -1 : 1), tf = R.type.pick(incFonts), sf = R.type.pick(['league', 'barlow', 'sofia']), cx = W / 2, M = 64, acc = C.on(bg, [p.a, p.c, p.b], 2), hot = C.on(bg, [p.a, p.c, ink], 3), fill = filler(R, c.shade), dir = k < 0 ? 1 : -1;
+    const f = factRows(L, 0, { sf, x: cx, anchor: 'm', w: W - 2 * M - 10, ink, hot }), fy = H - 74 - f.y, bot = fy - 34, top = 26, kh = d.kicker ? 58 : 0;
+    const t = SZ.stack(up(d.title), { font: tf, x: cx, anchor: 'm', y: 0, width: W - 2 * M - 10, maxH: Math.min(470 * Y, (bot - top) * 0.62), maxLines: 3, gap: 44, track: 0.012, ratio: 1.9 }); let title = '';
+    for (const it of t.items) { const id = SZ.id(); let ex = ''; for (let i = 14; i > 0; i--) ex += `<use href="#${id}" x="${n(i * 1.5 * dir)}" y="${n(i)}"/>`; title += `<g fill="${c.edge}"><path id="${id}" d="${it.d}"/>${ex}</g>` + faced(it.d, it, c, fill); }
+    const y0 = (top + bot) / 2 - (t.y2 - kh) / 2, two = R.art.chance(0.5), reach = Math.abs(k) * cx, N = Math.ceil((Math.max(y0, bot - y0 - t.y2) + reach) / 15) + 1; let b = ''; for (let i = 0; i < N; i++) { const w = Math.min(11.5, 1.8 + i * 0.62), col = two && i % 4 === 3 ? ink : acc; b += B(-20, y0 - 38 - kh - i * 15 - w, W + 40, w, col) + B(-20, y0 + t.y2 + 54 + i * 15, W + 40, w, col); }
+    const kick = d.kicker ? T(up(d.kicker), { font: sf, size: 40, x: t.x1, y: y0 - 28, maxW: t.x2 - t.x1, track: 0.02, fill: hot }).svg : '';
+    return wrapSvg(bg, A.clip(`M26 26H${W - 26}V${n(bot)}H26Z`, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, b + kick + G(`translate(0 ${n(y0)})`, title))) + B(26, bot, W - 52, 5, ink) + G(`translate(0 ${n(fy)})`, f.svg) + S(`M26 26H${W - 26}V${H - 26}H26Z`, ink, 5));
+  };
+
+  /* the headline drags a trail of coloured copies of itself down from the top edge */
+  leans.echo = function (d, R, p) {
+    const L = lines(d), bg = p.bg, ink = p.ink, c = relief(p, bg, ink), dir = R.layout.chance(0.5) ? -1 : 1, k = R.layout.r(0.2, 0.27) * dir, tf = R.type.pick(incFonts), sf = R.type.pick(['league', 'barlow', 'sofia']), cx = W / 2, M = 64, fill = filler(R, c.shade);
+    const t = SZ.stack(up(d.title), { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 470 * Y, maxLines: 3, gap: 30, track: 0.012, ratio: 1.9 }), f = factRows(L, t.y2 + 58, { sf, x: M, w: W - 2 * M - 10, ink, hot: C.on(bg, [p.a, p.c, ink], 3) });
+    const drop = Math.abs(k) * (W / 2 - M), y0 = H - 66 - drop - f.y, ids = t.items.map(() => SZ.id()), defs = t.items.map((it, i) => `<path id="${ids[i]}" d="${it.d}"/>`).join('');
+    const cols = inkset(bg, p).filter((v) => v !== ink), step = 34, N = Math.ceil((y0 + drop + 60) / step); let e = ''; for (let i = N; i > 0; i--) { const col = i === 1 ? c.edge : [...cols, c.paper === bg ? ink : c.paper][(i - 2) % (cols.length + 1)]; e += `<g fill="${col}" stroke="${col}" stroke-width="42" stroke-linejoin="round"><use href="#${ids[0]}" y="${n(-i * step)}"/></g>`; } e += `<g fill="${c.edge}" stroke="${c.edge}" stroke-width="30" stroke-linejoin="round">${ids.map((id) => `<use href="#${id}"/>`).join('')}</g>`;
+    /* the line above the headline would sit in the trail, so it leads the facts instead */
+    const supp = d.kicker ? { ...L, support: [d.kicker, ...L.support] } : L, f2 = d.kicker ? factRows(supp, t.y2 + 58, { sf, x: M, w: W - 2 * M - 10, ink, hot: C.on(bg, [p.a, p.c, ink], 3) }) : f;
+    return wrapSvg(bg, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, G(`translate(0 ${n(y0 - (f2.y - f.y))})`, `<defs>${defs}</defs>` + e + t.items.map((it) => faced(it.d, it, c, fill)).join('') + f2.svg)));
+  };
+  /* codes chosen by hand keep the layout they were chosen in; the trail is a loud idea, so it turns up only now and then */
+  { const first = styles.incline.make, kept = ['vlt9', 'kqpk'];
+    styles.incline.make = function (d, R0, p, seed) { if (kept.includes(seed)) return first(d, R0, p); const q = (k) => SZ.rng(`${seed}:incline:new-${k}`), R = { type: q('type'), layout: q('layout'), art: q('art'), colour: q('colour') }, v = q('pick').f(); return v < 0.16 ? first(d, R0, p) : v < 0.26 ? leans.echo(d, R, p) : v < 0.6 ? leans.sweep(d, R, p) : leans.panel(d, R, p); }; }
+
   /* 4. Headliner: type as wide as the sheet, one big halftone object */
   styles.headliner = { name: 'Headliner', palettes: ['tomato', 'bone', 'carbon', 'mustard', 'ultramarine', 'brick', 'lemon', 'slate', 'clay', 'rosewood'], make(d, R, p) {
     const L = lines(d), bg = p.bg, faces = R.type.shuffle(['anton', 'league', 'bigshoulders', 'sofia', 'bowlby', 'archivo']), sf = R.type.pick(['schibsted', 'barlow', 'bricolage']), M = 54, col = p.big(bg, R.colour.chance(0.6) ? p.a : p.ink), ink = p.small(bg);
@@ -164,6 +209,24 @@
     return wrapSvg(bg, g + A.wear(R.art, bg, 700) + S(`M30 30H${W - 30}V${H - 30}H30Z`, acc, 4));
   } };
 
+  const sceneCols = (p, bg, sky) => { const rest = p.all.filter((c) => c !== sky && c !== bg).sort((a, b) => C.L(a) - C.L(b)), dark = bg === p.dark ? bg : p.dark, mid = rest.find((c) => C.contrast(c, sky) > 1.4 && C.contrast(c, dark) > 1.7 && c !== p.light) || C.mix(sky, dark, 0.42), sun = warm(rest).find((c) => c !== mid && C.contrast(c, sky) > 1.25 && C.contrast(c, dark) > 1.7) || p.light; return { sky, dark, s: { sky, far: C.mix(mid, sun, 0.5), mid, dark, light: p.light === sky ? C.mix(sky, '#ffffff', 0.6) : p.light, sun, guest: C.mix(p.light, sun, 0.15) } }; };
+  /* small capitals let out to the full measure */
+  const spread = (sf, s, yy, col, sz, M) => { const g0 = SZ.outline(sf, up(s), 0), adv = (W - 2 * M - g0.w * sz / 100) / Math.max(1, s.length - 1) / sz; return T(up(s), { font: sf, size: sz, track: Math.max(0.02, Math.min(0.62, adv)), x: W / 2, y: yy, anchor: 'm', fill: col, maxW: W - 2 * M }); };
+  const archFont = (R) => R.type.pick(['anton', 'alfa', 'holtwood', 'bowlby', 'caprasimo', 'sofia', 'chango']);
+  const archFoot = (L, sf, y, M, c1, c2, mark) => { let g = ''; [L.when, L.where, L.fine].filter((q) => q.length).forEach((q, i) => { const sz = [54, 40, 29][i]; y += SZ.capH(sf, sz) + (i ? 15 : 0); g += row(q.map(up), { font: sf, size: sz, track: 0.03, x: W / 2, y, anchor: 'm', maxW: W - 2 * M, fill: i === 1 ? c2 : c1, mark: starMark(mark, 5, 0.4) }).svg; }); return { svg: g, y }; };
+  /* no window: the sky is the sheet, and the land runs down into the words */
+  const openAir = function (d, R, p) {
+    const L = lines(d), dark = p.dark, sky = C.on(dark, R.colour.shuffle([p.b, p.a, p.c]).concat(p.light), 2.6), c = sceneCols(p, dark, sky), tf = archFont(R), sf = R.type.pick(['league', 'barlow', 'sofia']), M = 54, head = C.on(sky, [p.light, dark], 3), small = C.on(sky, [head, dark, p.light], 4.5); let g = '', y = 66; if (d.kicker) { const k = spread(sf, d.kicker, y + 34, small, 44, M); g += k.svg; y = k.y2 + 24; }
+    const t = SZ.stack(up(d.title), { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 330 * Y, maxLines: 3, gap: 18, track: 0.01, ratio: 2 }), k = (W - 2 * M) / (t.x2 - t.x1), th = t.y2, /* a gentle curve: no letter grows by more than a fifth */ rise = Math.min(R.layout.r(48, 62), th * 0.2), U = (x) => (x - W / 2) / (W / 2 - M);
+    const bend = (x, yy) => { const X = M + (x - t.x1) * k, u = U(X); return [X, y + yy * (1 + (rise / th) * u * u)]; }; for (const it of t.items) g += P(SZ.d(SZ.map(SZ.dice(it.cmds, 9), bend)), head); let yb = y + th;
+    if (L.support.length) { const s = spread(sf, L.support.join(' + '), 0, small, 38, M); g += P(SZ.d(SZ.map(SZ.dice(s.cmds, 6), (x, yy) => { const u = U(x); return [x, yb + 56 + rise * u * u + yy]; })), small); yb += 58; }
+    const f0 = archFoot(L, sf, 0, M, C.on(dark, [p.light], 4.5), C.on(dark, [c.s.sun, sky, p.light], 4.5), c.s.sun), wb = H - 58 - f0.y - 24, wy = yb + 24 + rise;
+    return wrapSvg(sky, A.clip(`M0 0H${W}V${n(wb + 1)}H0Z`, A.scene(R.art.pick(['lake', 'farm', 'village', 'desert', 'camp', 'canyon']), R.art, 0, wy, W, wb - wy, c.s, { sun: true, guest: d.topics.includes('cat') ? 'cat' : null })) + B(0, wb, W, H - wb, dark) + g + G(`translate(0 ${n(wb + 24)})`, f0.svg) + A.wear(R.art, sky, 420));
+   };
+  /* codes chosen by hand keep the window */
+  { const first = styles.archway.make, kept = ['jxtk', 'bceb', 'hxxs'];
+    styles.archway.make = function (d, R0, p, seed) { const q = (k) => SZ.rng(`${seed}:archway:new-${k}`); return kept.includes(seed) || q('pick').f() > 0.36 ? first(d, R0, p) : openAir(d, { type: q('type'), layout: q('layout'), art: q('art'), colour: q('colour') }, p); }; }
+
   /* 7. Folk: a field of cut-paper motifs around the words */
   styles.folk = { name: 'Folk', palettes: ['tomato', 'ultramarine', 'pine', 'mustard', 'brick', 'oxblood', 'lagoon', 'rosewood', 'linen', 'mint', 'sky'], make(d, R, p) {
     const L = lines(d), bg = p.bg, m = C.on(bg, [p.ink, p.light], 3.2), a0 = C.on(m, [p.a, p.c, p.b].filter((c) => c !== m), 1.8), acc = C.on(bg, [p.a, p.b, p.c].filter((c) => c !== m), 1.9), tf = R.type.pick(['caprasimo', 'chango', 'germania', 'bowlby', 'limelight', 'alfa']), sf = R.type.pick(['josefin', 'barlow', 'federo']); let g = '';
@@ -180,14 +243,25 @@
   } };
 
   /* 8. Overprint: large plain shapes in transparent inks, with a strict grid of type */
-  styles.overprint = { name: 'Overprint', palettes: ['linen', 'cyanotype', 'bone', 'rosewood', 'mint', 'lemon', 'sky', 'lilac', 'brick'], make(d, R, p) {
+  styles.overprint = { name: 'Overprint', palettes: ['linen', 'cyanotype', 'bone', 'rosewood', 'mint', 'lemon', 'sky', 'lilac', 'brick'], make(d, R, p, seed) {
+    /* codes chosen by hand keep their drawing. Among the rest, half of the plain circles and arches stay, and new drawings take the place of everything else */
+    const mode = R.art.i(0, 3), q0 = SZ.rng(`${seed}:overprint:new-pick`), stay = ['x739', 'gdjm', 'rewr', 'tbd3', 'j264', '42dd'].includes(seed) || (mode % 3 === 0 && q0.chance(0.5)), kind = stay ? '' : q0.pick(['giant', 'rings', 'petals', 'nested', 'grids']), bleed = kind === 'giant' || kind === 'rings';
     const L = lines(d), bg = C.L(p.bg) > 0.86 ? p.bg : C.mix(p.bg, '#fffdf6', 0.72), ink = C.on(bg, [p.dark], 7), tf = R.type.pick(['schibsted', 'schibsted', 'bricolage', 'bricolage', 'archivo', 'archivo', 'sofia', 'sofia', 'league', 'bodoni']), sf = 'schibstedm', M = 58, tight = tf === 'league' || tf === 'sofia', inks = R.colour.shuffle([p.a, p.c, p.b, p.bg].filter((c) => C.contrast(c, bg) > 1.35 && c !== ink)); while (inks.length < 3) inks.push(C.shift(inks[0] || p.a, 0.12, 0, 70 * inks.length));
     const cs = 3, gx = (W - 2 * M) / Math.max(2, [L.when, L.where, L.fine].filter((q) => q.length).length), over = [d.kicker, ...L.support].filter(Boolean), info = (y) => { const cells = [L.when, L.where, L.fine].filter((q) => q.length); let o = '', y2 = y; const cz = cellSize(cells, sf, 28, gx - 24); cells.forEach((q, i) => { const x = M + i * gx; const s = SZ.para(q, { font: sf, size: cz, x, y: y + 24, width: gx - 24, lead: 1.32, fill: ink }); o += B(x, y, gx - 18, 4, ink) + s.svg; y2 = Math.max(y2, s.y2); }); return { svg: o, y2 }; };
-    const mk = (y, fill) => SZ.rag(d.title, { font: tf, x: M, y, width: W - 2 * M, maxH: 330 * Y, maxLines: 4, maxSize: (tight ? 230 : 160) * Math.max(1, Y), lead: tight ? 0.88 : 0.96, track: tight ? 0 : -0.025, fill }); const t0 = mk(0), th = t0.y2 - t0.y1, i0 = info(0).y2, s0 = over.length ? SZ.para(over, { font: sf, size: 31, x: M, y: 0, width: W - 2 * M, lead: 1.3 }).y2 : 0, high = R.layout.chance(0.5);
-    let g = ''; const ty = high ? M : H - M - i0 - 46 - th - (s0 ? s0 + 32 : 0), a1 = high ? M + th + 40 + (s0 ? s0 + 32 : 0) : M, a2 = high ? H - M - i0 - 44 : ty - 44, ah = a2 - a1, aw = W - 2 * M; let art = ''; const mode = R.art.i(0, 3), mul = 'style="mix-blend-mode:multiply"';
+    const mk = (y, fill) => SZ.rag(d.title, { font: tf, x: M, y, width: W - 2 * M, maxH: 330 * Y, maxLines: 4, maxSize: (tight ? 230 : 160) * Math.max(1, Y), lead: tight ? 0.88 : 0.96, track: tight ? 0 : -0.025, fill }); const t0 = mk(0), th = t0.y2 - t0.y1, i0 = info(0).y2, s0 = over.length ? SZ.para(over, { font: sf, size: 31, x: M, y: 0, width: W - 2 * M, lead: 1.3 }).y2 : 0, high = R.layout.chance(0.5) && !bleed;
+    let g = ''; const ty = high ? M : H - M - i0 - 46 - th - (s0 ? s0 + 32 : 0), a1 = high ? M + th + 40 + (s0 ? s0 + 32 : 0) : M, a2 = high ? H - M - i0 - 44 : ty - 44, ah = a2 - a1, aw = W - 2 * M; let art = ''; const mul = 'style="mix-blend-mode:multiply"';
     /* near-white ink vanishes when multiplied, so it is laid on again as a veil that lightens what it crosses */
     const pale = (f) => C.L(f) > 0.94; let veil = '';
-    if (mode === 0) { /* circles on a measured plan: equal sizes, even overlaps, edges on the margins */
+    if (kind) {
+      const turn = R.art.i(0, 3), dot = (x, y, r, f, m) => { art += O(x, y, r, f, m); };
+      const byL = inks.slice(0, 3).sort((a, b) => C.contrast(b, bg) - C.contrast(a, bg));
+      if (kind === 'grids') { const N = 9, u = aw / N, rr = Math.max(3, Math.round(ah / u)), ix = u * 0.24, sx = (aw - ix) / N, sy = (ah - ix) / rr, R0 = Math.min(sx, sy), X0 = M + ix / 2, Y0 = a1 + ix / 2; const f1 = (x, y) => (turn % 2 ? y : (x + y) / 2); for (let j = 0; j < rr; j++) for (let i = 0; i < N; i++) dot(X0 + (i + 0.5) * sx, Y0 + (j + 0.5) * sy, R0 * (0.13 + 0.37 * f1(i / (N - 1), j / (rr - 1))), byL[0], mul); for (let j = 1; j < rr; j++) for (let i = 1; i < N; i++) dot(X0 + i * sx, Y0 + j * sy, R0 * (0.13 + 0.37 * (1 - f1((i - 0.5) / (N - 1), (j - 0.5) / (rr - 1)))), byL[1], mul); }
+      else if (kind === 'nested') { const N = 9, rr = Math.max(3, Math.round(ah / (aw / N))), sx = aw / N, sy = ah / rr, R0 = Math.min(sx, sy), f = (x, y) => (turn % 2 ? Math.min(1, Math.hypot(x - 0.5, (y - 0.5) * ah / aw) * 1.75) : (x + y) / 2); for (let j = 0; j < rr; j++) for (let i = 0; i < N; i++) { const v = f(i / (N - 1), j / (rr - 1)), x = M + (i + 0.5) * sx, y = a1 + (j + 0.5) * sy; dot(x, y, R0 * (0.12 + 0.36 * v), byL[0], mul); dot(x, y, R0 * (0.12 + 0.36 * (1 - v)), byL[1], mul); } }
+      else if (kind === 'giant') { const w = W, h = a2, cir = (x, y, r, i) => { const f = inks[i % 3]; dot(x, y, r, f, mul); if (pale(f)) veil += O(x, y, r, f, 'opacity="0.45"'); }; const r = w * 0.36, s = r * 1.44; if (turn % 2) { [[-1, 0], [0, 0], [1, 0]].forEach(([x], i) => { cir(w / 2 + x * s, h - r, r, i); }); [[-0.5], [0.5]].forEach(([x], i) => cir(w / 2 + x * s, h - r - s * 0.866, r, i + 2)); } else { cir(w * 0.5, h - r * 1.0, r * 1.0, 0); cir(w * 0.5 - s * 0.5, h - r - s * 0.5, r, 1); cir(w * 0.5 + s * 0.5, h - r - s * 0.5, r, 2); } }
+      else if (kind === 'rings') { const w = W, h = a2, N = 11, p0 = Math.hypot(w, h) / (N + 1.5), arc = (cx, cy, f) => { let q = ''; for (let i = 0; i < N; i++) { const r2 = (i + 1) * p0, r1 = r2 - p0 / 2; q += `M${n(cx - r2)} ${n(cy)}A${n(r2)} ${n(r2)} 0 1 1 ${n(cx + r2)} ${n(cy)}A${n(r2)} ${n(r2)} 0 1 1 ${n(cx - r2)} ${n(cy)}ZM${n(cx - r1)} ${n(cy)}A${n(r1)} ${n(r1)} 0 1 0 ${n(cx + r1)} ${n(cy)}A${n(r1)} ${n(r1)} 0 1 0 ${n(cx - r1)} ${n(cy)}Z`; } art += P(q, f, mul); }; const c2 = turn % 2 ? [[0, h], [w, h]] : [[0, 0], [w, h]]; arc(...c2[0], byL[0]); arc(...c2[1], byL[1]); }
+      else { /* petals: one quarter-round, turned by rule, then printed again over circles in a second ink */ const c = 4, s = aw / c, rr = Math.max(2, Math.round(ah / s)), sy = ah / rr, leaf = (x, y, w, h, flip, f) => { const over = (d) => { art += P(d, f, mul); if (dark(f)) veil += P(d, f, 'opacity="0.7"'); }; over(flip ? `M${n(x)} ${n(y)}A${n(w)} ${n(h)} 0 0 1 ${n(x + w)} ${n(y + h)}A${n(w)} ${n(h)} 0 0 1 ${n(x)} ${n(y)}Z` : `M${n(x + w)} ${n(y)}A${n(w)} ${n(h)} 0 0 1 ${n(x)} ${n(y + h)}A${n(w)} ${n(h)} 0 0 1 ${n(x + w)} ${n(y)}Z`); }, /* two strong inks print nearly black where they cross, so the petal is laid on again to bring its own colour back */ dark = (f) => C.L(C.hex(C.rgb(f).map((c, i) => c * C.rgb(byL[2])[i]))) < 0.55; for (let j = 0; j < rr; j++) for (let i = 0; i < c; i++) { const x = M + i * s, y = a1 + j * sy; leaf(x, y, s, sy, (i + j) % 2 === 0, byL[turn % 2 ? 0 : (j + i) % 2]); if (turn < 2) dot(x + s / 2, y + sy / 2, Math.min(s, sy) / 2, byL[2], mul); else leaf(x, y, s, sy, (i + j) % 2 === 1, byL[2]); } }
+    }
+    else if (mode === 0) { /* circles on a measured plan: equal sizes, even overlaps, edges on the margins */
       const cir = (x, y, r, i) => { const f = inks[i % 3], c = `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${f}"`; art += `${c} ${mul}/>`; if (pale(f)) veil += `${c} opacity="0.45"/>`; }, plan = R.art.i(0, 3), lap = R.art.pick([0.72, 0.8]);
       if (plan === 0) { const k = 3, r = Math.min(aw / (2 + (k - 1) * 2 * lap), ah / 2), sy = (ah - 2 * r) / (k - 1), dir = R.art.chance(0.5); for (let i = 0; i < k; i++) cir(M + r + i * ((aw - 2 * r) / (k - 1)), a1 + r + (dir ? i : k - 1 - i) * sy, r, i); }
       else if (plan === 1) { const c = 4, r = aw / (2 + (c - 1) * 2 * lap), rr = Math.max(1, Math.floor((ah / r - 2) / (2 * lap)) + 1), sy = rr > 1 ? (ah - 2 * r) / (rr - 1) : 0; for (let y = 0; y < rr; y++) for (let x = 0; x < c; x++) cir(M + r + x * 2 * r * lap, rr > 1 ? a1 + r + y * sy : a1 + ah / 2, r, x + y); }
@@ -202,7 +276,7 @@
     else { /* half-rainbows whose centres sit a whole number of rings apart, so the lines mesh */
       const alt = R.art.chance(0.5), step = R.art.pick([5, 6]), s = Math.min(alt ? ah / 2 : ah, aw / (2 + (2 * step) / 8)), two = !alt && ah >= 1.9 * s, pit = s / 8, cx = M + aw / 2, base = alt || two ? a1 + ah / 2 : a1 + ah / 2 + s / 2; let q = ''; for (let i = 0; i < 8; i++) { const r2 = s - i * pit, r1 = r2 - pit / 2; q += `M${n(-r2)} 0A${n(r2)} ${n(r2)} 0 0 1 ${n(r2)} 0H${n(r1)}A${n(r1)} ${n(r1)} 0 0 0 ${n(-r1)} 0Z`; }
       const half = (k, dn, f) => { art += `<g ${mul} transform="translate(${n(cx + (k - 1) * step * pit)} ${n(base)})${dn ? ' scale(1 -1)' : ''}">${P(q, f)}</g>`; if (pale(f)) veil += `<g opacity="0.45" transform="translate(${n(cx + (k - 1) * step * pit)} ${n(base)})${dn ? ' scale(1 -1)' : ''}">${P(q, f)}</g>`; }; for (let k = 0; k < 3; k++) { half(k, alt && k === 1, inks[k]); if (two) half(k, true, inks[(k + 1) % 3]); } }
-    g += A.clip(`M${M} ${n(a1)}h${aw}v${n(ah)}h${-aw}Z`, art + veil); const t = mk(0, ink); g += G(`translate(0 ${n(ty - t.y1)})`, t.svg); if (s0) g += SZ.para(over, { font: sf, size: 31, x: M, y: ty + th + 32, width: W - 2 * M, lead: 1.3, fill: ink }).svg; g += info(H - M - i0).svg;
+    g += A.clip(bleed ? `M0 0H${W}V${n(a2)}H0Z` : `M${M} ${n(a1)}h${aw}v${n(ah)}h${-aw}Z`, art + veil); const t = mk(0, ink); g += G(`translate(0 ${n(ty - t.y1)})`, t.svg); if (s0) g += SZ.para(over, { font: sf, size: 31, x: M, y: ty + th + 32, width: W - 2 * M, lead: 1.3, fill: ink }).svg; g += info(H - M - i0).svg;
     return wrapSvg(bg, `<g style="isolation:isolate"><rect width="${W}" height="${H}" fill="${bg}"/>${g}</g>`);
   } };
 
