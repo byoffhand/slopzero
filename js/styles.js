@@ -214,6 +214,8 @@
     return wrapSvg(base, `<g style="isolation:isolate">${g}</g>`);
   } };
 
+  SZ.faces = Object.fromEntries('grenze pirata unifrak germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian spectral dmserif'.split(' ').map((f) => [f, `fonts/${f}.woff`]));
+
   /* seed -> independent streams, so one part can later be locked while the rest changes */
-  SZ.make = function (style, data, seed) { const st = styles[style], s = (k) => SZ.rng(seed + ':' + style + ':' + k), R = { type: s('type'), layout: s('layout'), art: s('art'), colour: s('colour') }; const name = R.colour.pick(st.palettes); return { svg: st.make(data, R, SZ.palette(name, R.colour)), palette: name, seed, style }; };
+  SZ.make = function (style, data, seed) { const tidy = (l) => (l || []).map((v) => v.trim()).filter(Boolean); data = { topics: [], ...data, title: data.title.trim(), kicker: (data.kicker || '').trim(), support: tidy(data.support), when: tidy(data.when), where: tidy(data.where), fine: tidy(data.fine) }; const st = styles[style], s = (k) => SZ.rng(seed + ':' + style + ':' + k), R = { type: s('type'), layout: s('layout'), art: s('art'), colour: s('colour') }; const name = R.colour.pick(st.palettes); return { svg: st.make(data, R, SZ.palette(name, R.colour)), palette: name, seed, style }; };
 })();

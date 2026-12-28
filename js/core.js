@@ -53,12 +53,15 @@
   SZ.bounds = bounds;
   const cache = new Map();
   /* outlines at 100 units, cached; scaled on use */
+  /* a letter the typeface lacks falls back to its plain form, or is dropped */
+  const PLAIN = { ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', '…': '...', '′': "'", '″': '"' };
+  SZ.fit = (font, str) => { const ok = (c) => SZ.fonts[font].charToGlyphIndex(c) > 0; let o = ''; for (const c of str.normalize('NFC')) { if (c === ' ' || ok(c)) o += c; else o += [...(PLAIN[c] || c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))].filter(ok).join(''); } return o; };
   function outline(font, str, track) {
     const k = font + '|' + track + '|' + str;
     if (cache.has(k)) return cache.get(k);
     const f = SZ.fonts[font];
-    const cmds = f.getPath(str, 0, 0, 100, { kerning: true, letterSpacing: track || 0 }).commands;
-    const o = { cmds, ...bounds(cmds) };
+    const cmds = f.getPath(SZ.fit(font, str), 0, 0, 100, { kerning: true, letterSpacing: track || 0 }).commands;
+    const o = cmds.some((c) => c.type !== 'Z') ? { cmds, ...bounds(cmds) } : { cmds: [], x1: 0, y1: -70, x2: 1, y2: 0, w: 1, h: 70 };
     cache.set(k, o);
     return o;
   }
@@ -105,13 +108,24 @@
     for (let i = 1; i <= words.length - k + 1; i++) for (const r of partitions(words.slice(i), k - 1)) out.push([words.slice(0, i).join(' '), ...r]);
     return out;
   }
+  /* long text: one evenly balanced set of breaks per line count, since trying them all would freeze the page */
+  function breaks(words, k) {
+    if (words.length <= 14) return partitions(words, k);
+    const at = [0]; for (const w of words) at.push(at[at.length - 1] + w.length + 1);
+    let cost = at.map((v) => v), cuts = at.map(() => []);
+    for (let j = 1; j < k; j++) { const c2 = at.map(() => Infinity), q2 = at.map(() => []);
+      for (let e = j + 1; e < at.length; e++) for (let b = j; b < e; b++) { const c = Math.max(cost[b], at[e] - at[b]); if (c < c2[e]) { c2[e] = c; q2[e] = [...cuts[b], b]; } }
+      cost = c2; cuts = q2; }
+    const cut = [0, ...cuts[words.length], words.length]; return [cut.slice(1).map((e, i) => words.slice(cut[i], e).join(' '))];
+  }
+  const most = (str, o) => Math.min(9, Math.max(o.maxLines || 4, Math.ceil(str.length / 24)));
   const lonely = (l) => l.split(' ').every((w) => SMALL.test(w));
   const dangling = (l) => SMALL.test(l.split(' ').pop());
 
   /* Every line fills the width; picks the line breaks that use the space best. */
   SZ.stack = function (str, o) {
     const words = str.split(/\s+/), gap = o.gap === undefined ? 14 : o.gap; let best = null;
-    for (let k = 1; k <= Math.min(words.length, o.maxLines || 4); k++) for (const lines of partitions(words, k)) {
+    for (let k = 1; k <= Math.min(words.length, most(str, o)); k++) for (const lines of breaks(words, k)) {
       const gs = lines.map((l) => outline(o.font, l, o.track || 0));
       const ss = gs.map((g) => o.width / g.w);
       const ratio = Math.max(...ss) / Math.min(...ss);
@@ -136,7 +150,7 @@
   /* One size for all lines, ragged; picks the breaks that allow the largest type. */
   SZ.rag = function (str, o) {
     const words = str.split(/\s+/); let best = null;
-    for (let k = 1; k <= Math.min(words.length, o.maxLines || 4); k++) for (const lines of partitions(words, k)) {
+    for (let k = 1; k <= Math.min(words.length, most(str, o)); k++) for (const lines of breaks(words, k)) {
       const gs = lines.map((l) => outline(o.font, l, o.track || 0));
       const lead = Math.max(o.lead || 1, ...gs.slice(1).map((g, i) => clearance(gs[i], g, o.anchor)));
       const wmax = Math.max(...gs.map((g) => g.w)); let s = Math.min(o.width / wmax, (o.maxSize || 1e9) / 100);
