@@ -1,0 +1,92 @@
+/* Turns sorted text, a style and a code into finished SVG. The styles themselves are in js/styles. */
+(function () {
+  const SZ = window.SZ;
+  SZ.styles = {};
+  SZ.faces = Object.fromEntries(
+    'germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian dmserif gabarito gabaritom rubik'
+      .split(' ')
+      .map((f) => [f, `fonts/${f}.woff`]),
+  );
+
+  /* the sheets: drawing units, then what they come out as. A poster is the shape every code was judged in. */
+  SZ.sizes = {
+    square: { name: 'Square', w: 1080, h: 1080, px: [1080, 1080] },
+    post: { name: '4:5', note: 'Instagram post', w: 960, h: 1200, px: [1080, 1350] },
+    story: { name: '9:16', note: 'Instagram story', w: 900, h: 1600, px: [1080, 1920] },
+    letter: { name: '8.5 × 11', w: 927, h: 1200, inch: [8.5, 11], px: [2550, 3300] },
+    tabloid: { name: '11 × 17', w: 900, h: 1391, inch: [11, 17], px: [2200, 3400] },
+    poster: { name: '18 × 24', w: 900, h: 1200, inch: [18, 24], px: [2700, 3600] },
+  };
+
+  /* tells each style the size of the sheet before it draws. X is the width beyond a standard poster, Y the share of its height */
+  const listeners = [];
+  SZ.onSheet = (tell) => {
+    listeners.push(tell);
+    tell({ W: 900, H: 1200, X: 0, Y: 1 });
+  };
+
+  /* code -> independent streams, so one part can change while the rest stays (js/parts.js) */
+  SZ.make = function (style, data, seed, size, mine) {
+    SZ.spelled = [];
+    const z = SZ.sizes[size || 'poster'];
+    SZ.W = z.w;
+    SZ.H = z.h;
+    for (const tell of listeners) tell({ W: z.w, H: z.h, X: z.w - 900, Y: z.h / 1200 });
+    /* posts are read on a phone, so their small print is bigger and its colours stronger */
+    SZ.near = z.inch ? 1 : 1.36;
+    SZ.clear = z.inch ? 3 : 4.5;
+    const tidy = (l) => (l || []).map((v) => v.trim()).filter(Boolean);
+    data = {
+      topics: [],
+      ...data,
+      title: data.title.trim(),
+      kicker: (data.kicker || '').trim(),
+      support: tidy(data.support),
+      when: tidy(data.when),
+      where: tidy(data.where),
+      fine: tidy(data.fine),
+    };
+    const st = SZ.styles[style],
+      cast = SZ.cast(seed, style),
+      s = (k) => cast.stream('colour', k),
+      R = {
+        type: cast.stream('type'),
+        layout: cast.stream('layout'),
+        art: cast.stream('art'),
+        colour: cast.stream('colour'),
+      };
+    const held = (SZ.tones.held = SZ.tones.kept.includes(`${style}-${cast.seed('colour')}`)),
+      solemn = data.topics.includes('quiet'),
+      quiet = solemn && !st.bright /* the sticker styles need their own bright sets */,
+      name = R.colour.pick(quiet && !held ? SZ.quiet : st.palettes);
+    if (solemn) data.topics = ['garden'];
+    const chosen = !!mine && !!mine.length;
+    SZ.tones.now = chosen
+      ? held
+        ? mine
+        : s('order').shuffle(mine)
+      : quiet && !held
+        ? s('order').shuffle(SZ.sets[name])
+        : null;
+    SZ.still = quiet;
+    /* chosen colours take turns leading, so a dark one needs dark sets to choose from, even in a style that is usually pale */
+    const pool =
+        held || st.ground
+          ? st.palettes
+          : [...new Set([...st.palettes, ...SZ.palettes.filter((k) => SZ.sets[k].length === 5)])],
+      own =
+        chosen &&
+        SZ.tones.pick(
+          pool.map((k) => SZ.sets[k]),
+          s('own'),
+          st.ground,
+        );
+    return {
+      svg: st.make(data, R, SZ.palette(name, R.colour, 1, own), cast),
+      palette: name,
+      seed,
+      style,
+      cast,
+    };
+  };
+})();

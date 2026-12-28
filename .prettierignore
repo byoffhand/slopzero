@@ -1,0 +1,4 @@
+vendor
+fonts
+test/*.json
+*.md

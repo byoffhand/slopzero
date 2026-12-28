@@ -7,15 +7,41 @@ import vm from 'vm';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 /* Glow paints two bitmaps. They come out blank here, and the shapes and words around them are still checked */
-const paper = { createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {}, fillRect() {}, drawImage() {} };
+const paper = {
+  createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+  putImageData() {},
+  fillRect() {},
+  drawImage() {},
+};
 global.window = global;
 global.document = { createElement: () => ({ getContext: () => paper, toDataURL: () => 'data:,' }) };
-for (const f of ['vendor/opentype.min', 'js/core', 'js/palette', 'js/tones', 'js/parts', 'js/art', 'js/forms', 'js/styles', 'js/layouts', 'js/stickers', 'js/parse', 'js/picks']) vm.runInThisContext(fs.readFileSync(at(`${f}.js`), 'utf8'), f);
+/* the page's own list of scripts, so the test can't fall behind it */
+const scripts = [...fs.readFileSync(at('index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)]
+  .map((m) => m[1])
+  .filter((f) => !/(pdf|codes|shelf|page)\.js$/.test(f));
+for (const f of scripts) vm.runInThisContext(fs.readFileSync(at(f), 'utf8'), f);
 const SZ = window.SZ;
-await SZ.load(Object.fromEntries(Object.entries(SZ.faces).map(([k, src]) => { const b = fs.readFileSync(at(src)); return [k, b.buffer.slice(b.byteOffset, b.byteOffset + b.length)]; })));
+await SZ.load(
+  Object.fromEntries(
+    Object.entries(SZ.faces).map(([k, src]) => {
+      const b = fs.readFileSync(at(src));
+      return [k, b.buffer.slice(b.byteOffset, b.byteOffset + b.length)];
+    }),
+  ),
+);
 
-const texts = [SZ.tries.Concert[0], SZ.tries.Fundraiser[0], 'Candlelight vigil for the flood victims, Sunday 8pm at Memorial Park', 'Closed until January 18'].map((t) => SZ.parse(t));
-const print = (svg) => crypto.createHash('sha256').update(svg.replace(/\bz\d+\b/g, 'z')).digest('hex').slice(0, 12);
+const texts = [
+  SZ.tries.Concert[0],
+  SZ.tries.Fundraiser[0],
+  'Candlelight vigil for the flood victims, Sunday 8pm at Memorial Park',
+  'Closed until January 18',
+].map((t) => SZ.parse(t));
+const print = (svg) =>
+  crypto
+    .createHash('sha256')
+    .update(svg.replace(/\bz\d+\b/g, 'z'))
+    .digest('hex')
+    .slice(0, 12);
 const now = {};
 const draw = (name, style, d, code, size, mine) => {
   const { svg } = SZ.make(style, d, code.toLowerCase(), size, mine);
@@ -28,7 +54,8 @@ for (const s in SZ.styles) {
     Object.keys(SZ.sizes).forEach((z) => draw(`${s}-${c} ${z}`, s, texts[i], c, z));
     draw(`${s}-${c} in chosen colours`, s, texts[i], c, null, ['#1c2350', '#f8ebd5', '#ef783e']);
     /* one part changed on its own */
-    for (const part of ['T01', 'CQ2W', 'GQ2W', 'LQ2W']) draw(`${s}-${c}-${part}`, s, texts[i], `${c}-${part}`);
+    for (const part of ['T01', 'CQ2W', 'GQ2W', 'LQ2W'])
+      draw(`${s}-${c}-${part}`, s, texts[i], `${c}-${part}`);
   });
 }
 

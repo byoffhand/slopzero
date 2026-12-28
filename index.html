@@ -1,101 +1,185 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-CA">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SlopZero</title>
-<meta name="description" content="Instant posters. No AI. Tell us what’s happening and get a finished poster to print or post.">
-<link rel="preload" href="fonts/page/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/page.css">
-</head>
-<body data-view="start">
-<header class="top">
-  <div class="brand"><a href="#" id="home">SlopZero</a> <span>by offhand</span></div>
-  <button type="button" class="link" id="saved">Saved posters</button>
-</header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SlopZero</title>
+    <meta
+      name="description"
+      content="Instant posters. No AI. Tell us what’s happening and get a finished poster to print or post."
+    />
+    <link rel="preload" href="fonts/page/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/page.css" />
+  </head>
+  <body data-view="start">
+    <header class="top">
+      <div class="brand"><a href="#" id="home">SlopZero</a> <span>by offhand</span></div>
+      <button type="button" class="link" id="saved">Saved posters</button>
+    </header>
 
-<div id="start">
-  <div class="wall" id="wall"></div>
-  <main class="hello">
-    <h1>Instant posters.<br>No AI.</h1>
-    <p class="lead">Tell us what’s happening and get a finished poster to print or post. It’s free, with no account.</p>
-    <form id="ask">
-      <label for="say">Who, what, when and where</label>
-      <div class="saybox">
-        <textarea id="say" maxlength="4000" spellcheck="true"></textarea>
-        <p id="hint" aria-hidden="true"></p>
-      </div>
-      <button class="main big" id="go">Make my poster</button>
-    </form>
-    <div class="tries" id="tries" role="group" aria-label="Examples"><span>Or try</span></div>
-  </main>
-  <section class="steps" aria-label="How it works">
-    <div><h2>Say it</h2><p>Type it the way you’d text a friend.</p></div>
-    <div><h2>Pick a look</h2><p>See your words in eight designs.</p></div>
-    <div><h2>Print or post</h2><p>Download a PDF or an image.</p></div>
-  </section>
-</div>
-
-<div id="work">
-  <main id="pick">
-    <div class="phonebar"><button type="button" class="back" data-to="start">Start over</button><button type="button" class="soft" id="pick-details">Details</button></div>
-    <div class="headline"><h1>Pick one to start with</h1><button type="button" class="soft" id="more" data-icon="shuffle">Show me more</button></div>
-    <p>You can change the typeface, colours and everything else next.</p>
-    <div class="grid" id="grid" role="group" aria-label="Designs"></div>
-  </main>
-
-  <main id="edit" aria-label="Your poster">
-    <div class="phonebar"><button type="button" class="back" data-to="pick">All designs</button><button type="button" class="save plain" data-icon="heart" aria-pressed="false" aria-label="Save"></button></div>
-    <div class="room"><div id="poster"><div id="art" role="img"></div><div id="mark" hidden></div></div></div>
-    <div class="acts"><button type="button" class="line undo" data-icon="undo">Undo</button><button type="button" class="line everything" data-icon="shuffle">Shuffle everything</button><button type="button" class="line save" data-icon="heart" aria-pressed="false">Save</button></div>
-    <div class="tiles" role="group" aria-label="Change the poster"><button type="button" data-open="details">Details<span>The words</span></button><button type="button" data-open="design">Design<span>The look</span></button><button type="button" data-open="output">Output<span>Size and file</span></button></div>
-  </main>
-
-  <aside id="side" aria-label="Your poster’s settings">
-    <div class="sheettop"><h2 id="sheet-name"></h2><button type="button" class="plain" id="shut" data-icon="close" aria-label="Close"></button></div>
-    <div class="folds">
-      <section class="fold" id="fold-details">
-        <h2><button type="button" aria-controls="in-details" aria-expanded="true">Details<span class="gist"></span></button></h2>
-        <div class="in" id="in-details">
-          <div class="ask" id="which" hidden></div>
-          <div id="fields"></div>
-          <button type="button" class="soft" id="next">Next</button>
-          <div class="links"><button type="button" class="link" id="more-fields">More fields</button><button type="button" class="link" id="retype">Retype everything</button></div>
-          <ul id="notes" aria-live="polite"></ul>
-          <p class="quiet" id="all-eight">Fix anything here and every design changes with it.</p>
+    <div id="start">
+      <div class="wall" id="wall"></div>
+      <main class="hello">
+        <h1>Instant posters.<br />No AI.</h1>
+        <p class="lead">
+          Tell us what’s happening and get a finished poster to print or post. It’s free, with no account.
+        </p>
+        <form id="ask">
+          <label for="say">Who, what, when and where</label>
+          <div class="saybox">
+            <textarea id="say" maxlength="4000" spellcheck="true"></textarea>
+            <p id="hint" aria-hidden="true"></p>
+          </div>
+          <button class="main big" id="go">Make my poster</button>
+        </form>
+        <div class="tries" id="tries" role="group" aria-label="Examples"><span>Or try</span></div>
+      </main>
+      <section class="steps" aria-label="How it works">
+        <div>
+          <h2>Say it</h2>
+          <p>Type it the way you’d text a friend.</p>
+        </div>
+        <div>
+          <h2>Pick a look</h2>
+          <p>See your words in eight designs.</p>
+        </div>
+        <div>
+          <h2>Print or post</h2>
+          <p>Download a PDF or an image.</p>
         </div>
       </section>
-      <section class="fold" id="fold-design">
-        <h2><button type="button" aria-controls="in-design" aria-expanded="true">Design<span class="gist"></span></button></h2>
-        <div class="in" id="in-design"><div id="parts"></div><div id="part" hidden></div></div>
-      </section>
-      <section class="fold" id="fold-output">
-        <h2><button type="button" aria-controls="in-output" aria-expanded="false">Output<span class="gist"></span></button></h2>
-        <div class="in" id="in-output" hidden></div>
-      </section>
     </div>
-    <div class="finish"><button type="button" class="main big" id="use">Use this design</button><button type="button" class="main big download">Download</button></div>
-  </aside>
 
-  <div class="bar" id="pick-bar"><button type="button" class="soft" id="more-phone" data-icon="shuffle">More</button><button type="button" class="main" id="use-phone">Use this design</button></div>
-  <div class="bar" id="edit-bar"><button type="button" class="soft round undo" data-icon="undo" aria-label="Undo"></button><button type="button" class="soft everything" data-icon="shuffle">Shuffle</button><button type="button" class="main download">Download</button></div>
-</div>
+    <div id="work">
+      <main id="pick">
+        <div class="phonebar">
+          <button type="button" class="back" data-to="start">Start over</button
+          ><button type="button" class="soft" id="pick-details">Details</button>
+        </div>
+        <div class="headline">
+          <h1>Pick one to start with</h1>
+          <button type="button" class="soft" id="more" data-icon="shuffle">Show me more</button>
+        </div>
+        <p>You can change the typeface, colours and everything else next.</p>
+        <div class="grid" id="grid" role="group" aria-label="Designs"></div>
+      </main>
 
-<script src="vendor/opentype.min.js"></script>
-<script src="js/core.js"></script>
-<script src="js/palette.js"></script>
-<script src="js/tones.js"></script>
-<script src="js/parts.js"></script>
-<script src="js/art.js"></script>
-<script src="js/forms.js"></script>
-<script src="js/styles.js"></script>
-<script src="js/layouts.js"></script>
-<script src="js/stickers.js"></script>
-<script src="js/parse.js"></script>
-<script src="js/pdf.js"></script>
-<script src="js/codes.js"></script>
-<script src="js/picks.js"></script>
-<script src="js/shelf.js"></script>
-<script src="js/page.js"></script>
-</body>
+      <main id="edit" aria-label="Your poster">
+        <div class="phonebar">
+          <button type="button" class="back" data-to="pick">All designs</button
+          ><button
+            type="button"
+            class="save plain"
+            data-icon="heart"
+            aria-pressed="false"
+            aria-label="Save"
+          ></button>
+        </div>
+        <div class="room">
+          <div id="poster">
+            <div id="art" role="img"></div>
+            <div id="mark" hidden></div>
+          </div>
+        </div>
+        <div class="acts">
+          <button type="button" class="line undo" data-icon="undo">Undo</button
+          ><button type="button" class="line everything" data-icon="shuffle">Shuffle everything</button
+          ><button type="button" class="line save" data-icon="heart" aria-pressed="false">Save</button>
+        </div>
+        <div class="tiles" role="group" aria-label="Change the poster">
+          <button type="button" data-open="details">Details<span>The words</span></button
+          ><button type="button" data-open="design">Design<span>The look</span></button
+          ><button type="button" data-open="output">Output<span>Size and file</span></button>
+        </div>
+      </main>
+
+      <aside id="side" aria-label="Your poster’s settings">
+        <div class="sheettop">
+          <h2 id="sheet-name"></h2>
+          <button type="button" class="plain" id="shut" data-icon="close" aria-label="Close"></button>
+        </div>
+        <div class="folds">
+          <section class="fold" id="fold-details">
+            <h2>
+              <button type="button" aria-controls="in-details" aria-expanded="true">
+                Details<span class="gist"></span>
+              </button>
+            </h2>
+            <div class="in" id="in-details">
+              <div class="ask" id="which" hidden></div>
+              <div id="fields"></div>
+              <button type="button" class="soft" id="next">Next</button>
+              <div class="links">
+                <button type="button" class="link" id="more-fields">More fields</button
+                ><button type="button" class="link" id="retype">Retype everything</button>
+              </div>
+              <ul id="notes" aria-live="polite"></ul>
+              <p class="quiet" id="all-eight">Fix anything here and every design changes with it.</p>
+            </div>
+          </section>
+          <section class="fold" id="fold-design">
+            <h2>
+              <button type="button" aria-controls="in-design" aria-expanded="true">
+                Design<span class="gist"></span>
+              </button>
+            </h2>
+            <div class="in" id="in-design">
+              <div id="parts"></div>
+              <div id="part" hidden></div>
+            </div>
+          </section>
+          <section class="fold" id="fold-output">
+            <h2>
+              <button type="button" aria-controls="in-output" aria-expanded="false">
+                Output<span class="gist"></span>
+              </button>
+            </h2>
+            <div class="in" id="in-output" hidden></div>
+          </section>
+        </div>
+        <div class="finish">
+          <button type="button" class="main big" id="use">Use this design</button
+          ><button type="button" class="main big download">Download</button>
+        </div>
+      </aside>
+
+      <div class="bar" id="pick-bar">
+        <button type="button" class="soft" id="more-phone" data-icon="shuffle">More</button
+        ><button type="button" class="main" id="use-phone">Use this design</button>
+      </div>
+      <div class="bar" id="edit-bar">
+        <button type="button" class="soft round undo" data-icon="undo" aria-label="Undo"></button
+        ><button type="button" class="soft everything" data-icon="shuffle">Shuffle</button
+        ><button type="button" class="main download">Download</button>
+      </div>
+    </div>
+
+    <script src="vendor/opentype.min.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/palette.js"></script>
+    <script src="js/tones.js"></script>
+    <script src="js/parts.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/forms.js"></script>
+    <script src="js/make.js"></script>
+    <script src="js/stickers.js"></script>
+    <script src="js/styles/kit.js"></script>
+    <script src="js/styles/engraved.js"></script>
+    <script src="js/styles/sunrise.js"></script>
+    <script src="js/styles/incline.js"></script>
+    <script src="js/styles/headliner.js"></script>
+    <script src="js/styles/cutout.js"></script>
+    <script src="js/styles/archway.js"></script>
+    <script src="js/styles/folk.js"></script>
+    <script src="js/styles/overprint.js"></script>
+    <script src="js/styles/glow.js"></script>
+    <script src="js/styles/sticker.js"></script>
+    <script src="js/styles/slap.js"></script>
+    <script src="js/parse.js"></script>
+    <script src="js/pdf.js"></script>
+    <script src="js/codes.js"></script>
+    <script src="js/picks.js"></script>
+    <script src="js/shelf.js"></script>
+    <script src="js/page.js"></script>
+  </body>
 </html>

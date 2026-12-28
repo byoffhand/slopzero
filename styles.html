@@ -1,111 +1,444 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-CA">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SlopZero poster styles</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#F3EFE7,#141311);--fg:light-dark(#1C1B19,#F3EFE7);--body:light-dark(#3B3A36,#D6D0C4);--muted:light-dark(#6E6A62,#A8A296);--rule:light-dark(#DED7CA,#34322E);--tile:light-dark(#E6E0D4,#1F1E1B);--tile-hover:light-dark(#DDD6C8,#2A2926);--amber:#D9912B;--gutter:clamp(20px,5vw,48px)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto;padding:0 var(--gutter)}
-header{padding-top:clamp(28px,4vw,52px)}
-h1{margin:0;font-size:clamp(38px,5vw,60px);font-weight:600;letter-spacing:-.045em;line-height:1}
-header p{margin:14px 0 0;max-width:36em;color:var(--body)}
-.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule);margin-top:22px}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px;padding-bottom:14px}
-.texts{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 420px}
-button{font:500 16px/1 "Instrument Sans",system-ui,sans-serif;color:var(--fg);background:var(--tile);border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;transition:background-color .2s}
-button:hover{background:var(--tile-hover)}
-button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
-button[aria-pressed=true],button.main{background:var(--fg);color:var(--bg)}
-button:disabled{opacity:.4;cursor:default}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:44px 32px;padding-top:36px;padding-bottom:80px}
-figure{margin:0}
-.poster{display:block;width:100%;padding:0;border-radius:3px;background:var(--tile);aspect-ratio:3/4;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.18),0 10px 28px rgb(0 0 0/.13);transition:transform .35s ease,box-shadow .35s ease}
-.poster svg,dialog svg{display:block;width:100%;height:100%}
-@media (hover:hover) and (pointer:fine){.poster:hover{transform:translateY(-5px);box-shadow:0 2px 4px rgb(0 0 0/.18),0 22px 44px rgb(0 0 0/.2)}}
-figcaption{display:flex;align-items:center;gap:8px;margin-top:16px}
-figcaption div{flex:1}
-figcaption h2{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
-.code{display:block;width:9ch;margin:2px 0 0 -6px;padding:2px 5px;border:1px solid transparent;border-radius:5px;background:none;font:16px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-transform:uppercase}.code:hover{border-color:var(--rule)}.code:focus{outline:2px solid var(--amber);color:var(--fg)}
-#views{display:flex;gap:6px;margin-top:20px}[hidden]{display:none!important}
-dialog{border:0;padding:0;background:none;max-width:none;max-height:none;margin:auto}
-dialog::backdrop{background:rgb(20 19 17/.86)}
-dialog .big{height:min(calc(100dvh - 110px),calc((100vw - 32px)*4/3));aspect-ratio:3/4}
-dialog .row{display:flex;gap:8px;justify-content:center;margin-top:14px}
-dialog button{background:#E6E0D4;color:#1C1B19}dialog button:hover{background:#fff}dialog button.main{background:var(--amber);color:#1C1B19}
-@media (max-width:640px){.bar .wrap{flex-wrap:nowrap}.texts{flex-wrap:nowrap;overflow-x:auto;flex:1 1 0;scrollbar-width:none}.texts button,#all{flex:none}}
-#status{padding:60px 0;color:var(--muted);grid-column:1/-1}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<header class="wrap">
-<h1>Eleven poster styles</h1>
-<p>Pick a text, then shuffle. Click a poster to see it large. The code under each one recreates it, and you can type a code to bring a poster back.</p>
-<div id="views" role="group" aria-label="View"><button data-id="styles" aria-pressed="true">All eleven styles</button><button data-id="picks" aria-pressed="false">Your picks</button></div>
-</header>
-<div class="bar"><div class="wrap"><div class="texts" id="texts" role="group" aria-label="Sample text"></div><button class="main" id="all">Shuffle all</button></div></div>
-<main class="wrap" id="grid"><p id="status">Loading typefaces…</p></main>
-<dialog id="view" aria-label="Poster"><div class="big" id="big"></div><div class="row"><button id="vback">Back</button><button id="vnext" class="main">Shuffle</button><button id="vclose">Close</button></div></dialog>
-<script src="vendor/opentype.min.js"></script>
-<script src="js/core.js"></script>
-<script src="js/palette.js"></script>
-<script src="js/tones.js"></script>
-<script src="js/parts.js"></script>
-<script src="js/art.js"></script>
-<script src="js/forms.js"></script>
-<script src="js/styles.js"></script>
-<script src="js/layouts.js"></script>
-<script src="js/stickers.js"></script>
-<script src="js/examples.js"></script>
-<script>
-{
-  const SZ = window.SZ, $ = (id) => document.getElementById(id), names = Object.keys(SZ.styles);
-  const start = { engraved: 'L33L', sunrise: '5WDN', incline: 'VLT9', headliner: 'LQ59', cutout: '6AJG', archway: 'HXXS', folk: 'UKNF', overprint: 'X739', glow: 'AF62', sticker: 'QC2G', slap: 'CX73' };
-  const picks = 'engraved L33L,engraved HH58,engraved BMQK,engraved AG3X,sunrise 5WDN,sunrise DZ66,sunrise RR88,sunrise DWMR,sunrise UVRL,sunrise MFNU,sunrise C8RC-EE7B22-3A8C42-420F76-151413-FFFFFF,incline VLT9,incline KQPK,incline L2DW,incline 7RWZ,incline QZNP,incline K69T,incline 3W8C,incline TFLD,headliner BPYC,headliner R3XY,headliner VKF7,headliner CUSD,headliner LQ59,headliner V3QY,headliner CM6K,headliner 4JWU,cutout 8HCF,cutout EQMP,cutout PE84,cutout K23S,cutout 6AJG,cutout 23E3,cutout LDV9,cutout 9RYL,cutout FCCV,cutout K73Q,cutout H5QD-F7EED8-D9A22C-270E00-77814A-6D1A2D,archway JXTK,archway BCEB,archway HXXS,archway FF87,archway GDUM,archway FAQL,archway X2W3,archway 729U-191719-95C8F4-CA9377-4A637F-5B7638,folk X7WA,folk UKNF,folk P76G,folk DT47,folk 5VGD,folk 33SC,folk WHZP-191719-95C8F4-CA9377-4A637F-5B7638,overprint X739,overprint GDJM,overprint REWR,overprint TBD3,overprint J264,overprint 42DD,overprint DJ2B,overprint 6WT8,overprint FA2L,overprint 7246,overprint D4TD,overprint R23T,overprint 7TLU,overprint 8ALT,overprint QHKA,overprint HLPX,overprint GL5T,overprint 6BT3,overprint 34Z7-191719-95C8F4-CA9377-4A637F-5B7638,glow 4V6P,glow 6G7X,glow UTE4,glow AF62,glow VJ3C,glow YZDX,glow GZKZ,glow QSSD,glow 32EQ,glow SCFM,glow QEDQ,glow BRHA,glow VLWC,glow 65F6-EE7B22-3A8C42-420F76,glow EJKC-EE7B22-3A8C42-420F76-151413-FFFFFF,sticker QC2G,sticker XS57,sticker 7HRN,sticker XBMP,sticker 5RRK,sticker B5UX,slap CX73,slap 9BNA,slap N7G6,slap LVJB'.split(',').map((q) => q.split(' '));
-  const views = { styles: names.map((n) => ({ style: n, past: [start[n]] })), picks: picks.map(([style, c]) => ({ style, past: [c] })) };
-  let text = SZ.examples[0], view = 'styles', open = null;
-  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const code = () => Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
-  const last = (it) => it.past[it.past.length - 1], name = (it) => SZ.styles[it.style].name;
-  const draw = (it) => {
-    const f = it.el, [c, ...own] = last(it).toLowerCase().split('-'), svg = () => SZ.make(it.style, text, c, null, own.filter((h) => /^[0-9a-f]{6}$/.test(h)).map((h) => '#' + h)).svg;
-    f.querySelector('.poster').innerHTML = svg();
-    f.querySelector('.poster').setAttribute('aria-label', `Open ${name(it)} poster, ${text.title}`);
-    f.querySelector('.code').value = last(it);
-    f.querySelector('.back').disabled = it.past.length < 2;
-    if (open === it) { $('big').innerHTML = svg(); $('vback').disabled = it.past.length < 2; }
-  };
-  const go = (it, c) => { it.past.push(c); draw(it); }, shuffle = (it) => go(it, code()), back = (it) => { if (it.past.length > 1) { it.past.pop(); draw(it); } };
-  const show = () => {
-    $('grid').innerHTML = '';
-    document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === view));
-    document.querySelectorAll('#texts button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === text.id));
-    $('all').hidden = view !== 'styles';
-    views[view].forEach((it) => {
-      const f = (it.el = document.createElement('figure')), nm = name(it);
-      f.innerHTML = `<button class="poster"></button><figcaption><div><h2>${nm}</h2><input class="code" aria-label="${nm} code" maxlength="72" spellcheck="false" autocomplete="off"></div><button class="back" aria-label="Previous ${nm}">Back</button><button class="next" aria-label="Shuffle ${nm}">Shuffle</button></figcaption>`;
-      f.querySelector('.next').onclick = () => shuffle(it); f.querySelector('.back').onclick = () => back(it);
-      f.querySelector('.poster').onclick = () => { open = it; draw(it); $('view').showModal(); };
-      f.querySelector('.code').onchange = (e) => { const c = e.target.value.trim().toUpperCase(); if (c && c !== last(it)) go(it, c); else e.target.value = last(it); };
-      $('grid').append(f); draw(it);
-    });
-  };
-  SZ.load(SZ.faces).then(() => {
-    $('texts').innerHTML = SZ.examples.map((e) => `<button data-id="${e.id}">${e.label}</button>`).join('');
-    $('texts').onclick = (e) => { const b = e.target.closest('button'); if (b) { text = SZ.examples.find((x) => x.id === b.dataset.id); show(); } };
-    $('views').onclick = (e) => { const b = e.target.closest('button'); if (b) { view = b.dataset.id; show(); } };
-    $('all').onclick = () => views.styles.forEach(shuffle);
-    $('vnext').onclick = () => shuffle(open); $('vback').onclick = () => back(open); $('vclose').onclick = () => $('view').close();
-    $('view').onclose = () => { open = null; $('big').innerHTML = ''; };
-    $('view').onclick = (e) => { if (e.target === $('view')) $('view').close(); };
-    show();
-  }).catch((e) => { $('status').textContent = 'The typefaces didn’t load. Refresh the page to try again.'; console.error(e); });
-}
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SlopZero poster styles</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f3efe7, #141311);
+        --fg: light-dark(#1c1b19, #f3efe7);
+        --body: light-dark(#3b3a36, #d6d0c4);
+        --muted: light-dark(#6e6a62, #a8a296);
+        --rule: light-dark(#ded7ca, #34322e);
+        --tile: light-dark(#e6e0d4, #1f1e1b);
+        --tile-hover: light-dark(#ddd6c8, #2a2926);
+        --amber: #d9912b;
+        --gutter: clamp(20px, 5vw, 48px);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          18px/1.5 'Instrument Sans',
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+      }
+      header {
+        padding-top: clamp(28px, 4vw, 52px);
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(38px, 5vw, 60px);
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      header p {
+        margin: 14px 0 0;
+        max-width: 36em;
+        color: var(--body);
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        border-bottom: 1px solid var(--rule);
+        margin-top: 22px;
+      }
+      .bar .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+      .texts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        flex: 1 1 420px;
+      }
+      button {
+        font:
+          500 16px/1 'Instrument Sans',
+          system-ui,
+          sans-serif;
+        color: var(--fg);
+        background: var(--tile);
+        border: 0;
+        border-radius: 999px;
+        min-height: 44px;
+        padding: 0 18px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      button:hover {
+        background: var(--tile-hover);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 3px;
+      }
+      button[aria-pressed='true'],
+      button.main {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+        gap: 44px 32px;
+        padding-top: 36px;
+        padding-bottom: 80px;
+      }
+      figure {
+        margin: 0;
+      }
+      .poster {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border-radius: 3px;
+        background: var(--tile);
+        aspect-ratio: 3/4;
+        overflow: hidden;
+        box-shadow:
+          0 1px 2px rgb(0 0 0/0.18),
+          0 10px 28px rgb(0 0 0/0.13);
+        transition:
+          transform 0.35s ease,
+          box-shadow 0.35s ease;
+      }
+      .poster svg,
+      dialog svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .poster:hover {
+          transform: translateY(-5px);
+          box-shadow:
+            0 2px 4px rgb(0 0 0/0.18),
+            0 22px 44px rgb(0 0 0/0.2);
+        }
+      }
+      figcaption {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      figcaption div {
+        flex: 1;
+      }
+      figcaption h2 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+      .code {
+        display: block;
+        width: 9ch;
+        margin: 2px 0 0 -6px;
+        padding: 2px 5px;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        font:
+          16px/1.4 'IBM Plex Mono',
+          ui-monospace,
+          monospace;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .code:hover {
+        border-color: var(--rule);
+      }
+      .code:focus {
+        outline: 2px solid var(--amber);
+        color: var(--fg);
+      }
+      #views {
+        display: flex;
+        gap: 6px;
+        margin-top: 20px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      dialog {
+        border: 0;
+        padding: 0;
+        background: none;
+        max-width: none;
+        max-height: none;
+        margin: auto;
+      }
+      dialog::backdrop {
+        background: rgb(20 19 17/0.86);
+      }
+      dialog .big {
+        height: min(calc(100dvh - 110px), calc((100vw - 32px) * 4 / 3));
+        aspect-ratio: 3/4;
+      }
+      dialog .row {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 14px;
+      }
+      dialog button {
+        background: #e6e0d4;
+        color: #1c1b19;
+      }
+      dialog button:hover {
+        background: #fff;
+      }
+      dialog button.main {
+        background: var(--amber);
+        color: #1c1b19;
+      }
+      @media (max-width: 640px) {
+        .bar .wrap {
+          flex-wrap: nowrap;
+        }
+        .texts {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          flex: 1 1 0;
+          scrollbar-width: none;
+        }
+        .texts button,
+        #all {
+          flex: none;
+        }
+      }
+      #status {
+        padding: 60px 0;
+        color: var(--muted);
+        grid-column: 1/-1;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap">
+      <h1>Eleven poster styles</h1>
+      <p>
+        Pick a text, then shuffle. Click a poster to see it large. The code under each one recreates it, and
+        you can type a code to bring a poster back.
+      </p>
+      <div id="views" role="group" aria-label="View">
+        <button data-id="styles" aria-pressed="true">All eleven styles</button
+        ><button data-id="picks" aria-pressed="false">Your picks</button>
+      </div>
+    </header>
+    <div class="bar">
+      <div class="wrap">
+        <div class="texts" id="texts" role="group" aria-label="Sample text"></div>
+        <button class="main" id="all">Shuffle all</button>
+      </div>
+    </div>
+    <main class="wrap" id="grid"><p id="status">Loading typefaces…</p></main>
+    <dialog id="view" aria-label="Poster">
+      <div class="big" id="big"></div>
+      <div class="row">
+        <button id="vback">Back</button><button id="vnext" class="main">Shuffle</button
+        ><button id="vclose">Close</button>
+      </div>
+    </dialog>
+    <script src="vendor/opentype.min.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/palette.js"></script>
+    <script src="js/tones.js"></script>
+    <script src="js/parts.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/forms.js"></script>
+    <script src="js/make.js"></script>
+    <script src="js/stickers.js"></script>
+    <script src="js/styles/kit.js"></script>
+    <script src="js/styles/engraved.js"></script>
+    <script src="js/styles/sunrise.js"></script>
+    <script src="js/styles/incline.js"></script>
+    <script src="js/styles/headliner.js"></script>
+    <script src="js/styles/cutout.js"></script>
+    <script src="js/styles/archway.js"></script>
+    <script src="js/styles/folk.js"></script>
+    <script src="js/styles/overprint.js"></script>
+    <script src="js/styles/glow.js"></script>
+    <script src="js/styles/sticker.js"></script>
+    <script src="js/styles/slap.js"></script>
+    <script src="js/examples.js"></script>
+    <script>
+      {
+        const SZ = window.SZ,
+          $ = (id) => document.getElementById(id),
+          names = Object.keys(SZ.styles);
+        const start = {
+          engraved: 'L33L',
+          sunrise: '5WDN',
+          incline: 'VLT9',
+          headliner: 'LQ59',
+          cutout: '6AJG',
+          archway: 'HXXS',
+          folk: 'UKNF',
+          overprint: 'X739',
+          glow: 'AF62',
+          sticker: 'QC2G',
+          slap: 'CX73',
+        };
+        const picks =
+          'engraved L33L,engraved HH58,engraved BMQK,engraved AG3X,sunrise 5WDN,sunrise DZ66,sunrise RR88,sunrise DWMR,sunrise UVRL,sunrise MFNU,sunrise C8RC-EE7B22-3A8C42-420F76-151413-FFFFFF,incline VLT9,incline KQPK,incline L2DW,incline 7RWZ,incline QZNP,incline K69T,incline 3W8C,incline TFLD,headliner BPYC,headliner R3XY,headliner VKF7,headliner CUSD,headliner LQ59,headliner V3QY,headliner CM6K,headliner 4JWU,cutout 8HCF,cutout EQMP,cutout PE84,cutout K23S,cutout 6AJG,cutout 23E3,cutout LDV9,cutout 9RYL,cutout FCCV,cutout K73Q,cutout H5QD-F7EED8-D9A22C-270E00-77814A-6D1A2D,archway JXTK,archway BCEB,archway HXXS,archway FF87,archway GDUM,archway FAQL,archway X2W3,archway 729U-191719-95C8F4-CA9377-4A637F-5B7638,folk X7WA,folk UKNF,folk P76G,folk DT47,folk 5VGD,folk 33SC,folk WHZP-191719-95C8F4-CA9377-4A637F-5B7638,overprint X739,overprint GDJM,overprint REWR,overprint TBD3,overprint J264,overprint 42DD,overprint DJ2B,overprint 6WT8,overprint FA2L,overprint 7246,overprint D4TD,overprint R23T,overprint 7TLU,overprint 8ALT,overprint QHKA,overprint HLPX,overprint GL5T,overprint 6BT3,overprint 34Z7-191719-95C8F4-CA9377-4A637F-5B7638,glow 4V6P,glow 6G7X,glow UTE4,glow AF62,glow VJ3C,glow YZDX,glow GZKZ,glow QSSD,glow 32EQ,glow SCFM,glow QEDQ,glow BRHA,glow VLWC,glow 65F6-EE7B22-3A8C42-420F76,glow EJKC-EE7B22-3A8C42-420F76-151413-FFFFFF,sticker QC2G,sticker XS57,sticker 7HRN,sticker XBMP,sticker 5RRK,sticker B5UX,slap CX73,slap 9BNA,slap N7G6,slap LVJB'
+            .split(',')
+            .map((q) => q.split(' '));
+        const views = {
+          styles: names.map((n) => ({ style: n, past: [start[n]] })),
+          picks: picks.map(([style, c]) => ({ style, past: [c] })),
+        };
+        let text = SZ.examples[0],
+          view = 'styles',
+          open = null;
+        const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const code = () =>
+          Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
+        const last = (it) => it.past[it.past.length - 1],
+          name = (it) => SZ.styles[it.style].name;
+        const draw = (it) => {
+          const f = it.el,
+            [c, ...own] = last(it).toLowerCase().split('-'),
+            svg = () =>
+              SZ.make(
+                it.style,
+                text,
+                c,
+                null,
+                own.filter((h) => /^[0-9a-f]{6}$/.test(h)).map((h) => '#' + h),
+              ).svg;
+          f.querySelector('.poster').innerHTML = svg();
+          f.querySelector('.poster').setAttribute('aria-label', `Open ${name(it)} poster, ${text.title}`);
+          f.querySelector('.code').value = last(it);
+          f.querySelector('.back').disabled = it.past.length < 2;
+          if (open === it) {
+            $('big').innerHTML = svg();
+            $('vback').disabled = it.past.length < 2;
+          }
+        };
+        const go = (it, c) => {
+            it.past.push(c);
+            draw(it);
+          },
+          shuffle = (it) => go(it, code()),
+          back = (it) => {
+            if (it.past.length > 1) {
+              it.past.pop();
+              draw(it);
+            }
+          };
+        const show = () => {
+          $('grid').innerHTML = '';
+          document
+            .querySelectorAll('#views button')
+            .forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === view));
+          document
+            .querySelectorAll('#texts button')
+            .forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === text.id));
+          $('all').hidden = view !== 'styles';
+          views[view].forEach((it) => {
+            const f = (it.el = document.createElement('figure')),
+              nm = name(it);
+            f.innerHTML = `<button class="poster"></button><figcaption><div><h2>${nm}</h2><input class="code" aria-label="${nm} code" maxlength="72" spellcheck="false" autocomplete="off"></div><button class="back" aria-label="Previous ${nm}">Back</button><button class="next" aria-label="Shuffle ${nm}">Shuffle</button></figcaption>`;
+            f.querySelector('.next').onclick = () => shuffle(it);
+            f.querySelector('.back').onclick = () => back(it);
+            f.querySelector('.poster').onclick = () => {
+              open = it;
+              draw(it);
+              $('view').showModal();
+            };
+            f.querySelector('.code').onchange = (e) => {
+              const c = e.target.value.trim().toUpperCase();
+              if (c && c !== last(it)) go(it, c);
+              else e.target.value = last(it);
+            };
+            $('grid').append(f);
+            draw(it);
+          });
+        };
+        SZ.load(SZ.faces)
+          .then(() => {
+            $('texts').innerHTML = SZ.examples
+              .map((e) => `<button data-id="${e.id}">${e.label}</button>`)
+              .join('');
+            $('texts').onclick = (e) => {
+              const b = e.target.closest('button');
+              if (b) {
+                text = SZ.examples.find((x) => x.id === b.dataset.id);
+                show();
+              }
+            };
+            $('views').onclick = (e) => {
+              const b = e.target.closest('button');
+              if (b) {
+                view = b.dataset.id;
+                show();
+              }
+            };
+            $('all').onclick = () => views.styles.forEach(shuffle);
+            $('vnext').onclick = () => shuffle(open);
+            $('vback').onclick = () => back(open);
+            $('vclose').onclick = () => $('view').close();
+            $('view').onclose = () => {
+              open = null;
+              $('big').innerHTML = '';
+            };
+            $('view').onclick = (e) => {
+              if (e.target === $('view')) $('view').close();
+            };
+            show();
+          })
+          .catch((e) => {
+            $('status').textContent = 'The typefaces didn’t load. Refresh the page to try again.';
+            console.error(e);
+          });
+      }
+    </script>
+  </body>
 </html>

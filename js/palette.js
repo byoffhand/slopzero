@@ -1,6 +1,7 @@
 /* Colour sets chosen to work together. A seed picks one, nudges it, and the guardrails keep it readable. */
 (function () {
-  const SZ = window.SZ, C = SZ.colour;
+  const SZ = window.SZ,
+    C = SZ.colour;
   /* bg: ground, ink: main dark or light on it, a/b/c: supporting colours, light: the palest colour in the set */
   const sets = {
     meadow: ['#dfe8b0', '#35220f', '#3f7a2b', '#ffffff', '#8fb35a'],
@@ -49,8 +50,11 @@
   });
   SZ.sets = sets;
   SZ.palette = function (name, R, jitter, own) {
-    const j = own ? 0 : jitter === undefined ? 1 : jitter, turn = R.r(-7, 7) * j;
-    let [bg, ink, a, b, c, d, g] = (own || sets[name]).map((h, i) => (C.lum(h) > 0.93 ? h : C.shift(h, R.r(-0.012, 0.012) * j, R.r(-0.06, 0.06) * j, turn + R.r(-3, 3) * j)));
+    const j = own ? 0 : jitter === undefined ? 1 : jitter,
+      turn = R.r(-7, 7) * j;
+    let [bg, ink, a, b, c, d, g] = (own || sets[name]).map((h, i) =>
+      C.lum(h) > 0.93 ? h : C.shift(h, R.r(-0.012, 0.012) * j, R.r(-0.06, 0.06) * j, turn + R.r(-3, 3) * j),
+    );
     if (C.contrast(bg, ink) < (own && !SZ.tones.held ? 4.1 : 6)) ink = C.on(bg, ['#17130f', '#fffaf0'], 6);
     const p = { name, bg, ink, a, b, c, d, g, all: [bg, ink, a, b, c] };
     p.dark = p.all.slice().sort((x, y) => C.L(x) - C.L(y))[0];
@@ -59,7 +63,10 @@
     /* headline-size colour (3:1) and reading-size colour (4.5:1) on any ground */
     p.big = (g, ...prefer) => C.on(g, [...prefer, p.a, p.ink, p.light, p.dark], 3);
     p.small = (g, ...prefer) => C.on(g, [...prefer, p.ink, p.light, p.dark], 4.5);
-    p.flip = () => { const q = SZ.palette(name, SZ.rng('x'), 0, own); return q; };
+    p.flip = () => {
+      const q = SZ.palette(name, SZ.rng('x'), 0, own);
+      return q;
+    };
     return p;
   };
 })();
