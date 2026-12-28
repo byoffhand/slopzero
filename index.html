@@ -84,7 +84,9 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 <script src="js/core.js"></script>
 <script src="js/palette.js"></script>
 <script src="js/art.js"></script>
+<script src="js/forms.js"></script>
 <script src="js/styles.js"></script>
+<script src="js/layouts.js"></script>
 <script src="js/stickers.js"></script>
 <script src="js/parse.js"></script>
 <script src="js/pdf.js"></script>
@@ -101,10 +103,10 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
   };
   /* the styles that suit each example, and codes known to look good in each style */
   const suits = { Concert: names, Fundraiser: ['engraved', 'cutout', 'folk', 'sticker', 'slap'], Class: ['engraved', 'cutout', 'folk', 'glow', 'sticker', 'slap'], Opening: ['engraved', 'cutout', 'folk', 'sticker', 'slap'] };
-  const good = { engraved: 'L33L HH58 BMQK', sunrise: '5WDN', incline: 'VLT9 KQPK', headliner: 'BPYC R3XY VKF7 CUSD', cutout: '8HCF EQMP PE84 K23S', archway: 'JXTK BCEB HXXS', folk: 'X7WA UKNF P76G DT47 5VGD', overprint: 'X739 GDJM REWR TBD3 J264 42DD', glow: '4V6P 6G7X UTE4 AF62 VJ3C YZDX GZKZ QSSD 32EQ SCFM', sticker: '9BNA C9GG QC2G 5TGQ G6C3 XS57 544Z VMYU WXHG 7HRN VB6X NK3L', slap: '9BNA G6C3 CX73 VMYU XS57 USQK VAK2 D5VV' };
+  const good = { engraved: 'L33L HH58 BMQK', sunrise: '5WDN DZ66 HL9N XTFA ZA68 DWMR UVRL T7F2 RR88 BN4V 87AZ J777', incline: 'VLT9 KQPK', headliner: 'BPYC R3XY VKF7 CUSD LQ59 V3QY EP54 CM6K KEXL ESAT 4JWU S7EU A6VU', cutout: '8HCF EQMP PE84 K23S 6AJG LDV9 4RGP MRPA 9RYL 23E3 NBRK EJL7 XB5U 7XY5 FCCV KWVJ', archway: 'JXTK BCEB HXXS', folk: 'X7WA UKNF P76G DT47 5VGD', overprint: 'X739 GDJM REWR TBD3 J264 42DD', glow: '4V6P 6G7X UTE4 AF62 VJ3C YZDX GZKZ QSSD 32EQ SCFM', sticker: '9BNA C9GG QC2G 5TGQ G6C3 XS57 544Z VMYU WXHG 7HRN VB6X NK3L', slap: '9BNA G6C3 CX73 VMYU XS57 USQK VAK2 D5VV' };
   const spec = [['title', 'Headline', 'full'], ['kicker', 'Line above'], ['support', 'Supporting lines'], ['when', 'Date and time'], ['where', 'Place'], ['fine', 'Small print', 'full']], lists = ['support', 'when', 'where', 'fine'];
   /* codes known to look good, so the first poster in each style is a strong one */
-  const past = Object.fromEntries(Object.entries({ engraved: 'L33L', sunrise: '5WDN', incline: 'KQPK', headliner: 'BPYC', cutout: 'PE84', archway: 'JXTK', folk: 'UKNF', overprint: 'X739', glow: 'UTE4', sticker: 'QC2G', slap: 'CX73' }).map(([k, v]) => [k, [v]]));
+  const past = Object.fromEntries(Object.entries({ engraved: 'L33L', sunrise: '5WDN', incline: 'KQPK', headliner: 'LQ59', cutout: '6AJG', archway: 'JXTK', folk: 'UKNF', overprint: 'X739', glow: 'UTE4', sticker: 'QC2G', slap: 'CX73' }).map(([k, v]) => [k, [v]]));
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = () => Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
   let style = '', shelf = null, read = null, touched = new Set(), added = new Set(), timer, job = 0;
   const last = (s) => past[s][past[s].length - 1], el = (k) => $('f-' + k);
