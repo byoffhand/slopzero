@@ -229,7 +229,7 @@
 
   /* 7. Folk: a field of cut-paper motifs around the words */
   styles.folk = { name: 'Folk', palettes: ['tomato', 'ultramarine', 'pine', 'mustard', 'brick', 'oxblood', 'lagoon', 'rosewood', 'linen', 'mint', 'sky'], make(d, R, p) {
-    const L = lines(d), bg = p.bg, m = C.on(bg, [p.ink, p.light], 3.2), a0 = C.on(m, [p.a, p.c, p.b].filter((c) => c !== m), 1.8), acc = C.on(bg, [p.a, p.b, p.c].filter((c) => c !== m), 1.9), tf = R.type.pick(['caprasimo', 'chango', 'germania', 'bowlby', 'limelight', 'alfa']), sf = R.type.pick(['josefin', 'barlow', 'federo']); let g = '';
+    const L = lines(d), bg = p.bg, m = C.on(bg, [p.ink, p.light], 3.2), a0 = C.on(m, [p.a, p.c, p.b].filter((c) => c !== m), 1.8), acc = C.on(bg, [p.a, p.b, p.c].filter((c) => c !== m), 1.9), tf = R.type.pick(['caprasimo', 'sofia', 'germania', 'rubik', 'caprasimo', 'alfa']), sf = R.type.pick(['josefin', 'barlow', 'federo']); let g = '';
     const { lead, rest } = A.motifsFor(d.topics, R.art), bag = []; let li = 0, ri = 0; const next = (i) => (i % 4 === 1 ? lead[li++ % lead.length] : rest[ri++ % rest.length]);
     const M = 46, cols = Math.round(R.layout.pick([5, 6]) * (W / 900)), cell = (W - 2 * M) / cols, scale = cell / 108;
     const t = SZ.rag(d.title, { font: tf, x: W / 2, y: 0, width: W - 2 * M - 30, maxH: 270 * Y, maxLines: 3, maxSize: 175 * Math.max(1, Y), lead: 1, anchor: 'm', fill: m }), kt = d.kicker ? 50 : 0; let inner = '', yy = 0; if (kt) { inner += T(d.kicker, { font: sf, size: 38, x: W / 2, y: 30, anchor: 'm', maxW: 700 + X, fill: C.on(bg, [acc, m], 3) }).svg; yy = 64; }
@@ -242,10 +242,25 @@
     return wrapSvg(bg, g + A.wear(R.art, bg, 380));
   } };
 
+  /* swelling dots over a whole dark sheet, in rings; behind the words they sink back almost into the ground */
+  function dotted(d, R, p) {
+    const L = lines(d), bg = C.shift(p.dark, 0.02), ink = C.on(bg, ['#fffaf0'], 7), M = 58, high = R.layout.chance(0.35), tf = R.type.pick(['schibsted', 'bricolage', 'archivo', 'sofia', 'league', 'sofia', 'bodoni']), sf = 'schibstedm', tight = tf === 'league' || tf === 'sofia';
+    const bright = R.colour.shuffle([p.a, p.c, p.b, p.bg, p.light].filter((c, i, a) => C.contrast(c, bg) > 2 && a.indexOf(c) === i)), inks = bright.sort((a, b) => (C.chroma(b) > 0.06) - (C.chroma(a) > 0.06)).slice(0, 3); while (inks.length < 3) inks.push(C.shift(inks[0], 0.1, 0, 60 * inks.length));
+    const cells = [L.when, L.where, L.fine].filter((q) => q.length), over = [d.kicker, ...L.support].filter(Boolean), gx = (W - 2 * M) / Math.max(2, cells.length), cz = cellSize(cells, sf, 29, gx - 24), box = [];
+    const info = (y) => { let o = '', y2 = y; box.length = 0; cells.forEach((q, i) => { const x = M + i * gx, t = SZ.para(q, { font: sf, size: cz, x, y: y + 24, width: gx - 24, lead: 1.32, fill: ink }); o += B(x, y, gx - 18, 4, ink) + t.svg; y2 = Math.max(y2, t.y2); box.push([x, y, x + gx - 18, t.y2]); }); return { svg: o, y2 }; };
+    const t = SZ.rag(d.title, { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 380 * Y, maxLines: 4, maxSize: (tight ? 250 : 178) * Math.max(1, Y), lead: tight ? 0.88 : 0.96, track: tight ? 0 : -0.025, fill: ink }), th = t.y2 - t.y1, i0 = info(0).y2, more = (y) => SZ.para(over, { font: sf, size: 32, x: M, y, width: W - 2 * M, lead: 1.3, fill: ink }), s0 = over.length ? more(0).y2 + 32 : 0;
+    const ty = high ? M : H - M - i0 - (i0 ? 46 : 0) - th - s0, f = info(H - M - i0); let words = G(`translate(0 ${n(ty - t.y1)})`, t.svg) + f.svg; t.items.forEach((q) => box.push([q.x1, q.y1 + ty - t.y1, q.x2, q.y2 + ty - t.y1])); if (over.length) { const q = more(ty + th + 32); words += q.svg; q.items.forEach((v) => box.push([v.x1, v.y1, v.x2, v.y2])); }
+    /* the rings open out from the middle of the free space */
+    const z1 = high ? ty + th + s0 : 0, z2 = high ? H - M - i0 : ty, N = Math.round(W / 41), sx = W / N, m = Math.round(H / sx), sy = H / m, r0 = Math.min(sx, sy) / 2, cx = W * R.art.pick([0.5, 0.5, 0.32, 0.68]), cy = (z1 + z2) / 2, len = Math.max(210, Math.min(340, (z2 - z1) * 0.5)); let g = '';
+    const hush = (x, y) => { let q = 1e9; for (const [a, b, c, e] of box) q = Math.min(q, Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - e))); const v = Math.max(0, Math.min(1, 1 - (q - 26) / 110)); return v * v * (3 - 2 * v); };
+    for (let j = 0; j < m; j++) for (let i = 0; i < N; i++) { const x = (i + 0.5) * sx, y = (j + 0.5) * sy, q = Math.hypot(x - cx, y - cy) / len; g += O(x, y, r0 * (0.2 + 0.72 * (0.5 + 0.5 * Math.cos(q * 2 * Math.PI))), C.mix(bg, inks[[1, 0, 2][Math.floor(q + 0.5) % 3]], 1 - 0.84 * hush(x, y))); }
+    return wrapSvg(bg, g + words);
+  }
+
   /* 8. Overprint: large plain shapes in transparent inks, with a strict grid of type */
   styles.overprint = { name: 'Overprint', palettes: ['linen', 'cyanotype', 'bone', 'rosewood', 'mint', 'lemon', 'sky', 'lilac', 'brick'], make(d, R, p, seed) {
     /* codes chosen by hand keep their drawing. Among the rest, half of the plain circles and arches stay, and new drawings take the place of everything else */
-    const mode = R.art.i(0, 3), q0 = SZ.rng(`${seed}:overprint:new-pick`), stay = ['x739', 'gdjm', 'rewr', 'tbd3', 'j264', '42dd'].includes(seed) || (mode % 3 === 0 && q0.chance(0.5)), kind = stay ? '' : q0.pick(['giant', 'rings', 'petals', 'nested', 'grids']), bleed = kind === 'giant' || kind === 'rings';
+    const mode = R.art.i(0, 3), q0 = SZ.rng(`${seed}:overprint:new-pick`), stay = ['x739', 'gdjm', 'rewr', 'tbd3', 'j264', '42dd'].includes(seed) || (mode % 3 === 0 && q0.chance(0.5)), kind = stay ? '' : q0.pick(['giant', 'rings', 'petals', 'nested', 'grids']), night = !stay && q0.chance(0.22), bleed = kind === 'giant' || kind === 'rings'; if (night) return dotted(d, R, p);
     const L = lines(d), bg = C.L(p.bg) > 0.86 ? p.bg : C.mix(p.bg, '#fffdf6', 0.72), ink = C.on(bg, [p.dark], 7), tf = R.type.pick(['schibsted', 'schibsted', 'bricolage', 'bricolage', 'archivo', 'archivo', 'sofia', 'sofia', 'league', 'bodoni']), sf = 'schibstedm', M = 58, tight = tf === 'league' || tf === 'sofia', inks = R.colour.shuffle([p.a, p.c, p.b, p.bg].filter((c) => C.contrast(c, bg) > 1.35 && c !== ink)); while (inks.length < 3) inks.push(C.shift(inks[0] || p.a, 0.12, 0, 70 * inks.length));
     const cs = 3, gx = (W - 2 * M) / Math.max(2, [L.when, L.where, L.fine].filter((q) => q.length).length), over = [d.kicker, ...L.support].filter(Boolean), info = (y) => { const cells = [L.when, L.where, L.fine].filter((q) => q.length); let o = '', y2 = y; const cz = cellSize(cells, sf, 28, gx - 24); cells.forEach((q, i) => { const x = M + i * gx; const s = SZ.para(q, { font: sf, size: cz, x, y: y + 24, width: gx - 24, lead: 1.32, fill: ink }); o += B(x, y, gx - 18, 4, ink) + s.svg; y2 = Math.max(y2, s.y2); }); return { svg: o, y2 }; };
     const mk = (y, fill) => SZ.rag(d.title, { font: tf, x: M, y, width: W - 2 * M, maxH: 330 * Y, maxLines: 4, maxSize: (tight ? 230 : 160) * Math.max(1, Y), lead: tight ? 0.88 : 0.96, track: tight ? 0 : -0.025, fill }); const t0 = mk(0), th = t0.y2 - t0.y1, i0 = info(0).y2, s0 = over.length ? SZ.para(over, { font: sf, size: 31, x: M, y: 0, width: W - 2 * M, lead: 1.3 }).y2 : 0, high = R.layout.chance(0.5) && !bleed;
@@ -302,7 +317,7 @@
     return wrapSvg(base, `<g style="isolation:isolate">${g}</g>`);
   } };
 
-  SZ.faces = Object.fromEntries('grenze pirata unifrak germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian spectral dmserif gabarito gabaritom'.split(' ').map((f) => [f, `fonts/${f}.woff`]));
+  SZ.faces = Object.fromEntries('grenze pirata unifrak germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian spectral dmserif gabarito gabaritom rubik'.split(' ').map((f) => [f, `fonts/${f}.woff`]));
 
   /* the sheets: drawing units, then what they come out as. A poster is the shape every code was judged in. */
   SZ.sizes = {
