@@ -1,6 +1,8 @@
 /* The poster styles. Each takes the sorted text and a seed, and returns finished SVG. */
 (function () {
-  const SZ = window.SZ, C = SZ.colour, A = SZ.art, n = SZ.n, W = 900, H = 1200, { P, S, O, B, G } = A;
+  const SZ = window.SZ, C = SZ.colour, A = SZ.art, n = SZ.n, { P, S, O, B, G } = A;
+  /* the sheet. X is the width beyond a standard poster, Y the share of its height */
+  let W = 900, H = 1200, X = 0, Y = 1;
   const styles = (SZ.styles = {});
   const up = (s) => s.toUpperCase();
   const T = SZ.text;
@@ -31,14 +33,14 @@
     const L = lines(d), type = R.type.pick([['caprasimo', 'federo'], ['limelight', 'marcellus'], ['germania', 'marcellus'], ['germania', 'josefin']]), k = R.layout.i(0, 2);
     const ink = p.isDark ? p.light : p.dark, bg = p.isDark ? p.light : p.bg, acc = p.isDark ? p.bg : C.on(bg, [p.a, p.c, p.ink], 2.6), inkT = C.on(bg, [p.isDark ? p.dark : p.ink, p.dark], 6);
     let g = '', y = 128;
-    if (d.kicker) { const t = T(d.kicker, { font: type[1], size: 27, x: W / 2, y: y, anchor: 'm', maxW: 560, track: 0.03 }); g += P(t.d, inkT); y += 30; }
+    if (d.kicker) { const t = T(d.kicker, { font: type[1], size: 27, x: W / 2, y: y, anchor: 'm', maxW: 560 + X, track: 0.03 }); g += P(t.d, inkT); y += 30; }
     g += G(`translate(${W / 2} ${y + 40})`, A.bough(R.layout.r(330, 420), inkT, acc, k)); y += 84; const side = R.layout.f(), flip = side > 0.4 && side < 0.75;
-    const t = SZ.rag(d.title, { font: type[0], x: W / 2, y, width: 740, maxH: 250, maxLines: 2, maxSize: 190, lead: 0.86, anchor: 'm', fill: inkT }); g += t.svg; y = t.y2 + 34;
-    if (L.support.length) { const s = row(L.support, { font: type[1], size: 39, wrap: true, x: W / 2, y: y + 28, anchor: 'm', maxW: 700, fill: acc, sep: acc }); g += s.svg; y = s.y2 + 26; }
-    if (L.when.length) { const s = row(L.when, { font: type[1], size: 40, x: W / 2, y: y + 28, anchor: 'm', maxW: 700, fill: C.on(bg, [acc, inkT], 3), mark: starMark(inkT) }); g += s.svg; y = s.y2 + 14; }
-    if (L.where.length) { const s = row(L.where, { font: type[1], size: 32, wrap: true, x: W / 2, y: y + 27, anchor: 'm', maxW: 690, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 10; }
-    if (L.fine.length) { const s = row(L.fine, { font: type[1], size: 26, wrap: true, x: W / 2, y: y + 24, anchor: 'm', maxW: 660, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 12; }
-    if (!flip) g += G(`translate(${W / 2} ${y + 26})`, A.divider(190, acc)); const top = flip ? 28 : Math.max(y + 50, 520), sh = flip ? H - 28 - (y - 78) - 48 : H - 28 - top;
+    const t = SZ.rag(d.title, { font: type[0], x: W / 2, y, width: 740 + X, maxH: 250 * Y, maxLines: 2, maxSize: 190 * Math.max(1, Y), lead: 0.86, anchor: 'm', fill: inkT }); g += t.svg; y = t.y2 + 34;
+    if (L.support.length) { const s = row(L.support, { font: type[1], size: 39, wrap: true, x: W / 2, y: y + 28, anchor: 'm', maxW: 700 + X, fill: acc, sep: acc }); g += s.svg; y = s.y2 + 26; }
+    if (L.when.length) { const s = row(L.when, { font: type[1], size: 40, x: W / 2, y: y + 28, anchor: 'm', maxW: 700 + X, fill: C.on(bg, [acc, inkT], 3), mark: starMark(inkT) }); g += s.svg; y = s.y2 + 14; }
+    if (L.where.length) { const s = row(L.where, { font: type[1], size: 32, wrap: true, x: W / 2, y: y + 27, anchor: 'm', maxW: 690 + X, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 10; }
+    if (L.fine.length) { const s = row(L.fine, { font: type[1], size: 26, wrap: true, x: W / 2, y: y + 24, anchor: 'm', maxW: 660 + X, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 12; }
+    if (!flip) g += G(`translate(${W / 2} ${y + 26})`, A.divider(190, acc)); const top = flip ? 28 : Math.max(y + 50, 520 * Math.min(1, Y)), sh = flip ? H - 28 - (y - 78) - 48 : H - 28 - top;
     const pale = C.L(bg) > 0.93 ? p.b : '#fffdf6', deep = C.on(bg, [p.dark], 6), mid0 = C.L(acc) < 0.75 ? acc : C.shift(acc, -0.15), mid = C.contrast(mid0, deep) < 1.9 ? C.mix(p.a, deep, 0.25) : mid0;
     const scene = A.scene(R.art.pick(A.sceneKinds), R.art, 28, top, W - 56, sh, { sky: bg, far: C.mix(mid, bg, 0.35), mid, dark: C.on(bg, [p.dark], 6), light: C.contrast(pale, bg) > 1.08 ? pale : C.mix(bg, '#ffffff', 0.7), sun: C.on(bg, warm([p.c, p.a, p.b].filter((c) => c !== acc && C.contrast(c, mid) > 1.25)).concat(p.b), 1.3) }, { sun: true, guest: d.topics.includes('cat') ? 'cat' : null });
     return wrapSvg(bg, A.clip(`M46 46H${W - 46}V${flip ? n(28 + sh) : H - 46}H46Z`, scene) + A.frame(28, C.on(bg, [p.dark], 6), k) + (flip ? G(`translate(0 ${n(28 + sh - 78 + 6)})`, g) : g));
@@ -48,10 +50,10 @@
   styles.sunrise = { name: 'Sunrise', palettes: ['forest', 'midnight', 'oxblood', 'lagoon', 'plum', 'pine', 'ultramarine', 'tomato', 'clay'], make(d, R, p) {
     const L = lines(d), bg = p.isDark ? p.bg : p.dark, pale = p.light, acc = C.on(bg, [p.a, p.b, p.c], 3.6); const [tf, sf] = R.type.pick([['rozha', 'marcellus'], ['chango', 'barlow'], ['limelight', 'josefin'], ['germania', 'federo'], ['abril', 'josefin'], ['caprasimo', 'barlow']]);
     const right = R.layout.chance(0.6), cx = W * (right ? R.layout.r(0.4, 0.5) : R.layout.r(0.5, 0.6)), r = R.layout.r(400, 450), cy = H + r - R.layout.r(395, 425);
-    let g = '', rays = ''; const N = R.layout.i(15, 21); const off = R.layout.f();
-    for (let i = 0; i < N; i++) { const a = -Math.PI + ((i + off) / N) * Math.PI; const e = i % 2 ? 0.0035 : 0.0016; rays += `M${n(cx + r * Math.cos(a))} ${n(cy + r * Math.sin(a))}L${n(cx + 1700 * Math.cos(a - e))} ${n(cy + 1700 * Math.sin(a - e))}L${n(cx + 1700 * Math.cos(a + e))} ${n(cy + 1700 * Math.sin(a + e))}Z`; }
+    let g = '', rays = ''; const REACH = 1700 * Math.max(1, Y), N = R.layout.i(15, 21); const off = R.layout.f();
+    for (let i = 0; i < N; i++) { const a = -Math.PI + ((i + off) / N) * Math.PI; const e = i % 2 ? 0.0035 : 0.0016; rays += `M${n(cx + r * Math.cos(a))} ${n(cy + r * Math.sin(a))}L${n(cx + REACH * Math.cos(a - e))} ${n(cy + REACH * Math.sin(a - e))}L${n(cx + REACH * Math.cos(a + e))} ${n(cy + REACH * Math.sin(a + e))}Z`; }
     g += P(rays, pale);
-    const title = SZ.rag(d.title, { font: tf, x: right ? W - 90 : 90, y: 190, width: 600, maxH: 330, maxLines: 4, maxSize: 158, lead: tf === 'abril' || tf === 'caprasimo' ? 0.95 : 0.84, anchor: 'l', fill: pale });
+    const title = SZ.rag(d.title, { font: tf, x: right ? W - 90 : 90, y: 190, width: 600 + X, maxH: 330 * Y, maxLines: 4, maxSize: 158 * Math.max(1, Y), lead: tf === 'abril' || tf === 'caprasimo' ? 0.95 : 0.84, anchor: 'l', fill: pale });
     const tx = right ? W - 90 - (title.x2 - title.x1) : 90, dx = tx - title.x1; const ty = 190;
     let head = G(`translate(${n(dx)} 0)`, title.svg), hb = title.y2;
     if (d.kicker) head += T(d.kicker, { font: sf, size: 30, x: tx, y: ty - 26, fill: acc, maxW: W - tx - 80 }).svg;
@@ -60,8 +62,8 @@
     const bank = (x0, y0, w, s) => { const rr = 31 * s, k = Math.max(2, Math.round(w / (rr * 1.7))), st = w / k; let o = ''; const top = R.art.r(0.35, 0.65);
       for (let row = 3; row >= 0; row--) for (let i = 0; i < k + (row % 2 ? 1 : 0); i++) { const t = (i + (row % 2 ? 0 : 0.5)) / k, reach = 3.9 * Math.exp(-Math.pow((t - top) * 2.3, 2)); if (row > reach) continue; const x = x0 + t * w, y = y0 - row * rr * 0.86; o += O(x, y, rr * 1.12, bg) + [1, 0.7, 0.4].map((q, z) => (z === 2 ? O(x, y, rr * q, acc) : `<circle cx="${n(x)}" cy="${n(y)}" r="${n(rr * q - rr * 0.06)}" fill="none" stroke="${acc}" stroke-width="${n(rr * 0.17)}"/>`)).join(''); }
       return A.clip(`M${n(x0 - 60)} ${n(y0 - 400)}H${n(x0 + w + 60)}V${n(y0)}H${n(x0 - 60)}Z`, o) + S(`M${n(x0 - rr)} ${n(y0)}H${n(x0 + w + rr)}`, acc, 5); };
-    const stars = () => { let o = ''; for (let i = 0; i < 9; i++) o += P(A.star(R.art.r(6, 13), 4, 0.3), acc, `transform="translate(${n(R.art.r(50, W - 50))} ${n(R.art.r(50, 700))})"`); return o; }; g += stars();
-    const free = Math.min(Math.max(hb + 232, 640), 800), supW = L.support.length ? Math.max(...L.support.map((s) => SZ.outline(sf, s, 0).w * 0.34)) : 0, gapR = W - 20 - (Math.max(title.x2 + dx, tx + supW) + 50); g += right ? (tx > 190 ? bank(20, R.layout.r(400, 480), Math.min(tx - 70, 270), 0.9) : '') + bank(W - 20 - 440, free, 440, 1.1) : (gapR > 130 ? bank(W - 20 - Math.min(gapR, 280), R.layout.r(300, 400), Math.min(gapR, 280), 0.9) : '') + bank(20, free, 420, 1.1);
+    const stars = () => { let o = ''; for (let i = 0; i < 9; i++) o += P(A.star(R.art.r(6, 13), 4, 0.3), acc, `transform="translate(${n(R.art.r(50, W - 50))} ${n(R.art.r(50, H - 500))})"`); return o; }; g += stars();
+    const free = Math.min(Math.max(hb + 232, H - 560), H - 400), supW = L.support.length ? Math.max(...L.support.map((s) => SZ.outline(sf, s, 0).w * 0.34)) : 0, gapR = W - 20 - (Math.max(title.x2 + dx, tx + supW) + 50); g += right ? (tx > 190 ? bank(20, R.layout.r(400, 480), Math.min(tx - 70, 270), 0.9) : '') + bank(W - 20 - 440, free, 440, 1.1) : (gapR > 130 ? bank(W - 20 - Math.min(gapR, 280), R.layout.r(300, 400), Math.min(gapR, 280), 0.9) : '') + bank(20, free, 420, 1.1);
     /* rays and rain are knocked out around the words */
     g += head.replace(/<path d="([^"]+)" fill="[^"]+"\/>/g, (m, q) => S(q, bg, 30, 'stroke-linejoin="round"')) + head; const rim = R.art.i(0, 2), at = (q, a) => `${n(cx + q * Math.cos(a))} ${n(cy + q * Math.sin(a))}`; g += O(cx, cy, r + (rim === 0 ? 34 : 46), bg);
     if (rim === 0) { let fl = ''; const m = 72; for (let i = 0; i < m; i++) { const a0 = (i / m) * 6.283, st = 6.283 / m, q = r + (i % 2 ? 46 : 74); fl += `M${at(r + 6, a0)}Q${at(r + 34, a0 + st * 0.18)} ${at(q, a0 + st / 2)}Q${at(r + 34, a0 + st * 0.82)} ${at(r + 6, a0 + st)}Z`; } g += P(fl, pale); }
@@ -71,21 +73,21 @@
     let y = H - 218; const st = starMark(acc, 8, 0.45), chord = (yy) => { const h = Math.sqrt(Math.max(0, r * r - (cy - yy) ** 2)) - 34, l = Math.max(56, cx - h), q = Math.min(W - 56, cx + h); return [(l + q) / 2, q - l]; }, [mx, mw] = chord(y + 26); g += G(`translate(${n(mx)} ${y})`, A.divider(Math.min(500, mw - 90), acc)); y += 56;
     const foot = []; if (L.when.length) foot.push([L.when.map(up), 38, pale]); if (L.where.length) foot.push([L.where.map(up), 29, pale]); if (L.fine.length) foot.push([L.fine.map(up), 21, acc]);
     if (!foot.length && !L.support.length) foot.push([[up(d.title)], 28, pale]);
-    foot.forEach(([parts, size, col]) => { const s = row(parts, { font: sf, size, x: mx, y, anchor: 'm', maxW: Math.min(640, mw), fill: col, mark: st }); g += s.svg; y += size * 1.02 + 12; });
+    foot.forEach(([parts, size, col]) => { const s = row(parts, { font: sf, size, x: mx, y, anchor: 'm', maxW: Math.min(640 + X, mw), fill: col, mark: st }); g += s.svg; y += size * 1.02 + 12; });
     return wrapSvg(bg, g + S(`M12 12H${W - 12}V${H - 12}H12Z`, pale, 24));
   } };
 
   /* 3. Incline: everything sits on one slope, with extruded slab letters */
   styles.incline = { name: 'Incline', palettes: ['cyanotype', 'bone', 'linen', 'lemon', 'mint', 'mustard', 'sky', 'brick', 'lilac'], make(d, R, p) {
-    const L = lines(d), bg = p.bg, ink = p.ink, acc = C.on(bg, [p.a, p.c, p.b], 2), k = R.layout.r(0.3, 0.42) * (R.layout.chance(0.75) ? -1 : 1), tf = R.type.pick(['alfa', 'holtwood', 'ultra', 'bowlby', 'anton']), sf = R.type.pick(['league', 'barlow', 'sofia']);
+    const L = lines(d), bg = p.bg, ink = p.ink, acc = C.on(bg, [p.a, p.c, p.b], 2), k = R.layout.r(0.3, 0.42) * Math.min(1, H / W * 0.75) * (R.layout.chance(0.75) ? -1 : 1), tf = R.type.pick(['alfa', 'holtwood', 'ultra', 'bowlby', 'anton']), sf = R.type.pick(['league', 'barlow', 'sofia']);
     const cx = W / 2, sk = `matrix(1 ${n(k * 100) / 100} 0 1 0 ${n(-k * cx)})`;
-    const t = SZ.stack(up(d.title), { font: tf, x: 78, y: 0, width: 720, maxH: 380, maxLines: 3, gap: 52, track: 0.015, ratio: 1.8 });
-    let below = '', y = t.y2 + 42; const sup = L.support.length ? SZ.para([L.support.map(up).join(' / ')], { font: L.support.join(' / ').length > 62 ? sf : tf === 'anton' ? 'alfa' : tf, size: 34, x: 78, y: t.y2 + 46, width: 740, fill: ink }) : null; if (sup) { below += sup.svg; y = sup.y2 + 26; }
-    [L.when, L.where].forEach((q) => { if (q.length) { const s = row(q.map(up), { font: sf, size: 45, wrap: true, x: 78, y: y + SZ.capH(sf, 45), maxW: 740, fill: C.on(bg, [acc, ink], 3) }); below += s.svg; y = s.y2 + 15; } });
-    if (L.fine.length) { const s = row(L.fine.map(up), { font: sf, size: 30, wrap: true, x: 78, y: y + SZ.capH(sf, 30) + 2, maxW: 740, fill: ink }); below += s.svg; y = s.y2; }
+    const t = SZ.stack(up(d.title), { font: tf, x: 78, y: 0, width: 720 + X, maxH: 380 * Y, maxLines: 3, gap: 52, track: 0.015, ratio: 1.8 });
+    let below = '', y = t.y2 + 42; const sup = L.support.length ? SZ.para([L.support.map(up).join(' / ')], { font: L.support.join(' / ').length > 62 ? sf : tf === 'anton' ? 'alfa' : tf, size: 34, x: 78, y: t.y2 + 46, width: 740 + X, fill: ink }) : null; if (sup) { below += sup.svg; y = sup.y2 + 26; }
+    [L.when, L.where].forEach((q) => { if (q.length) { const s = row(q.map(up), { font: sf, size: 45, wrap: true, x: 78, y: y + SZ.capH(sf, 45), maxW: 740 + X, fill: C.on(bg, [acc, ink], 3) }); below += s.svg; y = s.y2 + 15; } });
+    if (L.fine.length) { const s = row(L.fine.map(up), { font: sf, size: 30, wrap: true, x: 78, y: y + SZ.capH(sf, 30) + 2, maxW: 740 + X, fill: ink }); below += s.svg; y = s.y2; }
     const hh = y, y0 = H * 0.5 - hh * 0.5 + 20; const face = R.art.i(0, 2), fill = (it) => { const b = [it.x1, it.y1, it.w, it.h]; if (face === 0) return A.lines(b, 6.4, 1.1, 3.6, ink); if (face === 1) return A.dots(b, 9, 0.6, (x, yy) => yy * 1.05, ink); let q = ''; const N = 13; for (let i = 0; i < N; i++) { const st = it.h / N; q += B(it.x1, it.y1 + i * st + st * (1 - i / N) * 0.85, it.w, st * (0.15 + (i / N) * 0.85), ink); } return q; }; const deep = R.layout.i(11, 16), dir = k < 0 ? 1 : -1; let title = '';
     for (const it of t.items) { let ex = ''; const small = it.h < 105, dp = small ? 7 : deep; for (let i = dp; i > 0; i--) ex += `<use href="#ID" x="${n(i * 1.5 * dir)}" y="${n(i * 0.9)}"/>`; const id = SZ.id(); title += `<g fill="${ink}"><path id="${id}" d="${it.d}"/>${ex.replace(/ID/g, id)}</g>` + P(it.d, bg) + (small ? '' : A.clip(it.d, fill(it))) + S(it.d, ink, small ? 2.6 : 3.4, 'stroke-linejoin="round"'); }
-    const kicker = d.kicker ? T(up(d.kicker), { font: sf, size: 40, x: 78, y: -30, fill: C.on(bg, [acc, ink], 3), maxW: 700 }).svg : '';
+    const kicker = d.kicker ? T(up(d.kicker), { font: sf, size: 40, x: 78, y: -30, fill: C.on(bg, [acc, ink], 3), maxW: 700 + X }).svg : '';
     /* bands of stripes that swell from hairline to bar */
     const two = R.art.chance(0.4), band = (yc, m, down) => { let q = ''; const gap = 13; for (let i = 0; i < m; i++) { const t = down ? i / (m - 1) : 1 - i / (m - 1), w = 1.6 + t * 8.4; q += B(-10, yc + i * gap - w / 2, W + 20, w, two && i % 4 === (down ? 0 : m % 4) ? ink : acc); } return q; };
     const m = 17, upper = y0 - 210 - m * 13, lower = y0 + hh + 60;
@@ -121,7 +123,7 @@
   styles.cutout = { name: 'Cutout', palettes: ['slate', 'ultramarine', 'tomato', 'sky', 'mustard', 'plum', 'lagoon', 'lilac', 'bone', 'clay'], make(d, R, p) {
     const L = lines(d), bg = p.bg, tf = R.type.pick(['league', 'sofia', 'schibsted', 'bricolage', 'anton']), mf = R.type.pick(['dmmono', 'martian']), M = 56, ms = mf === 'martian' ? 17 : 21; const text = p.small(bg), head = p.big(bg, p.ink);
     const artTop = R.layout.chance(0.65); const cols = R.colour.shuffle([p.a, p.b, p.c]).sort((x, y) => (C.contrast(bg, y) > 1.5) - (C.contrast(bg, x) > 1.5));
-    const t0 = SZ.rag(d.title, { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 300, maxLines: 3, maxSize: 190, lead: tf === 'league' || tf === 'sofia' || tf === 'anton' ? 0.94 : 1 }), th = t0.y2 - t0.y1;
+    const t0 = SZ.rag(d.title, { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 300 * Y, maxLines: 3, maxSize: 190 * Math.max(1, Y), lead: tf === 'league' || tf === 'sofia' || tf === 'anton' ? 0.94 : 1 }), th = t0.y2 - t0.y1;
     const chip = C.on(bg, cols, 2.6); let g = ''; const chips = (parts, y) => { let x = M, o = ''; for (const q of parts) { const s = up(q), w = SZ.outline(mf, s, 0.02).w * ms / 100 + 26; if (x > M && x + w > W - M) { x = M; y += ms + 32; } const ww = Math.min(w, W - 2 * M); o += `<rect x="${x}" y="${n(y)}" width="${n(ww)}" height="${ms + 22}" fill="${chip}"/>` + T(s, { font: mf, size: ms, track: 0.02, x: x + 13, y: y + 11 + ms * 0.5 + SZ.capH(mf, ms) / 2, fill: C.on(chip, [p.dark, p.light, '#ffffff'], 4.5), maxW: ww - 26 }).svg; x += ww + 12; } return { svg: o, y2: y + ms + 22 }; };
     const tags = [...L.when, ...L.where], c0 = tags.length ? chips(tags, 0).y2 : 0; const body = [...L.support, ...L.fine]; const pr = (y) => SZ.para(body, { font: 'schibstedm', size: 29, x: M, y, width: W - 2 * M - 60, lead: 1.32, fill: text }); const b0 = body.length ? pr(0).y2 : 0;
     const kh = d.kicker ? ms + 26 : 0, blockH = kh + th + (b0 ? 28 + b0 : 0) + (c0 ? 32 + c0 : 0), a1 = artTop ? 0 : M + blockH + 40, a2 = artTop ? H - M - blockH - 44 : H, ah = a2 - a1; let y = artTop ? H - M - blockH : M;
@@ -133,7 +135,7 @@
     /* white paper edge around the object, as if cut with scissors */
     art += `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="8" result="m"/><feFlood flood-color="#fffdf7"/><feComposite in2="m" operator="in" result="e"/><feMerge><feMergeNode in="e"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` + `<g filter="url(#${id})">${A.setObject(kind, pal, ox, oy, sc, R.art.r(-9, 9))}</g>`;
     g += art; if (d.kicker) { g += T(up(d.kicker), { font: mf, size: ms, track: 0.02, x: M, y: y + ms, fill: text, maxW: W - 2 * M }).svg; y += kh; }
-    const t = SZ.rag(d.title, { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 300, maxLines: 3, maxSize: 190, lead: tf === 'league' || tf === 'sofia' || tf === 'anton' ? 0.94 : 1, fill: head }); g += G(`translate(0 ${n(y - t.y1)})`, t.svg); y += th;
+    const t = SZ.rag(d.title, { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 300 * Y, maxLines: 3, maxSize: 190 * Math.max(1, Y), lead: tf === 'league' || tf === 'sofia' || tf === 'anton' ? 0.94 : 1, fill: head }); g += G(`translate(0 ${n(y - t.y1)})`, t.svg); y += th;
     if (b0) { g += pr(y + 28).svg; y += 28 + b0; } if (c0) g += chips(tags, y + 32).svg;
     return wrapSvg(bg, g);
   } };
@@ -143,7 +145,7 @@
     const L = lines(d), bg = p.isDark ? p.bg : R.colour.chance(0.5) ? p.dark : p.bg, pale = C.on(bg, [p.light, p.ink, p.dark], 4.5), acc = C.on(bg, [p.a, p.b, p.c, pale], 3), tf = R.type.pick(['anton', 'alfa', 'holtwood', 'bowlby', 'caprasimo', 'sofia', 'chango']), sf = R.type.pick(['league', 'barlow', 'sofia']), M = 62; let g = '', y = 74;
     const wide = (s, yy, col, sz) => { const g0 = SZ.outline(sf, up(s), 0), adv = (W - 2 * M - g0.w * sz / 100) / Math.max(1, s.length - 1) / sz; return T(up(s), { font: sf, size: sz, track: Math.max(0.02, Math.min(0.62, adv)), x: W / 2, y: yy, anchor: 'm', fill: col, maxW: W - 2 * M }); };
     if (d.kicker) { const k = wide(d.kicker, y + 34, acc, 44); g += k.svg; y = k.y2 + 24; }
-    const rise = R.layout.r(70, 100), t = SZ.stack(up(d.title), { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 300, maxLines: 3, gap: 18, track: 0.01, ratio: 2 }); const x0 = t.x1, ww = t.x2 - t.x1, k = (W - 2 * M) / ww, th = t.y2;
+    const rise = R.layout.r(70, 100), t = SZ.stack(up(d.title), { font: tf, x: M, y: 0, width: W - 2 * M, maxH: 300 * Y, maxLines: 3, gap: 18, track: 0.01, ratio: 2 }); const x0 = t.x1, ww = t.x2 - t.x1, k = (W - 2 * M) / ww, th = t.y2;
     /* top edge flat, bottom edge follows the arch */
     const bend = (x, yy) => { const X = M + (x - x0) * k, u = (X - W / 2) / (W / 2 - M); return [X, y + yy * (1 + (rise / th) * (u * u))]; };
     for (const it of t.items) g += P(SZ.d(SZ.map(SZ.dice(it.cmds, 9), bend)), pale);
@@ -160,11 +162,11 @@
   styles.folk = { name: 'Folk', palettes: ['tomato', 'ultramarine', 'pine', 'mustard', 'brick', 'oxblood', 'lagoon', 'rosewood', 'linen', 'mint', 'sky'], make(d, R, p) {
     const L = lines(d), bg = p.bg, m = C.on(bg, [p.ink, p.light], 3.2), a0 = C.on(m, [p.a, p.c, p.b].filter((c) => c !== m), 1.8), acc = C.on(bg, [p.a, p.b, p.c].filter((c) => c !== m), 1.9), tf = R.type.pick(['caprasimo', 'chango', 'germania', 'bowlby', 'limelight', 'alfa']), sf = R.type.pick(['josefin', 'barlow', 'federo']); let g = '';
     const { lead, rest } = A.motifsFor(d.topics, R.art), bag = []; let li = 0, ri = 0; const next = (i) => (i % 4 === 1 ? lead[li++ % lead.length] : rest[ri++ % rest.length]);
-    const M = 46, cols = R.layout.pick([5, 6]), cell = (W - 2 * M) / cols, scale = cell / 108;
-    const t = SZ.rag(d.title, { font: tf, x: W / 2, y: 0, width: W - 2 * M - 30, maxH: 270, maxLines: 3, maxSize: 175, lead: 1, anchor: 'm', fill: m }), kt = d.kicker ? 50 : 0; let inner = '', yy = 0; if (kt) { inner += T(d.kicker, { font: sf, size: 38, x: W / 2, y: 30, anchor: 'm', maxW: 700, fill: C.on(bg, [acc, m], 3) }).svg; yy = 64; }
+    const M = 46, cols = Math.round(R.layout.pick([5, 6]) * (W / 900)), cell = (W - 2 * M) / cols, scale = cell / 108;
+    const t = SZ.rag(d.title, { font: tf, x: W / 2, y: 0, width: W - 2 * M - 30, maxH: 270 * Y, maxLines: 3, maxSize: 175 * Math.max(1, Y), lead: 1, anchor: 'm', fill: m }), kt = d.kicker ? 50 : 0; let inner = '', yy = 0; if (kt) { inner += T(d.kicker, { font: sf, size: 38, x: W / 2, y: 30, anchor: 'm', maxW: 700 + X, fill: C.on(bg, [acc, m], 3) }).svg; yy = 64; }
     inner += G(`translate(0 ${n(yy - t.y1)})`, t.svg); yy += t.y2 - t.y1 + 30; const put = (parts, sz, col) => { if (!parts.length) return; const s = row(parts, { font: sf, size: sz, wrap: true, x: W / 2, y: yy + SZ.capH(sf, sz), anchor: 'm', maxW: W - 2 * M - 40, fill: col, mark: starMark(acc) }); inner += s.svg; yy += SZ.capH(sf, sz) + sz * 0.62 + (s.extra || 0); };
     put(L.support, 41, m); put(L.when, 45, C.on(bg, [acc, m], 3)); put(L.where, 38, m); put(L.fine, 31, m); const blockH = yy;
-    const rows = Math.max(3, Math.min(Math.floor((H - 2 * M - blockH - 70) / cell), 6)), a = Math.ceil(rows / 2), b = rows - a, slack = H - 2 * M - blockH - rows * cell, pad = slack / 2;
+    const rows = Math.max(Y < 1 ? 2 : 3, Math.min(Math.floor((H - 2 * M - blockH - 70) / cell), Math.round(6 * Y))), a = Math.ceil(rows / 2), b = rows - a, slack = H - 2 * M - blockH - rows * cell, pad = slack / 2;
     const motif = (cx, cy, i) => { const name = next(i), alt = (i * 7 + R.art.i(0, 2)) % 5 === 0 ? acc : m, hi = alt === m ? a0 : C.on(alt, [m, bg], 1.8); return G(`translate(${n(cx)} ${n(cy)}) scale(${n(scale * 100) / 100})${name === 'bird' && R.art.chance(0.5) ? ' scale(-1 1)' : ''}`, A.motif[name](alt, hi, bg)); };
     const grid = (y0, rr, base) => { let o = ''; for (let r = 0; r < rr; r++) for (let c = 0; c < cols; c++) o += motif(M + (c + 0.5) * cell, y0 + (r + 0.5) * cell, base + r * cols + c); for (let r = 0; r <= rr; r++) for (let c = 1; c < cols; c++) { const x = M + c * cell, y = y0 + r * cell; if ((r === 0 && y0 < M + 5) || (r === rr && y0 > M + 5)) continue; o += (c + r) % 2 ? P(A.star(cell * 0.085, 4, 0.36), acc, `transform="translate(${n(x)} ${n(y)})"`) : O(x, y, cell * 0.03, m); } return o; };
     g += grid(M, a, 0) + G(`translate(0 ${n(M + a * cell + pad)})`, inner) + grid(H - M - b * cell, b, a * cols);
@@ -175,7 +177,7 @@
   styles.overprint = { name: 'Overprint', palettes: ['linen', 'cyanotype', 'bone', 'rosewood', 'mint', 'lemon', 'sky', 'lilac', 'brick'], make(d, R, p) {
     const L = lines(d), bg = C.L(p.bg) > 0.86 ? p.bg : C.mix(p.bg, '#fffdf6', 0.72), ink = C.on(bg, [p.dark], 7), tf = R.type.pick(['schibsted', 'schibsted', 'bricolage', 'bricolage', 'archivo', 'archivo', 'sofia', 'sofia', 'league', 'bodoni']), sf = 'schibstedm', M = 58, tight = tf === 'league' || tf === 'sofia', inks = R.colour.shuffle([p.a, p.c, p.b, p.bg].filter((c) => C.contrast(c, bg) > 1.35 && c !== ink)); while (inks.length < 3) inks.push(C.shift(inks[0] || p.a, 0.12, 0, 70 * inks.length));
     const cs = 3, gx = (W - 2 * M) / Math.max(2, [L.when, L.where, L.fine].filter((q) => q.length).length), over = [d.kicker, ...L.support].filter(Boolean), info = (y) => { const cells = [L.when, L.where, L.fine].filter((q) => q.length); let o = '', y2 = y; const cz = cellSize(cells, sf, 28, gx - 24); cells.forEach((q, i) => { const x = M + i * gx; const s = SZ.para(q, { font: sf, size: cz, x, y: y + 24, width: gx - 24, lead: 1.32, fill: ink }); o += B(x, y, gx - 18, 4, ink) + s.svg; y2 = Math.max(y2, s.y2); }); return { svg: o, y2 }; };
-    const mk = (y, fill) => SZ.rag(d.title, { font: tf, x: M, y, width: W - 2 * M, maxH: 330, maxLines: 4, maxSize: tight ? 230 : 160, lead: tight ? 0.88 : 0.96, track: tight ? 0 : -0.025, fill }); const t0 = mk(0), th = t0.y2 - t0.y1, i0 = info(0).y2, s0 = over.length ? SZ.para(over, { font: sf, size: 31, x: M, y: 0, width: W - 2 * M, lead: 1.3 }).y2 : 0, high = R.layout.chance(0.5);
+    const mk = (y, fill) => SZ.rag(d.title, { font: tf, x: M, y, width: W - 2 * M, maxH: 330 * Y, maxLines: 4, maxSize: (tight ? 230 : 160) * Math.max(1, Y), lead: tight ? 0.88 : 0.96, track: tight ? 0 : -0.025, fill }); const t0 = mk(0), th = t0.y2 - t0.y1, i0 = info(0).y2, s0 = over.length ? SZ.para(over, { font: sf, size: 31, x: M, y: 0, width: W - 2 * M, lead: 1.3 }).y2 : 0, high = R.layout.chance(0.5);
     let g = ''; const ty = high ? M : H - M - i0 - 46 - th - (s0 ? s0 + 32 : 0), a1 = high ? M + th + 40 + (s0 ? s0 + 32 : 0) : M, a2 = high ? H - M - i0 - 44 : ty - 44, ah = a2 - a1, aw = W - 2 * M; let art = ''; const mode = R.art.i(0, 3), mul = 'style="mix-blend-mode:multiply"';
     if (mode === 0) { /* circles on a measured plan: equal sizes, even overlaps, edges on the margins */
       const cir = (x, y, r, i) => { art += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${inks[i % 3]}" ${mul}/>`; }, plan = R.art.i(0, 3), lap = R.art.pick([0.72, 0.8]);
@@ -208,18 +210,28 @@
     const L = lines(d), dark = p.isDark, tf = R.type.pick(['abril', 'gloock', 'bodoni', 'rozha', 'limelight', 'dmserif']), sf = R.type.pick(['schibstedm', 'josefin']), M = 62;
     /* the headline zone is held to one tone so contrast never depends on luck */
     const base = p.bg, cols = [base, ...R.colour.shuffle([p.a, p.c, p.b]), base, C.shift(base, dark ? -0.06 : 0.04)], mesh = SZ.mesh(R.art, cols, 150, 200), high = R.layout.chance(0.5); const text = C.on(base, [p.ink, dark ? '#fffaf0' : '#14110d'], 7), id = SZ.id(), gid = SZ.id();
-    const mk = (y) => SZ.rag(d.title, { font: tf, x: M, y, width: W - 2 * M, maxH: 400, maxLines: 4, maxSize: 190, lead: 0.94, track: -0.012, fill: text }), t0 = mk(0), th = t0.y2 - t0.y1, over = [d.kicker].filter(Boolean); const foot = [L.when, L.where, L.fine].filter((q) => q.length), cw = (W - 2 * M) / Math.max(2, foot.length); const info = (y) => { let o = '', y2 = y; const cz = cellSize(foot, sf, 28, cw - 26); foot.forEach((q, i) => { const s = SZ.para(q, { font: sf, size: cz, x: M + i * cw, y, width: cw - 26, lead: 1.34, fill: text }); o += s.svg; y2 = Math.max(y2, s.y2); }); return { svg: o, y2 }; }, f0 = info(0).y2, fy = H - M - f0;
-    const sup = (y) => SZ.para(L.support, { font: sf, size: 33, x: M, y, width: W - 2 * M, lead: 1.32, fill: text }), s0 = L.support.length ? sup(0).y2 + 30 : 0, ty = high ? M + (over.length ? 58 : 0) : fy - 70 - th - s0; let g = `<image href="${mesh.url}" x="-4" y="-4" width="${W + 8}" height="${H + 8}" preserveAspectRatio="none"/>`;
+    const mk = (y) => SZ.rag(d.title, { font: tf, x: M, y, width: W - 2 * M, maxH: 400 * Y, maxLines: 4, maxSize: 190 * Math.max(1, Y), lead: 0.94, track: -0.012, fill: text }), t0 = mk(0), th = t0.y2 - t0.y1, over = [d.kicker].filter(Boolean); const foot = [L.when, L.where, L.fine].filter((q) => q.length), cw = (W - 2 * M) / Math.max(2, foot.length); const info = (y) => { let o = '', y2 = y; const cz = cellSize(foot, sf, 28, cw - 26); foot.forEach((q, i) => { const s = SZ.para(q, { font: sf, size: cz, x: M + i * cw, y, width: cw - 26, lead: 1.34, fill: text }); o += s.svg; y2 = Math.max(y2, s.y2); }); return { svg: o, y2 }; }, f0 = info(0).y2, fy = H - M - f0;
+    const sup = (y) => SZ.para(L.support, { font: sf, size: 33, x: M, y, width: W - 2 * M, lead: 1.32, fill: text }), s0 = L.support.length ? sup(0).y2 + 30 : 0, ty = high ? M + (over.length ? 58 : 0) : fy - 70 - th - s0; let g = `<g data-flat="1"><image href="${mesh.url}" x="-4" y="-4" width="${W + 8}" height="${H + 8}" preserveAspectRatio="none"/>`;
     const sh = R.art.pick([1, 1, 2, 3]), z1 = high ? ty + th + s0 + 52 : M + (over.length ? 66 : 0), z2 = high ? fy - 56 : ty - 52, zc = (z1 + z2) / 2, zr = Math.min(345, (z2 - z1) / 2), sc = R.colour.shuffle([p.a, p.b, p.c]), sx = Math.max(M + zr, Math.min(W - M - zr, W * R.layout.r(0.3, 0.7))); const lg = (i, c1, c2, rot) => `<linearGradient id="${i}" gradientTransform="rotate(${rot} .5 .5)"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
     const gi = SZ.id(); let shape = lg(gi, sc[0], sc[1], R.art.i(30, 150)); if (sh === 1) for (let i = 0; i < 7; i++) shape += G(`translate(${n(sx)} ${n(zc)}) rotate(${n(i * 25.7)})`, `<ellipse rx="${n(zr * 0.34)}" ry="${n(zr)}" fill="url(#${gi})" opacity=".42"/>`); else if (sh === 2) { const k = R.art.i(6, 9), bw = (W - 2 * M) / k; for (let i = 0; i < k; i++) shape += `<rect x="${n(M + i * bw)}" y="${n(z1)}" width="${n(bw + 0.5)}" height="${n(z2 - z1)}" fill="url(#${gi})"/>`; } else for (let i = 5; i >= 0; i--) shape += O(sx, zc + zr * 0.05 * (5 - i), zr * (0.25 + i * 0.15), i % 2 ? `url(#${gi})` : C.mix(sc[2], sc[1], i / 6));
     const sid = SZ.id(), q1 = high ? 0 : ty - 90, q2 = high ? ty + th + s0 + 60 : H; const veil = `<linearGradient id="${sid}" x2="0" y2="1"><stop offset="0" stop-color="${base}" stop-opacity="${high ? 0.94 : 0}"/><stop offset="${high ? 0.72 : 0.24}" stop-color="${base}" stop-opacity=".92"/><stop offset="1" stop-color="${base}" stop-opacity="${high ? 0 : 0.95}"/></linearGradient><rect y="${n(q1)}" width="${W}" height="${n(q2 - q1)}" fill="url(#${sid})"/>`; const fid = SZ.id(), footVeil = high ? `<linearGradient id="${fid}" x2="0" y2="1"><stop offset="0" stop-color="${base}" stop-opacity="0"/><stop offset=".45" stop-color="${base}" stop-opacity=".9"/><stop offset="1" stop-color="${base}"/></linearGradient><rect y="${n(fy - 110)}" width="${W}" height="${n(H - fy + 110)}" fill="url(#${fid})"/>` : '';
-    g += veil + footVeil + shape + `<pattern id="${gid}" width="300" height="300" patternUnits="userSpaceOnUse"><image href="${grainURL()}" width="300" height="300"/></pattern><rect width="${W}" height="${H}" fill="url(#${gid})" style="mix-blend-mode:soft-light" opacity=".62"/>`;
+    g += veil + footVeil + shape + `<pattern id="${gid}" width="300" height="300" patternUnits="userSpaceOnUse"><image href="${grainURL()}" width="300" height="300"/></pattern><rect width="${W}" height="${H}" fill="url(#${gid})" style="mix-blend-mode:soft-light" opacity=".62"/></g>`;
     if (over.length) g += T(d.kicker, { font: sf, size: 29, x: M, y: high ? M + 22 : M + 22, fill: high ? text : C.on(mesh.at(0.15, 0.06), [text, '#14110d', '#fffaf0'], 5), maxW: W - 2 * M }).svg; g += G(`translate(0 ${n(ty - t0.y1)})`, t0.svg); if (s0) g += sup(ty + th + 30).svg; g += info(fy).svg;
     return wrapSvg(base, `<g style="isolation:isolate">${g}</g>`);
   } };
 
   SZ.faces = Object.fromEntries('grenze pirata unifrak germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian spectral dmserif'.split(' ').map((f) => [f, `fonts/${f}.woff`]));
 
+  /* the sheets: drawing units, then what they come out as. A poster is the shape every code was judged in. */
+  SZ.sizes = {
+    square: { name: 'Square', w: 1080, h: 1080, px: [1080, 1080] },
+    post: { name: '4:5', note: 'Instagram post', w: 960, h: 1200, px: [1080, 1350] },
+    story: { name: '9:16', note: 'Instagram story', w: 900, h: 1600, px: [1080, 1920] },
+    letter: { name: '8.5 × 11', w: 927, h: 1200, inch: [8.5, 11], px: [2550, 3300] },
+    tabloid: { name: '11 × 17', w: 900, h: 1391, inch: [11, 17], px: [2200, 3400] },
+    poster: { name: '18 × 24', w: 900, h: 1200, inch: [18, 24], px: [2700, 3600] },
+  };
+
   /* seed -> independent streams, so one part can later be locked while the rest changes */
-  SZ.make = function (style, data, seed) { const tidy = (l) => (l || []).map((v) => v.trim()).filter(Boolean); data = { topics: [], ...data, title: data.title.trim(), kicker: (data.kicker || '').trim(), support: tidy(data.support), when: tidy(data.when), where: tidy(data.where), fine: tidy(data.fine) }; const st = styles[style], s = (k) => SZ.rng(seed + ':' + style + ':' + k), R = { type: s('type'), layout: s('layout'), art: s('art'), colour: s('colour') }; const name = R.colour.pick(st.palettes); return { svg: st.make(data, R, SZ.palette(name, R.colour)), palette: name, seed, style }; };
+  SZ.make = function (style, data, seed, size) { const z = SZ.sizes[size || 'poster']; W = SZ.W = z.w; H = SZ.H = z.h; X = W - 900; Y = H / 1200; const tidy = (l) => (l || []).map((v) => v.trim()).filter(Boolean); data = { topics: [], ...data, title: data.title.trim(), kicker: (data.kicker || '').trim(), support: tidy(data.support), when: tidy(data.when), where: tidy(data.where), fine: tidy(data.fine) }; const st = styles[style], s = (k) => SZ.rng(seed + ':' + style + ':' + k), R = { type: s('type'), layout: s('layout'), art: s('art'), colour: s('colour') }; const name = R.colour.pick(st.palettes); return { svg: st.make(data, R, SZ.palette(name, R.colour)), palette: name, seed, style }; };
 })();

@@ -42,7 +42,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 .codes{margin-top:14px;flex-wrap:wrap}#style.done{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.heart{vertical-align:-3px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.save[aria-pressed=true] .heart{fill:var(--amber);stroke:var(--amber)}
 .panel{width:min(1080px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--fg);box-shadow:0 24px 80px rgb(0 0 0/.35)}.panel[open]{display:flex;flex-direction:column}.panel::backdrop{background:rgb(0 0 0/.45)}
 .panel header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:20px clamp(16px,3vw,28px) 14px;border-bottom:1px solid var(--rule)}.panel h2{margin:0;font-size:26px}.panel h3{margin:28px 0 12px;font-size:18px;font-weight:600;letter-spacing:-.01em}html:has(dialog[open]){overflow:hidden}.tools{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.tools:empty{display:none}.panel header{column-gap:6px}
-.panel .body{overflow:auto;padding:20px clamp(16px,3vw,28px) 28px}.panel p{margin:0}#share,#paste{width:min(760px,calc(100vw - 32px))}#pasted{font:16px/1.5 "IBM Plex Mono",ui-monospace,monospace;resize:vertical}
+.panel .body{overflow:auto;padding:20px clamp(16px,3vw,28px) 28px}.panel p{margin:0}#paste{width:min(760px,calc(100vw - 32px))}#share{width:min(900px,calc(100vw - 32px))}#pasted{font:16px/1.5 "IBM Plex Mono",ui-monospace,monospace;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.chips span{color:var(--muted);font-size:16px;margin-right:4px}[role=group] button[aria-pressed=true]:not(.pick),.chips button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:22px 16px;margin-top:20px}.cards.small{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin:0 0 18px}.card{position:relative}
 .thumb{display:block;width:100%;padding:0;border-radius:3px;min-height:0;aspect-ratio:3/4;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.16),0 6px 16px rgb(0 0 0/.12)}.thumb svg{display:block;width:100%;height:100%}
@@ -51,10 +51,10 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 .recent{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 12px;margin-inline:-4px}.recent>div{flex:0 0 112px}.recent .code{font-size:12px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px clamp(16px,3vw,28px);border-top:1px solid var(--rule)}.bar span{margin-right:auto;font-weight:500}
 .compare{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:24px 18px}.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.ways .line{flex-wrap:nowrap}.ways input{flex:1;font:15px/1.4 "IBM Plex Mono",ui-monospace,monospace;text-overflow:ellipsis}.ways input:disabled{opacity:.5}
-.two{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:start}.two .art svg{display:block;width:100%;height:auto;border-radius:3px}.ways section+section{margin-top:22px}.ways h3{margin:0 0 2px}.ways p{color:var(--body);font-size:16px}
+.two{display:grid;grid-template-columns:300px 1fr;gap:32px;align-items:start}.stage{height:460px;display:grid;place-items:center}.stage svg{display:block;max-width:100%;max-height:100%;width:300px;height:auto;border-radius:3px;box-shadow:0 1px 2px rgb(0 0 0/.18),0 8px 22px rgb(0 0 0/.14)}.ways .chips{margin-bottom:8px}.ways section+section{margin-top:22px}.ways h3{margin:0 0 2px}.ways p{color:var(--body);font-size:16px}
 .ask{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px!important;padding:12px 14px;border-radius:8px;background:var(--tile);font-size:16px}.ask span{flex:1 1 220px}.ask button{background:var(--bg)}.off{position:fixed;left:-999px}
 #toast{position:fixed;z-index:9;left:50%;bottom:24px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px);padding:10px 12px 10px 20px;min-height:52px;border-radius:14px;background:var(--fg);color:var(--bg);font-size:16px;box-shadow:0 8px 30px rgb(0 0 0/.3);opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s,transform .2s,visibility .2s}#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#toast button{background:none;color:inherit;text-decoration:underline;padding:0 8px}
-@media (max-width:640px){.tools{order:3;flex-basis:100%;margin:0}.panel{width:100vw!important;max-width:none;height:100dvh;max-height:none;border-radius:0}.compare{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}.cards.small{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.two .art{width:130px}}
+@media (max-width:640px){.tools{order:3;flex-basis:100%;margin:0}.panel{width:100vw!important;max-width:none;height:100dvh;max-height:none;border-radius:0}.compare{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}.cards.small{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.stage{height:300px}.stage svg{width:auto;height:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -86,6 +86,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 <script src="js/art.js"></script>
 <script src="js/styles.js"></script>
 <script src="js/parse.js"></script>
+<script src="js/pdf.js"></script>
 <script src="js/codes.js"></script>
 <script src="js/shelf.js"></script>
 <script>
@@ -136,7 +137,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
   const fill = (w) => { $('say').value = w.say; grow($('say')); touched.clear(); added.clear(); read = SZ.parse(w.say); for (const [k] of spec) { const v = [].concat(w[k]).join('\n'); if (v !== [].concat(read[k]).join('\n')) touched.add(k); el(k).value = v; grow(el(k)); } read.topics = w.topics; notes(); };
   const page = {
     now: () => ({ s: style, c: last(style), w: typed() }),
-    draw: (s, c, w) => SZ.make(s, w ? settle(w) : data(), c.toLowerCase()).svg,
+    draw: (s, c, w, size) => SZ.make(s, w ? settle(w) : data(), c.toLowerCase(), size).svg,
     use: (s, c, w) => { const was = { s: style, c: style && last(style), w: typed(), touched: [...touched], added: [...added] }; style = s; if (c !== last(s)) past[s].push(c); SZ.codes.saw(s, c); if (w) fill(w); if (w) all(); else { main(); small(s); }
       return () => { if (c === last(s) && past[s].length > 1 && !(was.s === s && was.c === c)) past[s].pop(); style = was.s; if (w) { fill(was.w); touched = new Set(was.touched); added = new Set(was.added); notes(); } all(); }; },
   };
