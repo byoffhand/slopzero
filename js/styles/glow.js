@@ -26,6 +26,11 @@
     x.putImageData(im, 0, 0);
     return (grain = c.toDataURL('image/png'));
   };
+  /* the grain on its own, laid over whatever is drawn before it */
+  SZ.grain = (op) => {
+    const id = SZ.id();
+    return `<pattern id="${id}" width="300" height="300" patternUnits="userSpaceOnUse"><image href="${grainURL()}" width="300" height="300"/></pattern><rect width="${W}" height="${H}" fill="url(#${id})" style="mix-blend-mode:soft-light" opacity="${op}"/>`;
+  };
   SZ.mesh = function (R, cols, w, h) {
     const pts = cols.map((c, i) => ({
         x: R.r(-0.05, 1.05),

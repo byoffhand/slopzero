@@ -9,7 +9,7 @@ Type what's happening in your own words and get a finished poster to print or po
 ## How it works
 
 1. **It reads your words.** Plain rules sort the text into a headline, date, place and details. You can fix anything that lands in the wrong spot.
-2. **It designs a poster.** There are eleven styles. Each has its own typefaces, colours, layouts and artwork, and rules that keep the text readable.
+2. **It designs a poster.** There are fourteen styles. Each has its own typefaces, colours, layouts and artwork, and rules that keep the text readable.
 3. **It gives you a file.** Download an image or a vector PDF. Sizes are square, 4:5, 9:16, letter, tabloid and 18 × 24 in.
 
 Every poster has a code, such as `FOLK-UKNF`. The same code and the same words always give the same poster. Shuffle picks a new code.
@@ -36,7 +36,7 @@ The tests need Node and nothing else:
 npm test
 ```
 
-They also run on GitHub with every push. One of them draws 625 posters and reports any that changed. If you meant to change them, look at the gallery, then run `node test/draw.test.mjs --update`.
+They also run on GitHub with every push. One of them draws 812 posters and reports any that changed. If you meant to change them, look at the gallery, then run `node test/draw.test.mjs --update`.
 
 The code is formatted with [Prettier](https://prettier.io): `npx prettier --write .`
 

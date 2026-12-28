@@ -31,6 +31,7 @@
     ['federo', 'Federo'],
     ['marcellus', 'Marcellus'],
     ['josefin', 'Josefin Sans'],
+    ['inter', 'Inter'],
   ];
   const place = (id) => FACES.findIndex((f) => f[0] === id);
   SZ.faceName = (id) => (FACES[place(id)] || [0, id])[1];

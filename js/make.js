@@ -12,7 +12,7 @@
     return all.filter((s) => !all.some((t) => SZ.family(t) === SZ.family(s) && edition(t) > edition(s)));
   };
   SZ.faces = Object.fromEntries(
-    'germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian dmserif gabarito gabaritom rubik'
+    'germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian dmserif gabarito gabaritom rubik inter interm'
       .split(' ')
       .map((f) => [f, `fonts/${f}.woff`]),
   );
@@ -79,6 +79,7 @@
         ? s('order').shuffle(SZ.sets[name])
         : null;
     SZ.still = quiet;
+    SZ.solemn = solemn;
     /* chosen colours take turns leading, so a dark one needs dark sets to choose from, even in a style that is usually pale */
     const pool =
         held || st.ground

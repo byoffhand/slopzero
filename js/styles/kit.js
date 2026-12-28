@@ -149,7 +149,98 @@
   const isEarly = (cast, name, kept, share) =>
     kept.includes(cast.base) || SZ.rng(`${cast.base}:${name}:new-pick`).chance(share);
 
+  /* Lines that wrap at one size, never shrinking, with the breaks evened out so no word is left alone */
+  const flow = (list, o) => {
+    const lead = (o.lead || 1.2) * o.size,
+      long = (t) => (SZ.outline(o.font, t, 0).w * o.size) / 100,
+      wrap = (words, w) => {
+        const out = [''];
+        for (const v of words) {
+          const l = out[out.length - 1],
+            t = l ? `${l} ${v}` : v;
+          if (l && long(t) > w) out.push(v);
+          else out[out.length - 1] = t;
+        }
+        return out;
+      },
+      rows = list.flatMap((t) => {
+        const words = t.split(/\s+/);
+        let l = wrap(words, o.width);
+        for (let w = o.width; l.length > 1 && w > o.width * 0.45; w -= o.width * 0.04) {
+          const q = wrap(words, w);
+          if (q.length > l.length) break;
+          l = q;
+        }
+        return l;
+      }),
+      cap = SZ.capH(o.font, o.size),
+      items = rows.map((t, i) =>
+        SZ.text(t, {
+          font: o.font,
+          size: o.size,
+          x: o.x,
+          y: o.y + cap + i * lead,
+          anchor: o.anchor,
+          maxW: o.width,
+          fill: o.fill,
+        }),
+      );
+    return {
+      items,
+      svg: items.map((t) => t.svg).join(''),
+      /* capitals to the last baseline */
+      h: items.length ? cap + (items.length - 1) * lead : 0,
+      w: Math.max(0, ...items.map((t) => t.w)),
+    };
+  };
+  /* Date, place and the rest, for styles where usefulness comes first: side by side only when both fit at full size. */
+  const facts = (L, o) => {
+    const { x, width, size, bold, font } = o,
+      small = size * 0.86;
+    let y = 0,
+      svg = '';
+    const row = (cells, f, s) => {
+      cells = cells.filter((c) => c.l.length);
+      if (!cells.length) return;
+      if (y) y += size * 0.72;
+      const set = (c, x, y, w) => flow(c.l, { font: f, size: s, x, y, width: w, fill: c.fill }),
+        w = cells.map((c) => Math.max(...c.l.map((v) => (SZ.outline(f, v, 0).w * s) / 100))),
+        second = Math.max(width / 2, w[0] + s * 1.1);
+      if (cells.length > 1 && second + w[1] <= width) {
+        const t = cells.map((c, i) => set(c, x + (i ? second : 0), y, width));
+        svg += t.map((q) => q.svg).join('');
+        y += Math.max(...t.map((q) => q.h));
+      } else
+        cells.forEach((c, i) => {
+          if (i) y += s * 0.5;
+          const t = set(c, x, y, width);
+          svg += t.svg;
+          y += t.h;
+        });
+    };
+    row(
+      [
+        { l: L.when, fill: o.hot || o.fill },
+        { l: L.where, fill: o.fill },
+      ],
+      bold,
+      size,
+    );
+    const cut = L.fine.length > 2 ? Math.ceil(L.fine.length / 2) : 1;
+    row(
+      [
+        { l: L.fine.slice(0, cut), fill: o.fill },
+        { l: L.fine.slice(cut), fill: o.fill },
+      ],
+      font,
+      small,
+    );
+    return { svg, h: y };
+  };
+
   SZ.kit = {
+    flow,
+    facts,
     up,
     lines,
     row,
