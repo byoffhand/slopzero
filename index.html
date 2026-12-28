@@ -96,8 +96,9 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
   const small = (only) => { const id = ++job, todo = only ? [only] : names.slice(); const step = () => { if (id !== job || !todo.length) return; const s = todo.shift(); document.querySelector(`.pick[data-id=${s}]`).innerHTML = make(s); setTimeout(step, 0); }; step(); };
   const all = () => { main(); clearTimeout(timer); timer = setTimeout(() => small(), 250); };
   const notes = () => { const ul = $('notes'); ul.textContent = '';
-    const note = (text, act) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = text; li.append(s); if (act) { const b = document.createElement('button'); b.textContent = 'Add it'; b.onclick = act; li.append(b); } ul.append(li); };
+    const note = (text, act, label) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = text; li.append(s); if (act) { const b = document.createElement('button'); b.textContent = label || 'Add it'; b.onclick = act; li.append(b); } ul.append(li); };
     read.notes.forEach((q) => note(q));
+    if (read.swap && el('kicker').value.trim()) note(`Lead with “${el('kicker').value}” instead?`, () => { [el('title').value, el('kicker').value] = [el('kicker').value, el('title').value]; for (const k of ['title', 'kicker']) { touched.add(k); grow(el(k)); } notes(); all(); }, 'Swap');
     read.unused.filter((q) => !added.has(q)).forEach((q) => note(`Left out “${q}”.`, () => { added.add(q); const f = el('support'); f.value = [f.value, q[0].toUpperCase() + q.slice(1)].filter(Boolean).join('\n'); touched.add('support'); grow(f); notes(); all(); }));
     const odd = [...new Set([...spec.map(([k]) => el(k).value).join('')].filter((c) => /\S/.test(c) && !SZ.fit('schibsted', c)))]; if (odd.length) note(`These typefaces don’t have ${odd.slice(0, 8).join(' ')}, so the poster skips ${odd.length > 1 ? 'them' : 'it'}.`);
     $('again').hidden = !touched.size; };

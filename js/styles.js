@@ -8,6 +8,10 @@
   /* words joined by a drawn ornament instead of a typed bullet */
   function row(parts, o) {
     parts = parts.filter(Boolean); const gap = o.gap || o.size * 0.95; let size = o.size;
+    /* text that would shrink too far breaks onto more lines instead */
+    if (o.wrap) { const w = (l) => l.reduce((t, p) => t + SZ.outline(o.font, p, o.track || 0).w * o.size * 0.86 / 100, 0) + (l.length - 1) * gap * 0.86;
+      if (w(parts) > o.maxW * 1.12) { const bits = parts.flatMap((p) => { if (w([p]) <= o.maxW * 1.12) return [[p]]; const q = []; let l = ''; for (const v of p.split(' ')) { if (l && w([l + ' ' + v]) > o.maxW) { q.push(l); l = v; } else l = l ? l + ' ' + v : v; } return [...q, l].map((v) => [v, 1]); }), rows = []; for (const [p, alone] of bits) { const l = rows[rows.length - 1]; if (l && !alone && !l.alone && w([...l, p]) <= o.maxW) l.push(p); else { const r = [p]; r.alone = alone; rows.push(r); } }
+        let y = o.y, svg = '', y2 = y; for (const l of rows) { const r = row(l, { ...o, wrap: false, size: o.size * 0.86, gap: gap * 0.86, y }); svg += r.svg; y2 = r.y2; y += o.size * 1.06; } return { svg, size: o.size * 0.86, y2, extra: (rows.length - 1) * o.size * 1.06 }; } }
     const meas = (s) => parts.reduce((t, p) => t + SZ.outline(o.font, p, o.track || 0).w * s / 100, 0) + (parts.length - 1) * gap * (s / o.size);
     if (meas(size) > o.maxW) size *= o.maxW / meas(size);
     let x = o.anchor === 'm' ? o.x - meas(size) / 2 : o.anchor === 'r' ? o.x - meas(size) : o.x, svg = '', y2 = o.y; const g = gap * (size / o.size), ch = SZ.capH(o.font, size);
@@ -30,10 +34,10 @@
     if (d.kicker) { const t = T(d.kicker, { font: type[1], size: 27, x: W / 2, y: y, anchor: 'm', maxW: 560, track: 0.03 }); g += P(t.d, inkT); y += 30; }
     g += G(`translate(${W / 2} ${y + 40})`, A.bough(R.layout.r(330, 420), inkT, acc, k)); y += 84; const side = R.layout.f(), flip = side > 0.4 && side < 0.75;
     const t = SZ.rag(d.title, { font: type[0], x: W / 2, y, width: 740, maxH: 250, maxLines: 2, maxSize: 190, lead: 0.86, anchor: 'm', fill: inkT }); g += t.svg; y = t.y2 + 34;
-    if (L.support.length) { const s = row(L.support, { font: type[1], size: 39, x: W / 2, y: y + 28, anchor: 'm', maxW: 700, fill: acc, sep: acc }); g += s.svg; y = s.y2 + 26; }
+    if (L.support.length) { const s = row(L.support, { font: type[1], size: 39, wrap: true, x: W / 2, y: y + 28, anchor: 'm', maxW: 700, fill: acc, sep: acc }); g += s.svg; y = s.y2 + 26; }
     if (L.when.length) { const s = row(L.when, { font: type[1], size: 40, x: W / 2, y: y + 28, anchor: 'm', maxW: 700, fill: C.on(bg, [acc, inkT], 3), mark: starMark(inkT) }); g += s.svg; y = s.y2 + 14; }
-    if (L.where.length) { const s = row(L.where, { font: type[1], size: 32, x: W / 2, y: y + 27, anchor: 'm', maxW: 690, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 10; }
-    if (L.fine.length) { const s = row(L.fine, { font: type[1], size: 26, x: W / 2, y: y + 24, anchor: 'm', maxW: 660, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 12; }
+    if (L.where.length) { const s = row(L.where, { font: type[1], size: 32, wrap: true, x: W / 2, y: y + 27, anchor: 'm', maxW: 690, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 10; }
+    if (L.fine.length) { const s = row(L.fine, { font: type[1], size: 26, wrap: true, x: W / 2, y: y + 24, anchor: 'm', maxW: 660, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 12; }
     if (!flip) g += G(`translate(${W / 2} ${y + 26})`, A.divider(190, acc)); const top = flip ? 28 : Math.max(y + 50, 520), sh = flip ? H - 28 - (y - 78) - 48 : H - 28 - top;
     const pale = C.L(bg) > 0.93 ? p.b : '#fffdf6', deep = C.on(bg, [p.dark], 6), mid0 = C.L(acc) < 0.75 ? acc : C.shift(acc, -0.15), mid = C.contrast(mid0, deep) < 1.9 ? C.mix(p.a, deep, 0.25) : mid0;
     const scene = A.scene(R.art.pick(A.sceneKinds), R.art, 28, top, W - 56, sh, { sky: bg, far: C.mix(mid, bg, 0.35), mid, dark: C.on(bg, [p.dark], 6), light: C.contrast(pale, bg) > 1.08 ? pale : C.mix(bg, '#ffffff', 0.7), sun: C.on(bg, warm([p.c, p.a, p.b].filter((c) => c !== acc && C.contrast(c, mid) > 1.25)).concat(p.b), 1.3) }, { sun: true, guest: d.topics.includes('cat') ? 'cat' : null });
@@ -76,9 +80,9 @@
     const L = lines(d), bg = p.bg, ink = p.ink, acc = C.on(bg, [p.a, p.c, p.b], 2), k = R.layout.r(0.3, 0.42) * (R.layout.chance(0.75) ? -1 : 1), tf = R.type.pick(['alfa', 'holtwood', 'ultra', 'bowlby', 'anton']), sf = R.type.pick(['league', 'barlow', 'sofia']);
     const cx = W / 2, sk = `matrix(1 ${n(k * 100) / 100} 0 1 0 ${n(-k * cx)})`;
     const t = SZ.stack(up(d.title), { font: tf, x: 78, y: 0, width: 720, maxH: 380, maxLines: 3, gap: 52, track: 0.015, ratio: 1.8 });
-    let below = '', y = t.y2 + 42; const sup = L.support.length ? SZ.para([L.support.map(up).join(' / ')], { font: tf === 'anton' ? 'alfa' : tf, size: 34, x: 78, y: t.y2 + 46, width: 740, fill: ink }) : null; if (sup) { below += sup.svg; y = sup.y2 + 26; }
-    [L.when, L.where].forEach((q) => { if (q.length) { const s = row(q.map(up), { font: sf, size: 45, x: 78, y: y + SZ.capH(sf, 45), maxW: 740, fill: C.on(bg, [acc, ink], 3) }); below += s.svg; y = s.y2 + 15; } });
-    if (L.fine.length) { const s = row(L.fine.map(up), { font: sf, size: 30, x: 78, y: y + SZ.capH(sf, 30) + 2, maxW: 740, fill: ink }); below += s.svg; y = s.y2; }
+    let below = '', y = t.y2 + 42; const sup = L.support.length ? SZ.para([L.support.map(up).join(' / ')], { font: L.support.join(' / ').length > 62 ? sf : tf === 'anton' ? 'alfa' : tf, size: 34, x: 78, y: t.y2 + 46, width: 740, fill: ink }) : null; if (sup) { below += sup.svg; y = sup.y2 + 26; }
+    [L.when, L.where].forEach((q) => { if (q.length) { const s = row(q.map(up), { font: sf, size: 45, wrap: true, x: 78, y: y + SZ.capH(sf, 45), maxW: 740, fill: C.on(bg, [acc, ink], 3) }); below += s.svg; y = s.y2 + 15; } });
+    if (L.fine.length) { const s = row(L.fine.map(up), { font: sf, size: 30, wrap: true, x: 78, y: y + SZ.capH(sf, 30) + 2, maxW: 740, fill: ink }); below += s.svg; y = s.y2; }
     const hh = y, y0 = H * 0.5 - hh * 0.5 + 20; const face = R.art.i(0, 2), fill = (it) => { const b = [it.x1, it.y1, it.w, it.h]; if (face === 0) return A.lines(b, 6.4, 1.1, 3.6, ink); if (face === 1) return A.dots(b, 9, 0.6, (x, yy) => yy * 1.05, ink); let q = ''; const N = 13; for (let i = 0; i < N; i++) { const st = it.h / N; q += B(it.x1, it.y1 + i * st + st * (1 - i / N) * 0.85, it.w, st * (0.15 + (i / N) * 0.85), ink); } return q; }; const deep = R.layout.i(11, 16), dir = k < 0 ? 1 : -1; let title = '';
     for (const it of t.items) { let ex = ''; const small = it.h < 105, dp = small ? 7 : deep; for (let i = dp; i > 0; i--) ex += `<use href="#ID" x="${n(i * 1.5 * dir)}" y="${n(i * 0.9)}"/>`; const id = SZ.id(); title += `<g fill="${ink}"><path id="${id}" d="${it.d}"/>${ex.replace(/ID/g, id)}</g>` + P(it.d, bg) + (small ? '' : A.clip(it.d, fill(it))) + S(it.d, ink, small ? 2.6 : 3.4, 'stroke-linejoin="round"'); }
     const kicker = d.kicker ? T(up(d.kicker), { font: sf, size: 40, x: 78, y: -30, fill: C.on(bg, [acc, ink], 3), maxW: 700 }).svg : '';
@@ -158,7 +162,7 @@
     const { lead, rest } = A.motifsFor(d.topics, R.art), bag = []; let li = 0, ri = 0; const next = (i) => (i % 4 === 1 ? lead[li++ % lead.length] : rest[ri++ % rest.length]);
     const M = 46, cols = R.layout.pick([5, 6]), cell = (W - 2 * M) / cols, scale = cell / 108;
     const t = SZ.rag(d.title, { font: tf, x: W / 2, y: 0, width: W - 2 * M - 30, maxH: 270, maxLines: 3, maxSize: 175, lead: 1, anchor: 'm', fill: m }), kt = d.kicker ? 50 : 0; let inner = '', yy = 0; if (kt) { inner += T(d.kicker, { font: sf, size: 38, x: W / 2, y: 30, anchor: 'm', maxW: 700, fill: C.on(bg, [acc, m], 3) }).svg; yy = 64; }
-    inner += G(`translate(0 ${n(yy - t.y1)})`, t.svg); yy += t.y2 - t.y1 + 30; const put = (parts, sz, col) => { if (!parts.length) return; const s = row(parts, { font: sf, size: sz, x: W / 2, y: yy + SZ.capH(sf, sz), anchor: 'm', maxW: W - 2 * M - 40, fill: col, mark: starMark(acc) }); inner += s.svg; yy += SZ.capH(sf, sz) + sz * 0.62; };
+    inner += G(`translate(0 ${n(yy - t.y1)})`, t.svg); yy += t.y2 - t.y1 + 30; const put = (parts, sz, col) => { if (!parts.length) return; const s = row(parts, { font: sf, size: sz, wrap: true, x: W / 2, y: yy + SZ.capH(sf, sz), anchor: 'm', maxW: W - 2 * M - 40, fill: col, mark: starMark(acc) }); inner += s.svg; yy += SZ.capH(sf, sz) + sz * 0.62 + (s.extra || 0); };
     put(L.support, 41, m); put(L.when, 45, C.on(bg, [acc, m], 3)); put(L.where, 38, m); put(L.fine, 31, m); const blockH = yy;
     const rows = Math.max(3, Math.min(Math.floor((H - 2 * M - blockH - 70) / cell), 6)), a = Math.ceil(rows / 2), b = rows - a, slack = H - 2 * M - blockH - rows * cell, pad = slack / 2;
     const motif = (cx, cy, i) => { const name = next(i), alt = (i * 7 + R.art.i(0, 2)) % 5 === 0 ? acc : m, hi = alt === m ? a0 : C.on(alt, [m, bg], 1.8); return G(`translate(${n(cx)} ${n(cy)}) scale(${n(scale * 100) / 100})${name === 'bird' && R.art.chance(0.5) ? ' scale(-1 1)' : ''}`, A.motif[name](alt, hi, bg)); };
