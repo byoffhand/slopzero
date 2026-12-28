@@ -59,6 +59,13 @@ for (const s in SZ.styles) {
   });
 }
 
+/* an extra that can be switched changes the poster, and survives a change to another part */
+const extra = (c) => SZ.make('thread', texts[0], c.toLowerCase());
+assert.notEqual(print(extra('KQQT-X1').svg), print(extra('KQQT-X0').svg));
+assert.equal(SZ.option('KQQT-T03', true), 'KQQT-T03-X1');
+assert.equal(SZ.option('KQQT-X1', false), 'KQQT-X0');
+assert.equal(extra('KQQT-CQ2W-X1').cast.toggle.on, true);
+
 /* a second edition of a style starts from the same random picks, and leaves the first alone */
 SZ.styles.folk2 = SZ.styles.folk;
 const twice = ['folk', 'folk2'].map((s) => print(SZ.make(s, texts[0], 'uknf').svg));

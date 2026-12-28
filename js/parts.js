@@ -38,9 +38,10 @@
 
   const split = (code) => {
     const [base, ...rest] = code.toLowerCase().split('-'),
-      o = { base, type: null, colour: null, art: null, layout: null };
+      o = { base, type: null, colour: null, art: null, layout: null, option: null };
     for (const r of rest)
-      if (r[0] === 't') o.type = (FACES[+r.slice(1)] || [null])[0];
+      if (r[0] === 'x') o.option = r[1];
+      else if (r[0] === 't') o.type = (FACES[+r.slice(1)] || [null])[0];
       else for (const k in PARTS) if (r[0] === PARTS[k]) o[k] = r.slice(1);
     return o;
   };
@@ -49,15 +50,19 @@
       o.base,
       o.type ? 't' + String(place(o.type)).padStart(2, '0') : '',
       ...Object.keys(PARTS).map((k) => (o[k] ? PARTS[k] + o[k] : '')),
+      o.option ? 'x' + o.option : '',
     ]
       .filter(Boolean)
       .join('-');
+
+  /* the same poster with its style's one extra, such as Thread's message box, switched on or off */
+  SZ.option = (code, on) => join({ ...split(code), option: on ? '1' : '0' }).toUpperCase();
 
   /* What a style draws from. Each part has its own seed, which is the code's base until that part is changed.
      A stream is `free` once its part has been changed, and may then use choices that no plain code reaches. */
   SZ.cast = function (code, style) {
     const o = split(code),
-      c = { base: o.base, wish: o.type, faces: [], face: '', notes: {}, trail: [] },
+      c = { base: o.base, wish: o.type, option: o.option, faces: [], face: '', notes: {}, trail: [] },
       seed = (part) => (o[part] && part !== 'type' ? o[part] : o.base);
     /* the first typeface a style picks is the headline's: that is the one people can choose */
     const choose = (l, got) => {
@@ -177,6 +182,7 @@
       layout: ((l) => ({ name: l.name, key: l.sure ? l.key : `${l.key}|${r.cast.trail.join()}` }))(
         r.cast.notes.layout || { key: '', name: '' },
       ),
+      toggle: r.cast.toggle || null,
       changed: ['type', 'colour', 'art', 'layout'].filter((k) => o[k]),
     };
   };

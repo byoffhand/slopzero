@@ -31,6 +31,9 @@ const list = (text, want, unsure = '', now = 'folk') => {
 };
 list('FOLK-UKNF', 'FOLK-UKNF');
 list('folk uknf', 'FOLK-UKNF');
+/* a style's one extra, on or off */
+list('folk-uknf-x1', 'FOLK-UKNF-X1');
+list('FOLK-UKNF-T03-C7KQ-X0', 'FOLK-UKNF-T03-C7KQ-X0');
 list('uknf', '');
 list('UKNF', 'FOLK-UKNF');
 list('X739', 'GLOW-X739', '', 'glow');

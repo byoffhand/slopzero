@@ -5,7 +5,10 @@
     LISTS = ['support', 'when', 'where', 'fine', 'topics'];
   const FOUR = /^[A-HJ-NP-Z2-9]{4}$/i,
     /* one letter and three more for each part changed on its own: T typeface, C colours, G graphics, L layout */
-    OWN = '(?:-t\\d\\d)?' + [...'cgl'].map((k) => `(?:-${k}[a-hj-np-z2-9]{3}(?![a-z0-9]))?`).join(''),
+    OWN =
+      '(?:-t\\d\\d)?' +
+      [...'cgl'].map((k) => `(?:-${k}[a-hj-np-z2-9]{3}(?![a-z0-9]))?`).join('') +
+      '(?:-x[01](?![a-z0-9]))?',
     SEED = `[a-z0-9]{1,12}${OWN}`,
     ANY = new RegExp(`^${SEED}$`, 'i'),
     KEY = 'slopzero-1',

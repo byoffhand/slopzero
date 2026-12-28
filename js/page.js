@@ -556,6 +556,22 @@
     art: () => [make('span', { textContent: look.art.name })],
     layout: () => [make('span', { textContent: look.layout.name })],
   };
+  /* a style's one extra, such as Thread's message box: on or off, whatever else changes */
+  const flip = () => {
+    const { name, on } = look.toggle,
+      b = button(
+        '',
+        () => {
+          change({ c: SZ.option(state.on.c, !on) });
+          $('parts').querySelector('.flip').focus();
+        },
+        'flip',
+      );
+    b.setAttribute('role', 'switch');
+    b.setAttribute('aria-checked', on);
+    b.append(make('b', { textContent: name }), make('i'));
+    return b;
+  };
   const drawDesign = () => {
     $('parts').hidden = !!open;
     $('part').hidden = !open;
@@ -579,6 +595,7 @@
         };
         return make('div', { className: 'part' }, b, mix);
       }),
+      ...(look.toggle ? [flip()] : []),
     );
   };
   /* the choices for one part. They stay put while one is being tried, and only a new shuffle adds to them */

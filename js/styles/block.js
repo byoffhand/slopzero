@@ -48,18 +48,6 @@
         P(`M${n(cx)} ${n(y + 2 * s)}A${n(r)} ${n(r)} 0 0 1 ${n(cx)} ${n(y + 2 * s + 2 * r)}Z`, c.b)
       );
     },
-    /* a long soft oval and a small sun */
-    oval(y, h, c) {
-      const r = h * 0.3,
-        a = (u) => n(W * u),
-        b = (v) => n(y + r * v);
-      return (
-        P(
-          `M${a(0.06)} ${b(1)}C${a(0.06)} ${b(0.2)} ${a(0.3)} ${b(0)} ${a(0.6)} ${b(0.04)}C${a(0.86)} ${b(0.08)} ${a(0.95)} ${b(0.5)} ${a(0.94)} ${b(1.05)}C${a(0.93)} ${b(1.7)} ${a(0.75)} ${b(2)} ${a(0.46)} ${b(1.98)}C${a(0.2)} ${b(1.96)} ${a(0.06)} ${b(1.75)} ${a(0.06)} ${b(1)}Z`,
-          c.a,
-        ) + O(W * 0.94 - h * 0.17, y + h - h * 0.17, h * 0.17, c.b)
-      );
-    },
     /* upright bars with round ends, each a different height */
     bars(y, h, c, R) {
       const gap = W * 0.03,
@@ -72,65 +60,10 @@
         })
         .join('');
     },
-    /* a ribbon that doubles back */
-    bend(y, h, c) {
-      const t = h * 0.33,
-        r = (h - t) / 2,
-        x2 = Math.min(W * 0.64, W * 0.945 - h / 2),
-        x1 = W * 0.055 + t * 1.12;
-      return (
-        stroke(
-          `M-5 ${n(y + t / 2)}H${n(x2)}A${n(r)} ${n(r)} 0 0 1 ${n(x2)} ${n(y + h - t / 2)}H${n(x1)}`,
-          t,
-          c.a,
-        ) + O(W * 0.055 + t / 2, y + h - t / 2, t / 2, c.b)
-      );
-    },
-    /* squares that step off the corner and mix where they cross */
-    steps(y, h, c, R) {
-      const flip = R.art.chance(0.5),
-        s = Math.min(h * 0.62, W * 0.62),
-        dx = Math.min((W - s * 0.8) / 2, s * 0.68),
-        dy = (h - s * 0.8) / 2;
-      return [1, 0.9, 0.8]
-        .map((k, i) => {
-          const q = s * k,
-            x = i * dx;
-          return `<rect x="${n(flip ? W - x - q : x)}" y="${n(y + i * dy)}" width="${n(q)}" height="${n(q)}" fill="${[c.a, c.b, c.a][i]}"${i ? ' opacity=".86"' : ''}/>`;
-        })
-        .join('');
-    },
     /* one disc that melts into the sheet */
     orb(y, h, c, R) {
       const r = Math.min(h / 2, W * 0.445);
       return O(R.dot ? W * 0.5 : W * 0.055 + r, y + h / 2, r, c.melt);
-    },
-    /* a disc at rest in a bowl, with upright stripes that stop short of it */
-    bowl(y, h, c) {
-      const x = W * 0.055,
-        w = W - 2 * x,
-        r = Math.min(w * 0.31, h * 0.35),
-        q = r + w * 0.045,
-        base = y + Math.max(h * 0.5, q),
-        count = 13,
-        t = w / (count * 2 - 1);
-      let s = '';
-      for (let i = 0; i < count; i++) {
-        const x1 = x + i * 2 * t,
-          end = (u) => n(base - (Math.abs(u - W / 2) < q ? Math.sqrt(q * q - (u - W / 2) ** 2) : 0)),
-          mid = [0, 0.25, 0.5, 0.75, 1]
-            .map((v) => `L${n(x1 + t * (1 - v))} ${end(x1 + t * (1 - v))}`)
-            .join('');
-        s += P(`M${n(x1)} ${n(y)}H${n(x1 + t)}${mid}Z`, c.k);
-      }
-      return (
-        s +
-        P(
-          `M${n(x)} ${n(base)}H${n(W / 2 - q)}A${n(q)} ${n(q)} 0 0 0 ${n(W / 2 + q)} ${n(base)}H${n(x + w)}V${n(y + h)}H${n(x)}Z`,
-          c.a,
-        ) +
-        O(W / 2, base, r, c.b)
-      );
     },
     /* rows of small tiles, each with a long slanted shadow */
     tiles(y, h, c, R) {
@@ -142,7 +75,7 @@
         rows = Math.max(1, Math.floor(h / cell + 0.02)),
         top = y + (h - rows * cell) / 2,
         s = cell / 2,
-        round = R.art.chance(0.4),
+        round = R.art.chance(0.75),
         fills = [...new Set([c.a, c.b, c.d])],
         k = s * 0.5 * (1 - Math.SQRT1_2),
         m = s * 0.5 * (1 + Math.SQRT1_2);
@@ -160,77 +93,6 @@
               P(`M${at(0, 0)}L${at(s, 0)}L${at(s, s)}L${at(0, s)}Z`, fill);
         }
       return R.art.chance(0.5) ? g : G(`translate(${W} 0) scale(-1 1)`, g);
-    },
-    /* a disc half in a field of colour, half behind level bars */
-    level(y, h, c, R) {
-      const x = W * 0.055,
-        w = W - 2 * x,
-        r = Math.min(h * 0.45, w * 0.35),
-        cx = [W / 2, x + w * 0.08 + r, x + w * 0.92 - r][R.art.i(0, 2)],
-        half = h * 0.5,
-        count = 7,
-        t = (h - half) / (count * 1.75);
-      let g = B(x, y, w, half, c.a) + O(cx, y + half, r, c.b);
-      for (let i = 0; i < count; i++) g += B(x, y + half + t * 0.75 + i * t * 1.75, w, t, c.k);
-      return g;
-    },
-    /* tall folded points, one side lit and one in shade, and a full disc */
-    peaks(y, h, c, R) {
-      const count = 5,
-        step = W / (count - 0.6),
-        tall = R.art.shuffle([1, 0.74, 0.55, 0.84, 0.46]),
-        /* the light side is one colour all through; the shaded side changes */
-        shades = R.art.shuffle([c.a, c.b, c.a, c.b, c.a]),
-        r = Math.min(h * 0.11, W * 0.075);
-      let g = '';
-      const low = tall.indexOf(0.46);
-      g += O(Math.max(r + W * 0.055, Math.min(W * 0.945 - r, step * (low + 0.2))), y + r, r, c.b);
-      tall
-        .map((k, i) => ({ k, i }))
-        .sort((p, q) => q.k - p.k)
-        .forEach(({ k, i }) => {
-          const x = step * (i + 0.2),
-            tip = step * 0.07,
-            top = y + h * (1 - k),
-            foot = step * (0.42 + 0.34 * k),
-            fold = x + step * (i % 2 ? 0.2 : -0.2);
-          g +=
-            P(`M${n(x - tip)} ${n(top)}H${n(x + tip)}L${n(x + foot)} ${n(y + h)}H${n(x - foot)}Z`, c.k) +
-            P(
-              i % 2
-                ? `M${n(x)} ${n(top)}H${n(x + tip)}L${n(x + foot)} ${n(y + h)}H${n(fold)}Z`
-                : `M${n(x)} ${n(top)}H${n(x - tip)}L${n(x - foot)} ${n(y + h)}H${n(fold)}Z`,
-              shades[i],
-            );
-        });
-      return g;
-    },
-    /* a globe in plain lines over a disc of colour */
-    globe(y, h, c, R) {
-      const r = Math.min(h / 2.12, W * 0.4),
-        t = r * 0.034,
-        cx = [W / 2, W * 0.055 + r + t, W * 0.945 - r - t][R.art.i(0, 2)],
-        cy = y + h / 2,
-        line = `stroke="${c.k}" stroke-width="${n(t)}"`;
-      let g = O(cx, cy, r, c.a) + `<g transform="rotate(${R.art.pick([-18, 18, 0])} ${n(cx)} ${n(cy)})">`;
-      const oval = (rx) =>
-        `M${n(cx - rx)} ${n(cy)}A${n(rx)} ${n(r)} 0 1 0 ${n(cx + rx)} ${n(cy)}A${n(rx)} ${n(r)} 0 1 0 ${n(cx - rx)} ${n(cy)}Z`;
-      g += P(
-        [1, 0.77, 0.42].map((k) => oval(r * k)).join('') + `M${n(cx)} ${n(cy - r)}V${n(cy + r)}`,
-        'none',
-        line,
-      );
-      g += P(
-        [-0.72, -0.38, 0, 0.38, 0.72]
-          .map(
-            (k) =>
-              `M${n(cx - r * Math.sqrt(1 - k * k))} ${n(cy + r * k)}H${n(cx + r * Math.sqrt(1 - k * k))}`,
-          )
-          .join(''),
-        'none',
-        line,
-      );
-      return g + '</g>';
     },
     /* discs that swap colours where a slanted field passes under them */
     swap(y, h, c, R) {
@@ -285,78 +147,6 @@
         }
       return g;
     },
-    /* pairs of leaves that lean together */
-    leaves(y, h, c, R) {
-      const q = grid(y, h, [4, 6]),
-        s = q.cell,
-        e = s * 0.035,
-        fills = [...new Set([c.a, c.b, c.d, c.k])],
-        first = R.art.i(0, 3);
-      let g = '';
-      for (let j = 0; j < q.rows; j++)
-        for (let i = 0; i < q.cols; i++) {
-          const x = q.x + i * s,
-            y1 = q.y + j * s,
-            m = (i + j) % 2,
-            r = (s - 2 * e) * 0.86,
-            z = s - 2 * e - r,
-            X = (u) => n(m ? x + s - e - u : x + e + u),
-            sweep = m ? 0 : 1;
-          g += P(
-            `M${X(0)} ${n(y1 + e)}H${X(z)}A${n(r)} ${n(r)} 0 0 ${sweep} ${X(z + r)} ${n(y1 + e + r)}V${n(y1 + s - e)}H${X(r)}A${n(r)} ${n(r)} 0 0 ${sweep} ${X(0)} ${n(y1 + e + z)}Z`,
-            fills[(first + i + j * 3 + (j >> 1)) % fills.length],
-          );
-        }
-      return g;
-    },
-    /* rows of half discs that get smaller toward the foot */
-    scallop(y, h, c) {
-      const x = W * 0.055,
-        w = W - 2 * x,
-        fills = [c.k, c.a, c.b, c.d];
-      /* as many rows as the height holds, then stretched to fill it */
-      const counts = [];
-      let used = 0;
-      for (let k = h > w * 0.8 ? 2 : 3; k < 15 && used + (w / k) * 0.56 <= h; k++) {
-        counts.push(k);
-        used += (w / k) * 0.56;
-      }
-      const gap = counts.length > 1 ? (h - used) / (counts.length - 1) : 0;
-      let g = '',
-        at = y;
-      counts.forEach((k, j) => {
-        const r = w / k / 2;
-        for (let i = 0; i < k; i++)
-          g += P(
-            `M${n(x + i * 2 * r)} ${n(at)}h${n(2 * r)}a${n(r)} ${n(r)} 0 0 1 ${n(-2 * r)} 0Z`,
-            fills[j % 4],
-          );
-        at += r * 1.12 + Math.min(gap, r * 0.6);
-      });
-      return g;
-    },
-    /* stripes that cross the whole sheet and step up on a slant halfway */
-    lanes(y, h, c, R) {
-      const count = 5,
-        t = h * 0.1,
-        step = t * 1.32,
-        rise = h - step * (count - 1) - t,
-        x = W * R.art.r(0.3, 0.55) - rise / 2,
-        fills = [c.k, c.a, c.b, c.d, c.k];
-      const g = fills
-        .map((fill, i) => {
-          const low = y + rise + t / 2 + i * step,
-            /* the corners step along so the stripes stay parallel on the slant */
-            u = x + i * step * 0.414;
-          return P(
-            `M-5 ${n(low)}H${n(u)}L${n(u + rise)} ${n(low - rise)}H${W + 5}`,
-            'none',
-            `stroke="${fill}" stroke-width="${n(t)}"`,
-          );
-        })
-        .join('');
-      return R.art.chance(0.5) ? g : G(`translate(${W} 0) scale(-1 1)`, g);
-    },
     /* a soft, cloudy field printed as dots that swell and shrink */
     dots(y, h, c, R) {
       const x = W * 0.055,
@@ -394,28 +184,20 @@
     dots: 'Printed dots',
     swap: 'Swapped discs',
     quarters: 'Quarter discs',
-    leaves: 'Leaves',
-    scallop: 'Half discs',
-    lanes: 'Stripes that turn',
-    bowl: 'Disc and stripes',
     tiles: 'Tiles with shadows',
-    level: 'Disc and level bars',
-    peaks: 'Folded peaks',
-    globe: 'Globe',
     loop: 'Loop',
     halves: 'Split disc',
-    oval: 'Oval and dot',
     bars: 'Rounded bars',
-    bend: 'Ribbon',
-    steps: 'Stepped squares',
     orb: 'Melting disc',
     cut: 'Slanted cut',
   };
 
+  /* codes picked by hand, and the drawing each was picked for */
+  const kept = { wtbn: 'dots', '555l': 'dots', qfdj: 'tiles', '5u6b': 'bars' };
   SZ.styles.block = {
     name: 'Block',
     palettes: SZ.flat,
-    make(d, R, p) {
+    make(d, R, p, cast) {
       const L = lines(d),
         /* the drawing has to stand off the ground, and its colours off each other */
         pool = [p.a, p.b, p.c, p.ink].filter((c) => C.contrast(p.bg, c) >= 1.3),
@@ -425,23 +207,11 @@
         place = R.layout.pick(['top', 'middle', 'bottom', 'side']),
         lean = R.layout.chance(0.5) ? 1 : -1,
         side = place === 'side',
-        crisp = [
-          'bowl',
-          'tiles',
-          'level',
-          'peaks',
-          'globe',
-          'swap',
-          'quarters',
-          'leaves',
-          'scallop',
-          'lanes',
-          'dots',
-          'dots',
-        ],
-        chosen = R.art.pick(['loop', 'halves', 'oval', 'bars', 'bend', 'steps', 'orb', 'cut', ...crisp]),
+        /* these four suit the style best, so they come up most */
+        crisp = ['dots', 'dots', 'dots', 'tiles', 'tiles', 'swap', 'quarters'],
+        picked = R.art.pick([...crisp, 'bars', 'bars', 'cut', 'cut', 'loop', 'orb', 'halves']),
+        chosen = kept[cast.seed('art')] || picked,
         kind = side ? 'cut' : chosen,
-        /* the crisp drawings look as good flat as they do glowing */
         finish = R.art.pick(crisp.includes(kind) ? ['glow', 'flat'] : ['glow', 'glow', 'glow', 'flat']),
         wide = [
           ['inter', 'interm'],

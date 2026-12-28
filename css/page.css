@@ -682,6 +682,45 @@ input:focus {
   width: 44px;
   padding: 0;
 }
+.flip {
+  width: 100%;
+  min-height: 48px;
+  justify-content: space-between;
+  padding: 0;
+  background: none !important;
+  border-radius: 6px;
+  font-size: 17px;
+}
+.flip b {
+  font-weight: 400;
+  color: var(--body);
+}
+.flip i {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 2px var(--body);
+}
+.flip i::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--body);
+  transition: transform 0.15s;
+}
+.flip[aria-checked='true'] i {
+  background: var(--fg);
+  box-shadow: none;
+}
+.flip[aria-checked='true'] i::after {
+  background: var(--field);
+  transform: translateX(18px);
+}
 .dots {
   flex: none;
   display: flex;

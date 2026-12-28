@@ -76,7 +76,6 @@
       more: 'Anything else?',
       end: 'I’ll be there',
     },
-    NAMES = ['The group chat', 'Do not mute', 'Plans, finally', 'People who reply'],
     COST = /[$£€]|\b(free|cover|donations?|admission|tickets?)\b/i;
 
   /* the conversation. `drop` says how soon a line goes when the sheet is short of room; facts have none */
@@ -126,7 +125,7 @@
     /* a chat is the wrong voice for a vigil, so the page doesn't offer it for one */
     bright: true,
     palettes: ['day', 'night', 'custard', 'day', 'clover', 'tangerine', 'wisteria', 'pool', 'peony'],
-    make(d, R, p) {
+    make(d, R, p, cast) {
       const L = lines(d),
         own = !!SZ.tones.now,
         set = own ? [p.bg, p.ink, p.a, p.b, p.c] : SZ.sets[p.name],
@@ -149,7 +148,7 @@
           ['gabarito', 'gabaritom'],
         ]),
         [bold, plain] = faces;
-      const layout = R.layout.pick(['screen', 'bubbles', 'picture', 'screen']),
+      const layout = R.layout.pick(['bubbles', 'bubbles', 'picture', 'bubbles']),
         shut =
           /^(until|closed)\b/i.test(L.when[0] || '') || /\b(closed|cancell?ed|postponed)\b/i.test(d.title),
         event = !shut && !!(L.when.length || L.where.length),
@@ -162,17 +161,15 @@
         loved = R.art.chance(0.6) && !SZ.solemn,
         kind = R.art.pick(['ripple', 'swell', 'sway', 'simmer', 'gather', 'pluck']),
         turn = R.art.r(-20, 20),
-        group = R.art.pick(NAMES),
-        screen = layout === 'screen';
-      SZ.note(
-        'layout',
-        { screen: 'The whole screen', bubbles: 'Only the bubbles', picture: 'With a picture' }[layout],
-      );
+        /* the empty message box at the foot: the code decides, unless someone switched it */
+        box = cast.option ? cast.option === '1' : R.layout.minor.chance(0.3);
+      cast.toggle = { name: 'Message box', on: box };
+      SZ.note('layout', { bubbles: 'Bubbles', picture: 'With a picture' }[layout]);
       SZ.note('art', voice.name || said.name, [voice.name || said.name, loved, kind].join());
       const M = W * 0.05,
         u = W / 900,
-        top = screen ? 176 * u : M * 1.05,
-        foot = screen ? 122 * u : M * 1.1,
+        top = M * 1.05,
+        foot = box ? 122 * u : M * 1.1,
         room = H - top - foot;
       const draw = (f, x, y, r) =>
         G(
@@ -281,7 +278,7 @@
         slack = room - h,
         air = turns ? Math.min(slack / turns, s * 0.75) : 0;
       let g = '',
-        extra = Math.max(0, (slack - air * turns) * (screen ? 0 : 0.5));
+        extra = Math.max(0, (slack - air * turns) * 0.5);
       items.forEach((q, i) => {
         const was = items[i - 1];
         if (was && !q.pic && !was.pic && was.b.me !== q.b.me) extra += air;
@@ -315,24 +312,9 @@
             heart(cx, cy + r * 0.06, r * 0.5, C.on(tag, ['#ff8fb1', '#e5386f', '#ffffff'], 2));
         }
       });
-      if (screen) {
-        const bar = C.mix(bg, ink, 0.045),
-          rule = C.mix(bg, ink, 0.16),
-          r = 38 * u,
-          id = SZ.id(),
-          name = SZ.text(group, { font: plain, size: 30 * u, x: W / 2, y: 138 * u, anchor: 'm', fill: ink });
-        SZ.spelled.pop();
-        g +=
-          B(0, 0, W, 152 * u, bar) +
-          B(0, 152 * u, W, 2 * u, rule) +
-          `<clipPath id="${id}"><path d="${A.cd(W / 2, 62 * u, r)}"/></clipPath><g clip-path="url(#${id})">${B(W / 2 - r, 62 * u - r, r * 2, r * 2, them)}${draw(kind, W / 2, 62 * u, r * 1.02)}</g>` +
-          name.svg +
-          P(
-            `M${n(M + 19 * u)} ${n(56 * u)}l${n(-19 * u)} ${n(20 * u)}l${n(19 * u)} ${n(20 * u)}`,
-            'none',
-            `stroke="${C.on(bar, [me, ink], 3)}" stroke-width="${n(6 * u)}" stroke-linecap="round" stroke-linejoin="round"`,
-          );
-        const y = H - 88 * u,
+      if (box) {
+        const rule = C.mix(bg, ink, 0.2);
+        const y = H - 92 * u,
           bh = 58 * u,
           x2 = W - M;
         const hint = SZ.text('Message', {

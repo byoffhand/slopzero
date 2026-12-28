@@ -238,8 +238,50 @@
     return { svg, h: y };
   };
 
+  /* Date at one side and place at the other, then the small print across the foot. With only one of the two, it sits where the headline does. */
+  const ends = (L, o) => {
+    const { x, width, size, font, fill } = o,
+      small = size * 0.84,
+      both = L.when.length && L.where.length,
+      mid = o.anchor === 'm' ? { x: x + width / 2, anchor: 'm' } : { x, anchor: 'l' },
+      left = { x, anchor: 'l' },
+      right = { x: x + width, anchor: 'r' },
+      wide = (l, s) => Math.max(0, ...l.map((v) => (SZ.outline(font, v, 0).w * s) / 100));
+    let y = 0,
+      svg = '';
+    const set = (l, s, q) => flow(l, { font, size: s, y, width, fill, ...q }),
+      add = (...t) => {
+        svg += t.map((q) => q.svg).join('');
+        y += Math.max(...t.map((q) => q.h));
+      };
+    if (both) {
+      /* the split that leaves the shortest columns; an even one wins a draw */
+      const inner = width - size * 0.9,
+        /* a street number or a short word alone on a line counts against a split */
+        cost = (t) =>
+          Math.max(t[0].h, t[1].h) +
+          (t[0].h + t[1].h) * 0.01 +
+          t.flatMap((q) => q.items).filter((q) => q.cmds.str.length < 4).length * size * 1.3,
+        split = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65]
+          .map((k) => [
+            set(L.when, size, { ...left, width: inner * k }),
+            set(L.where, size, { ...right, width: inner * (1 - k) }),
+          ])
+          .sort((p, q) => cost(p) - cost(q));
+      add(...split[0]);
+    } else if (L.when.length || L.where.length) add(set([...L.when, ...L.where], size, mid));
+    if (L.fine.length) {
+      if (y) y += size * 0.66;
+      if (both && L.fine.length === 2 && wide([L.fine[0]], small) + wide([L.fine[1]], small) + small <= width)
+        add(set([L.fine[0]], small, left), set([L.fine[1]], small, right));
+      else add(set(L.fine, small, both ? left : mid));
+    }
+    return { svg, h: y };
+  };
+
   SZ.kit = {
     flow,
+    ends,
     facts,
     up,
     lines,
