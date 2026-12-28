@@ -49,7 +49,7 @@ const draw = (name, style, d, code, size, mine) => {
   now[name] = print(svg);
 };
 for (const s in SZ.styles) {
-  SZ.good[s].forEach((c, i) => draw(`${s}-${c}`, s, texts[i % 2], c));
+  (SZ.good[s] || []).forEach((c, i) => draw(`${s}-${c}`, s, texts[i % 2], c));
   ['A2BC', 'D3EF', 'G4HJ', 'K5LM'].forEach((c, i) => {
     Object.keys(SZ.sizes).forEach((z) => draw(`${s}-${c} ${z}`, s, texts[i], c, z));
     draw(`${s}-${c} in chosen colours`, s, texts[i], c, null, ['#1c2350', '#f8ebd5', '#ef783e']);
@@ -58,6 +58,12 @@ for (const s in SZ.styles) {
       draw(`${s}-${c}-${part}`, s, texts[i], `${c}-${part}`);
   });
 }
+
+/* a second edition of a style starts from the same random picks, and leaves the first alone */
+SZ.styles.folk2 = SZ.styles.folk;
+const twice = ['folk', 'folk2'].map((s) => print(SZ.make(s, texts[0], 'uknf').svg));
+assert.equal(twice[0], twice[1]);
+delete SZ.styles.folk2;
 
 const file = at('test/draw.json');
 if (process.argv.includes('--update')) {

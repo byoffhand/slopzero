@@ -69,6 +69,14 @@ The page works from any static host, in any folder. For byoffhand.com/slopzero i
 
 **Before you change a style:** a code replays a fixed series of random picks. Adding to a list, reordering it or adding a pick in the middle changes posters people already have.
 
+If a style has to change that way, make a new edition and leave the old one alone:
+
+1. Copy `js/styles/folk.js` to `js/styles/folk2.js`, name the style `SZ.styles.folk2` and add the file to `index.html` and `styles.html`.
+2. Give `folk2` its own list of good codes in `js/picks.js`, and a first code in `styles.html`.
+3. Make your changes in the new file.
+
+New posters then get codes like `FOLK2-UKNF`. Codes without a number, like `FOLK-UKNF`, belong to the first edition and keep drawing the same poster. The page only offers the newest edition. Every edition shares `kit.js`, `js/make.js`, the colour sets and the artwork files, so only add to those. The tests tell you if an old poster changed.
+
 ## Licence
 
 [Functional Source License 1.1, with an Apache 2.0 future licence](LICENSE.md) (FSL-1.1-ALv2). You can use, change and share the code for anything except a competing commercial product or service. Each version becomes Apache 2.0 two years after it's released.

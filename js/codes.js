@@ -12,7 +12,26 @@
     RECENT = 40,
     MOST = 500;
   const K = (SZ.codes = {});
-  const styles = () => Object.keys(SZ.styles);
+  const styles = () => Object.keys(SZ.styles),
+    STYLE = '[a-z]+\\d{0,2}'; /* the number is the style's edition (js/make.js). No number means the first */
+  /* FOLK1 is FOLK. A higher number than this page knows comes from a newer page, so that code is taken out instead of guessed at */
+  const editions = (text) => {
+    let newer = false;
+    text = text.replace(
+      new RegExp(
+        `\\b([a-z]+)(\\d{1,2})(?=\\s*[-\\u2013 ]\\s*[a-z0-9])(\\s*[-\\u2013 ]\\s*${SEED}(?:-[0-9a-f]{6}){0,8}(?:&w=[\\w-]+)?)`,
+        'gi',
+      ),
+      (m, s, n, rest) => {
+        const known = styles();
+        if (!known.includes(s.toLowerCase()) || known.includes((s + n).toLowerCase())) return m;
+        if (+n === 1) return s + rest;
+        newer = true;
+        return ' ';
+      },
+    );
+    return { text, newer };
+  };
 
   /* chosen colours follow the code: FOLK-UKNF-77814A-F7EED8 */
   const TINTS = '((?:-[0-9a-f]{6}){1,8}(?![a-z0-9]))?',
@@ -66,11 +85,15 @@
   };
   K.link = (base, s, c, w, p) => `${base.split('#')[0]}#${K.write(s, c, p)}${w ? '&w=' + K.pack(w) : ''}`;
   K.fromLink = (hash) => {
-    const m = new RegExp(`#([a-z]+)-(${SEED})` + TINTS + '(?:&w=([\\w-]+))?', 'i').exec(hash);
+    const m = new RegExp(`#(${STYLE})-(${SEED})` + TINTS + '(?:&w=([\\w-]+))?', 'i').exec(
+      editions(hash).text,
+    );
     return m && styles().includes(m[1].toLowerCase())
       ? it4(m[1], m[2], m[4] ? K.unpack(m[4]) : null, tints(m[3]))
       : null;
   };
+
+  K.isNewer = (text) => editions(text).newer;
 
   /* ---------- finding codes in a messy list ---------- */
   const apart = (a, b) => {
@@ -84,9 +107,9 @@
     return row[b.length];
   };
   const nearest = (word) =>
-    styles()
-      .map((s) => [apart(word, s), s])
-      .filter(([d, s]) => d > 0 && d <= (s.length > 5 ? 2 : 1))
+    SZ.current()
+      .map((s) => [apart(word, SZ.family(s)), s])
+      .filter(([d, s]) => d > 0 && d <= (SZ.family(s).length > 5 ? 2 : 1))
       .sort((a, b) => a[0] - b[0])
       .map((x) => x[1])[0];
   /* gives { found: [{ s, c, w }], unsure: [{ word, s, c }] }; a code with no style in front belongs to the last style named, or to `now` */
@@ -97,18 +120,23 @@
     const add = (it) => {
       if (!found.some((f) => K.same(f, it) && !f.w === !it.w)) found.push(it);
     };
-    const whole = new RegExp('^\\s*([a-z]+)\\s*[-\\u2013 ]\\s*(' + SEED + ')' + TINTS + '\\s*$', 'i').exec(
-      text,
-    );
+    text = editions(text).text;
+    const whole = new RegExp(
+      '^\\s*(' + STYLE + ')\\s*[-\\u2013 ]\\s*(' + SEED + ')' + TINTS + '\\s*$',
+      'i',
+    ).exec(text);
     if (whole && names.includes(whole[1].toLowerCase()))
       return { found: [it4(whole[1], whole[2], null, tints(whole[3]))], unsure };
-    text = text.replace(new RegExp(`\\S*#[a-z]+-${SEED}(?:-[0-9a-f]{6}){0,8}(?:&w=[\\w-]+)?`, 'gi'), (m) => {
-      const it = K.fromLink(m);
-      if (it) add(it);
-      return it ? ' ' : m;
-    });
     text = text.replace(
-      new RegExp(`\\b([a-z]+)-(${SEED})((?:-[0-9a-f]{6}){0,8})(?![a-z0-9])`, 'gi'),
+      new RegExp(`\\S*#${STYLE}-${SEED}(?:-[0-9a-f]{6}){0,8}(?:&w=[\\w-]+)?`, 'gi'),
+      (m) => {
+        const it = K.fromLink(m);
+        if (it) add(it);
+        return it ? ' ' : m;
+      },
+    );
+    text = text.replace(
+      new RegExp(`\\b(${STYLE})-(${SEED})((?:-[0-9a-f]{6}){0,8})(?![a-z0-9])`, 'gi'),
       (m, s, c, p) => {
         if (!names.includes(s.toLowerCase()) || (!p && !c.includes('-'))) return m;
         add(it4(s, c, null, tints(p)));

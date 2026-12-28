@@ -5,7 +5,7 @@
     { icon, make, button, thumb, say, copy, fetchAway } = SZ.ui,
     $ = (id) => document.getElementById(id),
     all = (q, f) => document.querySelectorAll(q).forEach(f);
-  const styles = Object.keys(SZ.styles),
+  const styles = SZ.current(),
     any = (l) => l[Math.floor(Math.random() * l.length)],
     KEEP = 'slopzero-now',
     phone = matchMedia('(max-width: 860px)');
@@ -311,8 +311,7 @@
   };
 
   /* a solemn message skips the cheerful styles */
-  const fitting = () =>
-    styles.filter((s) => !state.topics.includes('quiet') || !['sticker', 'slap'].includes(s));
+  const fitting = () => styles.filter((s) => !state.topics.includes('quiet') || !SZ.styles[s].bright);
 
   /* ---------- 2. pick a look ---------- */
   /* styles nobody has seen yet come first */
@@ -904,12 +903,14 @@
     }
     $('in-output').replaceChildren(...out);
   };
+  const NEWER = 'That code comes from a newer version of this page. Reload the page, then try it again.';
   /* one code changes the poster. A whole list goes to Saved posters, to look through there */
   const enter = (text) => {
     const { found, unsure } = K.read(text, state.on.s);
     if (!found.length && unsure.length === 1) found.push({ ...unsure[0], w: null });
     if (!found.length && /^\s*[a-z0-9]{1,12}\s*$/i.test(text))
       found.push({ s: state.on.s, c: text.trim().toUpperCase(), w: null });
+    if (!found.length && K.isNewer(text)) return say(NEWER);
     if (!found.length) return say('That isn’t a poster code. They look like FOLK-UKNF.');
     entering = false;
     if (found.length === 1) {
@@ -1137,6 +1138,7 @@
 
   const linked = () => {
     const it = K.fromLink(location.hash);
+    if (!it && K.isNewer(location.hash)) say(NEWER);
     if (!it) return false;
     if (!it.w && !state.say) {
       state.say = SZ.tries.Concert[0];

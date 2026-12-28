@@ -11,13 +11,10 @@ global.localStorage = {
     box[k] = v;
   },
 };
-global.window = {
-  SZ: {
-    styles: Object.fromEntries(
-      'engraved sunrise incline headliner cutout archway folk overprint glow'.split(' ').map((k) => [k, {}]),
-    ),
-  },
-};
+global.window = { SZ: {} };
+await import('../js/make.js');
+for (const k of 'engraved sunrise incline headliner cutout archway folk overprint glow'.split(' '))
+  window.SZ.styles[k] = {};
 await import('../js/parse.js');
 await import('../js/codes.js');
 const K = window.SZ.codes;
@@ -146,4 +143,25 @@ blocked = false;
 K.set([]);
 K.save([own]);
 assert.equal(K.all().saved[0].c, 'UKNF-T03-L2AB');
+/* editions: a number after the style's name, and none for the first */
+assert.equal(K.isNewer('FOLK-UKNF'), false);
+assert.equal(K.isNewer('FOLK2-UKNF'), true);
+assert.equal(K.isNewer(`#FOLK2-UKNF&w=${K.pack(w)}`), true);
+assert.equal(K.fromLink('#FOLK2-UKNF'), null);
+list('FOLK2-UKNF-C7KQ-77814A', '');
+list('FOLK1-UKNF and folk1 x7wa', 'FOLK-UKNF FOLK-X7WA');
+window.SZ.styles.folk2 = {};
+assert.ok(!window.SZ.current().includes('folk') && window.SZ.current().includes('folk2'));
+assert.equal(K.isNewer('FOLK2-UKNF'), false);
+list('FOLK-UKNF, FOLK2-UKNF\nfolk2 x7wa', 'FOLK-UKNF FOLK2-UKNF FOLK2-X7WA');
+list('Folc UKNF', '', 'Folc>folk2-UKNF');
+list('FOLK3-UKNF, GLOW-UTE4', 'GLOW-UTE4');
+const second = { s: 'folk2', c: 'UKNF-T03', w, p: ['#77814a'] };
+assert.deepEqual(K.fromLink(K.link('https://e.com/', 'folk2', 'UKNF-T03', w, second.p)), second);
+K.set([]);
+K.save([second, { s: 'folk', c: 'UKNF-T03', w, p: ['#77814a'] }]);
+assert.deepEqual(
+  K.all().saved.map((q) => q.s),
+  ['folk2', 'folk'],
+);
 console.log(`codes ok, ${n} lists read`);

@@ -2,6 +2,15 @@
 (function () {
   const SZ = window.SZ;
   SZ.styles = {};
+  /* Editions keep old codes working. FOLK-UKNF is drawn by the first edition of Folk, for good. If Folk ever has to change in a way
+     that would alter posters people already have, the new version is a style of its own, SZ.styles.folk2, with codes like FOLK2-UKNF.
+     Both keep drawing, and the page offers only the newest one. */
+  SZ.family = (style) => style.replace(/\d+$/, '');
+  const edition = (style) => +(/\d+$/.exec(style) || [1])[0];
+  SZ.current = () => {
+    const all = Object.keys(SZ.styles);
+    return all.filter((s) => !all.some((t) => SZ.family(t) === SZ.family(s) && edition(t) > edition(s)));
+  };
   SZ.faces = Object.fromEntries(
     'germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian dmserif gabarito gabaritom rubik'
       .split(' ')
@@ -47,7 +56,8 @@
       fine: tidy(data.fine),
     };
     const st = SZ.styles[style],
-      cast = SZ.cast(seed, style),
+      family = SZ.family(style),
+      cast = SZ.cast(seed, family),
       s = (k) => cast.stream('colour', k),
       R = {
         type: cast.stream('type'),
@@ -55,7 +65,7 @@
         art: cast.stream('art'),
         colour: cast.stream('colour'),
       };
-    const held = (SZ.tones.held = SZ.tones.kept.includes(`${style}-${cast.seed('colour')}`)),
+    const held = (SZ.tones.held = SZ.tones.kept.includes(`${family}-${cast.seed('colour')}`)),
       solemn = data.topics.includes('quiet'),
       quiet = solemn && !st.bright /* the sticker styles need their own bright sets */,
       name = R.colour.pick(quiet && !held ? SZ.quiet : st.palettes);
