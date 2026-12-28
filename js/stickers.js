@@ -46,6 +46,7 @@
     bubble: [230, 190, (c) => [['M-88 -186H88q24 0 24 24V-72q0 24 -24 24H-10L-58 -6V-48H-88q-24 0 -24 -24V-162q0 -24 24 -24Z', c.b], ['M-72 -142H72M-72 -114H40M-72 -86H58', 0, 12, '#fff']]],
     books: [230, 200, (c) => [[rr(-104, -54, 208, 50, 7), c.b], [rr(-86, -104, 184, 50, 7), c.c], [rr(-100, -154, 170, 50, 7), c.d], ['M-72 -54V-4M66 -54V-4M-56 -104V-54M-66 -154V-104M40 -154V-104', 0, 5], ['M-46 -29H34M-28 -79H64M-40 -129H16', 0, 8, '#fff'], ['M-60 -158C-30 -178 -8 -178 14 -162C36 -178 62 -178 88 -160L82 -186C60 -200 36 -200 14 -184C-8 -200 -34 -200 -56 -184Z', '#fff']]],
     spray: [250, 210, (c) => [['M62 -64L112 -146', 0, 26], ['M60 -66L108 -146', 0, 14, c.d], ['M88 -154L138 -124L146 -150L116 -168Z', c.c], ['M-62 -128C-124 -130 -124 -40 -62 -44', 0, 17], ['M-66 -134H66L74 -4H-74Z', c.d], ['M-40 -138q40 -70 80 0', 0, 13], ['M-71 -74H71L73 -40H-73Z', c.c]]],
+    cat: [200, 230, (c) => [['M62 -30C124 -20 118 -96 88 -104', 0, 25], ['M-58 -4C-74 -60 -62 -96 -40 -120H40C62 -96 74 -60 58 -4Z', c.b], ['M-66 -152L-70 -226L-32 -196Q0 -206 32 -196L70 -226L66 -152Q58 -104 0 -104T-66 -152Z', c.b], ['M-24 -4C-30 -44 -22 -70 0 -70S30 -44 24 -4Z', '#fff'], [ci(-27, -154, 7, 11), c.ink, 2], [ci(27, -154, 7, 11), c.ink, 2], ['M-9 -136H9L0 -126Z', c.ink, 3], ['M-46 -132L-88 -138M-46 -122L-86 -118M46 -132L88 -138M46 -122L86 -118', 0, 4]]],
     trophy: [210, 230, (c) => [['M-58 -196C-124 -200 -112 -116 -44 -112M58 -196C124 -200 112 -116 44 -112', 0, 17], [rr(-14, -98, 28, 50), c.c], ['M-66 -222H66C66 -140 50 -90 0 -90S-66 -140 -66 -222Z', c.c], [star(0, -168, 30), '#fff', 4], ['M-46 -52H46V-30H-46Z', c.c], [rr(-66, -34, 132, 30, 5), c.b]]],
     ball: [170, 170, (c) => [[ci(0, -84, 80), c.b], ['M-62 -134Q-20 -84 -62 -34M62 -134Q20 -84 62 -34M0 -164V-4M-80 -84H80', 0, 7]]],
   };
@@ -54,12 +55,12 @@
   const kits = {
     craft: [['vase', 'wheel', 'brushes'], ['mug', 'bowl', 'flower']], shop: [['fern', 'shop', 'megaphone', 'balloons'], ['bun', 'coffee', 'gift', 'heart']], tech: [['bulb', 'laptop', 'rocket'], ['mug', 'bolt', 'bubble']],
     party: [['tree', 'house', 'balloons', 'grill'], ['pie', 'cake', 'smile', 'gift']], sport: [['trophy', 'sun', 'megaphone'], ['ball', 'star', 'bolt']], jazz: [['record', 'drum', 'amp'], ['cassette', 'ticket', 'star']], music: [['amp', 'record', 'drum'], ['cassette', 'ticket', 'bolt']],
-    food: [['pot', 'can', 'pepper'], ['bowl', 'pie', 'heart']], garden: [['fern', 'spray', 'sun', 'tree'], ['flower', 'heart', 'smile']], library: [['books', 'bubble', 'megaphone', 'bulb'], ['mug', 'star', 'heart']],
+    cat: [['cat', 'house', 'tree'], ['heart', 'bowl', 'star']], food: [['pot', 'can', 'pepper'], ['bowl', 'pie', 'heart']], garden: [['fern', 'spray', 'sun', 'tree'], ['flower', 'heart', 'smile']], library: [['books', 'bubble', 'megaphone', 'bulb'], ['mug', 'star', 'heart']],
     any: [['megaphone', 'balloons', 'sun', 'bulb'], ['star', 'heart', 'smile', 'bolt', 'flower']],
   };
   const pack = (topics, R) => { const own = topics.find((t) => kits[t]) || 'any', [b, f] = kits[own], back = R.shuffle(b).slice(0, 3), front = R.shuffle(f), mark = R.pick(['star', 'heart', 'smile', 'bolt', 'flower']);
     /* the object that says it best takes the middle */
-    const lead = { shop: 'shop', tech: 'laptop', craft: 'wheel', party: 'house', library: 'books', sport: 'trophy' }[own], i = back.indexOf(lead); if (lead && i < 0) back[1] = lead; else if (i >= 0) [back[1], back[i]] = [back[i], back[1]];
+    const lead = { shop: 'shop', tech: 'laptop', craft: 'wheel', party: 'house', cat: 'cat', library: 'books', sport: 'trophy' }[own], i = back.indexOf(lead); if (lead && i < 0) back[1] = lead; else if (i >= 0) [back[1], back[i]] = [back[i], back[1]];
     if (topics.includes('cause')) front.unshift('jar'); return { back, front, mark: front.slice(0, 2).includes(mark) ? 'star' : mark }; };
 
   /* hard shadow, white paper edge, then the drawing */
