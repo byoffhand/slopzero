@@ -56,6 +56,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 #toast{position:fixed;z-index:9;left:50%;bottom:24px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px);padding:10px 12px 10px 20px;min-height:52px;border-radius:14px;background:var(--fg);color:var(--bg);font-size:16px;box-shadow:0 8px 30px rgb(0 0 0/.3);opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s,transform .2s,visibility .2s}#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#toast button{background:none;color:inherit;text-decoration:underline;padding:0 8px}
 @media (max-width:640px){.tools{order:3;flex-basis:100%;margin:0}.panel{width:100vw!important;max-width:none;height:100dvh;max-height:none;border-radius:0}.compare{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}.cards.small{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.stage{height:300px}.stage svg{width:auto;height:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tones{margin-top:26px}.tones .line{margin:0;flex-wrap:nowrap}.tones .line input{flex:1}.tones .line button{flex:none}#chosen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}#chosen:empty{display:none}#chosen button{display:flex;align-items:center;gap:9px;padding:0 14px 0 8px;font-weight:400}#chosen i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(128 128 128/.45)}#chosen b{font-weight:400;color:var(--muted);font-size:20px;line-height:1}#tones-say{margin:10px 0 0;font-size:16px;color:var(--muted)}#tones-say:empty{display:none}.tones.over .line input{outline:2px dashed var(--amber)}
 </style>
 </head>
 <body>
@@ -65,6 +66,10 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 <label for="say">What’s the poster for?</label>
 <textarea id="say" spellcheck="true"></textarea>
 <div class="try" id="try"><span>Try</span></div>
+<div class="tones"><label for="tones">Colours</label>
+<div class="line"><input id="tones" placeholder="Pale mossy green, deep burgundy" maxlength="600" spellcheck="false" autocomplete="off" aria-describedby="tones-say"><button id="photo-it">From a photo</button><input id="photo" type="file" accept="image/*" hidden></div>
+<ul id="chosen" aria-label="Colours in use"></ul>
+<p id="tones-say" aria-live="polite"></p></div>
 </section>
 <section class="show" aria-label="Poster">
 <div id="poster" role="img"></div>
@@ -83,6 +88,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 <script src="vendor/opentype.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/palette.js"></script>
+<script src="js/tones.js"></script>
 <script src="js/art.js"></script>
 <script src="js/forms.js"></script>
 <script src="js/styles.js"></script>
@@ -103,12 +109,12 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
   };
   /* the styles that suit each example, and codes known to look good in each style */
   const suits = { Concert: names, Fundraiser: ['engraved', 'cutout', 'folk', 'sticker', 'slap'], Class: ['engraved', 'cutout', 'folk', 'glow', 'sticker', 'slap'], Opening: ['engraved', 'cutout', 'folk', 'sticker', 'slap'] };
-  const good = { engraved: 'L33L HH58 BMQK', sunrise: '5WDN DZ66 HL9N XTFA ZA68 DWMR UVRL T7F2 RR88 BN4V 87AZ J777', incline: 'VLT9 KQPK 4DHW W4KU L2DW 7RWZ W6E3 QZNP TYAL K69T 3LNB WAPH 3W8C TFLD', headliner: 'BPYC R3XY VKF7 CUSD LQ59 V3QY EP54 CM6K KEXL ESAT 4JWU S7EU A6VU', cutout: '8HCF EQMP PE84 K23S 6AJG LDV9 4RGP MRPA 9RYL 23E3 NBRK EJL7 XB5U 7XY5 FCCV KWVJ', archway: 'JXTK BCEB HXXS TCV2 FF87 DHKK GDUM FAQL TR97 X2W3 UXEE', folk: 'X7WA UKNF P76G DT47 5VGD', overprint: 'X739 GDJM REWR TBD3 J264 42DD DJ2B AW9L 7TLU 6WT8 M8YK FA2L 2NBY 7246 48HP D4TD R23T 9ZUG 8ALT QHKA HLPX VVLP 72L9', glow: '4V6P 6G7X UTE4 AF62 VJ3C YZDX GZKZ QSSD 32EQ SCFM', sticker: '9BNA C9GG QC2G 5TGQ G6C3 XS57 544Z VMYU WXHG 7HRN VB6X NK3L', slap: '9BNA G6C3 CX73 VMYU XS57 USQK VAK2 D5VV' };
+  const good = { engraved: 'L33L HH58 BMQK AG3X', sunrise: '5WDN DZ66 HL9N XTFA ZA68 DWMR UVRL T7F2 RR88 BN4V 87AZ J777 MFNU', incline: 'VLT9 KQPK 4DHW W4KU L2DW 7RWZ W6E3 QZNP TYAL K69T 3LNB WAPH 3W8C TFLD', headliner: 'BPYC R3XY VKF7 CUSD LQ59 V3QY EP54 CM6K KEXL ESAT 4JWU S7EU A6VU', cutout: '8HCF EQMP PE84 K23S 6AJG LDV9 4RGP MRPA 9RYL 23E3 NBRK EJL7 XB5U 7XY5 FCCV KWVJ K73Q', archway: 'JXTK BCEB HXXS TCV2 FF87 DHKK GDUM FAQL TR97 X2W3 UXEE', folk: 'X7WA UKNF P76G DT47 5VGD 33SC', overprint: 'X739 GDJM REWR TBD3 J264 42DD DJ2B AW9L 7TLU 6WT8 M8YK FA2L 2NBY 7246 48HP D4TD R23T 9ZUG 8ALT QHKA HLPX VVLP 72L9 GL5T 6BT3', glow: '4V6P 6G7X UTE4 AF62 VJ3C YZDX GZKZ QSSD 32EQ SCFM QEDQ', sticker: '9BNA C9GG QC2G 5TGQ G6C3 XS57 544Z VMYU WXHG 7HRN VB6X NK3L XBMP 5RRK', slap: '9BNA G6C3 CX73 VMYU XS57 USQK VAK2 D5VV N7G6' };
   const spec = [['title', 'Headline', 'full'], ['kicker', 'Line above'], ['support', 'Supporting lines'], ['when', 'Date and time'], ['where', 'Place'], ['fine', 'Small print', 'full']], lists = ['support', 'when', 'where', 'fine'];
   /* codes known to look good, so the first poster in each style is a strong one */
   const past = Object.fromEntries(Object.entries({ engraved: 'L33L', sunrise: '5WDN', incline: 'KQPK', headliner: 'LQ59', cutout: '6AJG', archway: 'JXTK', folk: 'UKNF', overprint: 'X739', glow: 'UTE4', sticker: 'QC2G', slap: 'CX73' }).map(([k, v]) => [k, [v]]));
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = () => Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
-  let style = '', shelf = null, read = null, touched = new Set(), added = new Set(), timer, job = 0;
+  let tones = [], style = '', shelf = null, read = null, touched = new Set(), added = new Set(), timer, job = 0;
   const last = (s) => past[s][past[s].length - 1], el = (k) => $('f-' + k);
   const settle = (d) => { d = { ...d };
     /* with no headline, the next most useful line steps up */
@@ -116,9 +122,9 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
     return d; };
   const typed = () => { const d = { say: $('say').value }; for (const [k] of spec) { const v = el(k).value; d[k] = lists.includes(k) ? v.split('\n').filter((l) => l.trim()) : v.replace(/\s*\n\s*/g, ' '); } d.topics = read.topics; return SZ.codes.words(d); };
   const data = () => settle(typed());
-  const make = (s) => SZ.make(s, data(), last(s).toLowerCase()).svg;
+  const make = (s) => SZ.make(s, data(), last(s).toLowerCase(), null, tones).svg;
   const grow = (t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
-  const main = () => { $('poster').innerHTML = make(style); $('poster').setAttribute('aria-label', `${SZ.styles[style].name} poster: ${data().title}`); $('code').value = SZ.codes.write(style, last(style)); if (shelf) shelf.refresh(); $('back').disabled = past[style].length < 2; $('style').textContent = SZ.styles[style].name;
+  const main = () => { $('poster').innerHTML = make(style); $('poster').setAttribute('aria-label', `${SZ.styles[style].name} poster: ${data().title}`); $('code').value = SZ.codes.write(style, last(style), tones); $('code').style.width = Math.min(31, Math.max(17, $('code').value.length + 3)) + 'ch'; if (shelf) shelf.refresh(); $('back').disabled = past[style].length < 2; $('style').textContent = SZ.styles[style].name;
     document.querySelectorAll('.pick').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === style)); };
   /* the small posters fill in one at a time so typing stays quick */
   const small = (only) => { const id = ++job, todo = only ? [only] : names.slice(); const step = () => { if (id !== job || !todo.length) return; const s = todo.shift(); document.querySelector(`.pick[data-id=${s}]`).innerHTML = make(s); setTimeout(step, 0); }; step(); };
@@ -133,16 +139,22 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
   const sort = () => { read = SZ.parse($('say').value); for (const [k] of spec) if (!touched.has(k)) { el(k).value = [].concat(read[k]).join('\n'); grow(el(k)); } notes(); all(); };
   const any = (list) => list[Math.floor(Math.random() * list.length)];
   /* an example lands on a style that suits it, and a different one each time */
-  const land = (k) => { style = any(suits[k].filter((s) => s !== style)); const c = any(good[style].split(' ')); if (c !== last(style)) past[style].push(c); SZ.codes.saw(style, c); $('say').value = tries[k]; grow($('say')); fresh(); };
+  const land = (k) => { style = any(suits[k].filter((s) => s !== style)); const c = any(good[style].split(' ')); if (c !== last(style)) past[style].push(c); SZ.codes.saw(style, c, tones); $('say').value = tries[k]; grow($('say')); fresh(); };
   const fresh = () => { touched.clear(); added.clear(); sort(); };
-  const go = (c) => { past[style].push(c); SZ.codes.saw(style, c); main(); small(style); };
+  const go = (c) => { past[style].push(c); SZ.codes.saw(style, c, tones); main(); small(style); };
   /* fills the page with a saved or linked poster: whatever differs from a fresh reading counts as a fix */
   const fill = (w) => { $('say').value = w.say; grow($('say')); touched.clear(); added.clear(); read = SZ.parse(w.say); for (const [k] of spec) { const v = [].concat(w[k]).join('\n'); if (v !== [].concat(read[k]).join('\n')) touched.add(k); el(k).value = v; grow(el(k)); } read.topics = w.topics; notes(); };
+  /* the box is the only record of the colours, so typing, a photo and a pasted code all go through it */
+  const mix = (redraw, from) => { const r = SZ.tones.read($('tones').value), was = String(tones), quote = (l) => l.map((q) => `“${q}”`).join(', '); tones = r.list.map((q) => q.hex);
+    $('chosen').replaceChildren(...r.list.map((q) => { const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), x = document.createElement('b'); i.style.background = q.hex; x.textContent = '×'; x.setAttribute('aria-hidden', 'true'); b.append(i, q.name, x); b.setAttribute('aria-label', `Remove ${q.name}`); b.onclick = () => { $('tones').value = r.list.filter((o) => o !== q).map((o) => o.name).join(', '); mix(true); $('tones').focus(); }; li.append(b); return li; }));
+    $('tones-say').textContent = from || [r.odd.length ? `Didn’t recognize ${quote(r.odd.slice(0, 4))}.` : '', r.over.length ? `A poster takes up to five colours, so ${quote(r.over.slice(0, 4).map((q) => q.name))} ${r.over.length > 1 ? 'are' : 'is'} left out.` : ''].filter(Boolean).join(' ');
+    if (redraw && String(tones) !== was) all(); };
+  const photo = async (file) => { if (!file) return; try { const l = await SZ.tones.photo(file); if (!l.length) throw new Error('empty'); $('tones').value = l.join(', '); mix(true, 'Taken from your photo, which stays on your device.'); } catch { $('tones-say').textContent = 'That file couldn’t be read as a photo. Try a JPEG or PNG.'; } $('photo').value = ''; };
   const page = {
-    now: () => ({ s: style, c: last(style), w: typed() }),
-    draw: (s, c, w, size) => SZ.make(s, w ? settle(w) : data(), c.toLowerCase(), size).svg,
-    use: (s, c, w) => { const was = { s: style, c: style && last(style), w: typed(), touched: [...touched], added: [...added] }; style = s; if (c !== last(s)) past[s].push(c); SZ.codes.saw(s, c); if (w) fill(w); if (w) all(); else { main(); small(s); }
-      return () => { if (c === last(s) && past[s].length > 1 && !(was.s === s && was.c === c)) past[s].pop(); style = was.s; if (w) { fill(was.w); touched = new Set(was.touched); added = new Set(was.added); notes(); } all(); }; },
+    now: () => ({ s: style, c: last(style), w: typed(), ...(tones.length ? { p: tones.slice() } : {}) }),
+    draw: (s, c, w, size, p) => SZ.make(s, w ? settle(w) : data(), c.toLowerCase(), size, p).svg,
+    use: (s, c, w, p) => { const was = { tones: $('tones').value, s: style, c: style && last(style), w: typed(), touched: [...touched], added: [...added] }; style = s; if (c !== last(s)) past[s].push(c); SZ.codes.saw(s, c, p); const dye = String(p || '') !== String(tones); if (dye) { $('tones').value = (p || []).join(', '); mix(); } if (w) fill(w); if (w || dye) all(); else { main(); small(s); }
+      return () => { if (c === last(s) && past[s].length > 1 && !(was.s === s && was.c === c)) past[s].pop(); style = was.s; $('tones').value = was.tones; mix(); if (w) { fill(was.w); touched = new Set(was.touched); added = new Set(was.added); notes(); } all(); }; },
   };
   $('fields').innerHTML = spec.map(([k, l, c]) => `<div class="${c || ''}"><label for="f-${k}">${l}</label><textarea id="f-${k}" rows="1"></textarea></div>`).join('');
   $('picks').innerHTML = names.map((s) => `<button class="pick" data-id="${s}" aria-label="${SZ.styles[s].name}" title="${SZ.styles[s].name}"></button>`).join('');
@@ -152,17 +164,19 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
     SZ.ready = true; $('style').className = 'done'; let wait;
     $('say').oninput = () => { grow($('say')); clearTimeout(wait); wait = setTimeout(sort, 180); };
     $('fields').oninput = (e) => { touched.add(e.target.id.slice(2)); grow(e.target); notes(); clearTimeout(wait); wait = setTimeout(all, 120); };
+    $('tones').oninput = () => { clearTimeout(wait); wait = setTimeout(() => mix(true), 250); }; $('photo-it').onclick = () => $('photo').click(); $('photo').onchange = (e) => photo(e.target.files[0]);
+    const zone = document.querySelector('.tones'), over = (on) => (e) => { if (![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); zone.classList.toggle('over', on); }; zone.ondragover = over(true); zone.ondragleave = over(false); zone.ondrop = (e) => { over(false)(e); photo(e.dataTransfer.files[0]); };
     $('again').onclick = fresh;
     $('picks').onclick = (e) => { const b = e.target.closest('.pick'); if (b) { style = b.dataset.id; main(); } };
     $('shuffle').onclick = () => go(code()); $('back').onclick = () => { if (past[style].length > 1) { past[style].pop(); main(); small(style); } };
     /* a bare code stays in this style, a full one can switch style, and anything longer opens the paste panel */
-    $('code').onchange = (e) => { const t = e.target.value.trim(), r = SZ.codes.read(t, style), it = r.found[0]; e.target.value = SZ.codes.write(style, last(style)); if (!t || t.toUpperCase() === e.target.value) return;
-      if (r.found.length === 1 && !r.unsure.length) { if (it.w || it.s !== style || it.c !== last(style)) page.use(it.s, it.c, it.w); } else if (/^[a-z0-9]{1,12}$/i.test(t) && !names.includes(t.toLowerCase())) go(t.toUpperCase()); else shelf.openPaste(t); };
+    $('code').onchange = (e) => { const t = e.target.value.trim(), r = SZ.codes.read(t, style), it = r.found[0]; e.target.value = SZ.codes.write(style, last(style), tones); if (!t || t.toUpperCase() === e.target.value) return;
+      if (r.found.length === 1 && !r.unsure.length) { if (/^[a-z0-9]{1,12}$/i.test(t)) go(it.c); else if (it.w || !SZ.codes.same(it, page.now())) page.use(it.s, it.c, it.w, it.p); } else if (/^[a-z0-9]{1,12}$/i.test(t) && !names.includes(t.toLowerCase())) go(t.toUpperCase()); else shelf.openPaste(t); };
     $('code').onfocus = (e) => e.target.select();
     $('code').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
-    const linked = () => { const it = SZ.codes.fromLink(location.hash); if (!it) return false; if (!read) read = SZ.parse($('say').value); page.use(it.s, it.c, it.w); if (!it.w) all(); return true; };
+    const linked = () => { const it = SZ.codes.fromLink(location.hash); if (!it) return false; if (!read) read = SZ.parse($('say').value); page.use(it.s, it.c, it.w, it.p); if (!it.w) all(); return true; };
     shelf = SZ.shelf(page); window.addEventListener('hashchange', linked);
-    const own = $('say').value !== tries.Concert; if (own) { style = any(names); fresh(); } if (linked()) { if (!own && !SZ.codes.fromLink(location.hash).w) sort(); } else if (!own) land('Concert'); 
+    mix(); const own = $('say').value !== tries.Concert; if (own) { style = any(names); fresh(); } if (linked()) { if (!own && !SZ.codes.fromLink(location.hash).w) sort(); } else if (!own) land('Concert'); 
   }).catch((e) => { $('style').textContent = 'The typefaces didn’t load. Refresh the page to try again.'; console.error(e); });
 }
 </script>

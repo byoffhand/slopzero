@@ -8,7 +8,7 @@
   const wide = (font, s, size, track = 0) => (SZ.outline(font, s, track).w * size) / 100;
   const mid = (s, y, size, font, fill, w, track = 0) => T(s, { font, size, track, x: W / 2, y, anchor: 'm', fill, maxW: w }).svg;
   /* a small turn of hue, so two posters in one set are never quite the same */
-  const tint = (set, R) => { const t = R.r(-5, 5), go = (v) => (Array.isArray(v) ? v.map(go) : typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, go(q)])) : C.lum(v) > 0.93 || C.chroma(v) < 0.02 ? v : C.shift(v, 0, 0, t)); return go(set); };
+  const tint = (set, R) => { if (SZ.tones.now) return set; const t = R.r(-5, 5), go = (v) => (Array.isArray(v) ? v.map(go) : typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, go(q)])) : C.lum(v) > 0.93 || C.chroma(v) < 0.02 ? v : C.shift(v, 0, 0, t)); return go(set); };
   const reads = (c, list, min = 3.4) => C.on(c.bg, [...list, c.ink], min);
 
   /* ---------- Sunrise: symmetrical suns, drawn with a compass ---------- */
@@ -163,9 +163,9 @@
   /* codes that were chosen by hand keep the layout they were chosen in */
   const kept = { headliner: ['bpyc', 'r3xy', 'vkf7', 'cusd'], cutout: ['8hcf', 'eqmp', 'pe84', 'k23s'] };
   const start = (seed, s) => { W = SZ.W; H = SZ.H; return streams(seed, s); };
-  styles.sunrise = { name: 'Sunrise', palettes: styles.sunrise.palettes, make(d, _, p, seed) { const R = start(seed, 'sunrise'), kind = seed === '5wdn' ? 'daybreak' : R.pick.pick(['eclipse', 'gate', 'tide', 'daybreak', 'noon']), own = kind === 'daybreak' || kind === 'noon', set = seed === '5wdn' ? petalled[0] : tint(R.colour.pick(own ? petalled : kind === 'tide' ? dusk : [...dusk, ...day]), R.colour);
+  styles.sunrise = { name: 'Sunrise', palettes: styles.sunrise.palettes, make(d, _, p, seed) { const R = start(seed, 'sunrise'), kind = seed === '5wdn' ? 'daybreak' : R.pick.pick(['eclipse', 'gate', 'tide', 'daybreak', 'noon']), own = kind === 'daybreak' || kind === 'noon', set = seed === '5wdn' ? SZ.tones.pick([petalled[0]], R.colour) : tint(SZ.tones.pick(own ? petalled : kind === 'tide' ? dusk : [...dusk, ...day], R.colour), R.colour);
     return suns[kind](d, set, own ? ['germania', 'federo'] : R.type.pick(kind === 'eclipse' ? [['limelight', 'josefin']] : kind === 'gate' ? [['limelight', 'josefin'], ['abril', 'josefin']] : [['limelight', 'josefin'], ['rozha', 'josefin'], ['abril', 'josefin']]), R.layout); } };
   const join = (name, build, share) => { const old = styles[name], make = old.make; old.make = function (d, R0, p, seed) { if (kept[name].includes(seed)) return make(d, R0, p); const R = start(seed, name); return R.pick.chance(share) ? make(d, R0, p) : build(d, R); }; };
-  join('headliner', (d, R) => gigs[R.pick.pick(['bleed', 'slice', 'upright'])](d, tint(R.colour.pick(bills), R.colour), R, 'schibsted'), 0.25);
-  join('cutout', (d, R) => cuts[R.pick.pick(['inlay', 'torn', 'spot'])](d, tint(R.colour.pick(papers), R.colour), R, R.type.pick(['schibsted', 'schibsted', 'bricolage', 'sofia', 'league'])), 0.25);
+  join('headliner', (d, R) => gigs[R.pick.pick(['bleed', 'slice', 'upright'])](d, tint(SZ.tones.pick(bills, R.colour), R.colour), R, 'schibsted'), 0.25);
+  join('cutout', (d, R) => cuts[R.pick.pick(['inlay', 'torn', 'spot'])](d, tint(SZ.tones.pick(papers, R.colour), R.colour), R, R.type.pick(['schibsted', 'schibsted', 'bricolage', 'sofia', 'league'])), 0.25);
 })();

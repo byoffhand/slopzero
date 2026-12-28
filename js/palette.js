@@ -37,10 +37,10 @@
     navy: ['#dfe6f2', '#141414', '#1d2f6b', '#e5386f', '#ffd02e', '#2a66bd', '#2c8f5c'],
     teal: ['#ffe0ea', '#141414', '#0f7377', '#dd2f63', '#ffd23f', '#0f7377', '#2f8f5b'],
   };
-  SZ.palettes = Object.keys(sets);
-  SZ.palette = function (name, R, jitter) {
-    const j = jitter === undefined ? 1 : jitter, turn = R.r(-7, 7) * j;
-    let [bg, ink, a, b, c, d, g] = sets[name].map((h, i) => (C.lum(h) > 0.93 ? h : C.shift(h, R.r(-0.012, 0.012) * j, R.r(-0.06, 0.06) * j, turn + R.r(-3, 3) * j)));
+  SZ.palettes = Object.keys(sets); SZ.sets = sets;
+  SZ.palette = function (name, R, jitter, own) {
+    const j = own ? 0 : jitter === undefined ? 1 : jitter, turn = R.r(-7, 7) * j;
+    let [bg, ink, a, b, c, d, g] = (own || sets[name]).map((h, i) => (C.lum(h) > 0.93 ? h : C.shift(h, R.r(-0.012, 0.012) * j, R.r(-0.06, 0.06) * j, turn + R.r(-3, 3) * j)));
     if (C.contrast(bg, ink) < 6) ink = C.on(bg, ['#17130f', '#fffaf0'], 6);
     const p = { name, bg, ink, a, b, c, d, g, all: [bg, ink, a, b, c] };
     p.dark = p.all.slice().sort((x, y) => C.L(x) - C.L(y))[0];
@@ -49,7 +49,7 @@
     /* headline-size colour (3:1) and reading-size colour (4.5:1) on any ground */
     p.big = (g, ...prefer) => C.on(g, [...prefer, p.a, p.ink, p.light, p.dark], 3);
     p.small = (g, ...prefer) => C.on(g, [...prefer, p.ink, p.light, p.dark], 4.5);
-    p.flip = () => { const q = SZ.palette(name, SZ.rng('x'), 0); return q; };
+    p.flip = () => { const q = SZ.palette(name, SZ.rng('x'), 0, own); return q; };
     return p;
   };
 })();

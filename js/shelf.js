@@ -8,7 +8,7 @@
   const button = (text, onclick, cls) => make('button', { type: 'button', textContent: text, onclick, className: cls || '' });
 
   SZ.shelf = function (page) {
-    const K = SZ.codes, title = (s) => SZ.styles[s].name, code = (it) => K.write(it.s, it.c);
+    const K = SZ.codes, title = (s) => SZ.styles[s].name, code = (it) => K.write(it.s, it.c, it.p);
     const stack = [], top = () => stack[stack.length - 1] || document.body;
     const panel = (id, name) => { const d = make('dialog', { id, className: 'panel' }), h = make('h2', { textContent: name, id: id + '-h' }), tools = make('div', { className: 'tools' }), body = make('div', { className: 'body' });
       d.setAttribute('aria-labelledby', h.id); d.append(make('header', {}, h, tools, button('Close', () => d.close(), 'shut')), body); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.addEventListener('close', () => { stack.splice(stack.indexOf(d), 1); top().append(toast); }); document.body.append(d); return { d, body, tools, h, open: () => { stack.push(d); d.showModal(); } }; };
@@ -23,11 +23,11 @@
 
     /* ---------- small posters draw one at a time, and only once they scroll into view ---------- */
     const queue = []; let busy = false;
-    const work = () => { const t = queue.shift(); if (!t) { busy = false; return; } if (t.isConnected && t.closest('dialog[open]')) { t.innerHTML = page.draw(t.it.s, t.it.c, t.words); } setTimeout(work, 0); };
+    const work = () => { const t = queue.shift(); if (!t) { busy = false; return; } if (t.isConnected && t.closest('dialog[open]')) { t.innerHTML = page.draw(t.it.s, t.it.c, t.words, null, t.it.p); } setTimeout(work, 0); };
     const eye = new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) { eye.unobserve(x.target); queue.push(x.target); if (!busy) { busy = true; setTimeout(work, 0); } } }), { rootMargin: '200px' });
     const thumb = (it, words, onclick, label) => { const b = make('button', { type: 'button', className: 'thumb', onclick }); b.it = it; b.words = words; b.setAttribute('aria-label', label || `Use ${title(it.s)} ${it.c}`); eye.observe(b); return b; };
 
-    const use = (it, words) => { const back = page.use(it.s, it.c, words); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); say(`Now showing ${code(it)}.`, back); };
+    const use = (it, words) => { const back = page.use(it.s, it.c, words, it.p); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); say(`Now showing ${code(it)}.`, back); };
     const refresh = () => { const n = K.all().saved.length; $('saved').textContent = n ? `Saved (${n})` : 'Saved'; const on = K.isSaved(page.now()); $('save').innerHTML = HEART + 'Save'; $('save').setAttribute('aria-pressed', on); };
     const keep = (its) => { const r = K.save(its); picked.clear(); refresh(); return r; };
     const drop = (its) => { const before = K.all().saved; K.remove(its); refresh(); return () => { K.set(before); refresh(); if (shelf.d.open) draw(); }; };
@@ -40,9 +40,9 @@
     const share = panel('share', 'Share this poster'); let turn = 0, size = 'poster';
     const openShare = () => { const it = page.now(), framed = window.self !== window.top, stage = make('div', { className: 'stage' }), chips = make('div', { className: 'chips' }), about = make('p', {}), send = button('Share image', null, 'main'), down = button('Download image'), print = button('Download PDF'), ways = make('div', { className: 'ways' }, make('section', {}, make('h3', { textContent: 'Size' }), chips, about, make('div', { className: 'line' }, send, down, print)));
       chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Size');
-      [['A link to the poster', 'Includes everything you typed, so anyone with the link can read it.', K.link(location.href, it.s, it.c, it.w)], ['A link to the design', 'Opens this design with sample text, ready for someone else’s.', K.link(location.href, it.s, it.c)]].forEach(([h, p, v]) => { const box = make('input', { value: v, readOnly: true, disabled: framed }), b = button('Copy link', () => put(v, box)); box.setAttribute('aria-label', h); b.setAttribute('aria-label', `Copy ${h.toLowerCase()}`); b.disabled = framed; box.onfocus = () => box.select();
+      [['A link to the poster', 'Includes everything you typed, so anyone with the link can read it.', K.link(location.href, it.s, it.c, it.w, it.p)], ['A link to the design', 'Opens this design with sample text, ready for someone else’s.', K.link(location.href, it.s, it.c, null, it.p)]].forEach(([h, p, v]) => { const box = make('input', { value: v, readOnly: true, disabled: framed }), b = button('Copy link', () => put(v, box)); box.setAttribute('aria-label', h); b.setAttribute('aria-label', `Copy ${h.toLowerCase()}`); b.disabled = framed; box.onfocus = () => box.select();
         ways.append(make('section', {}, make('h3', { textContent: h }), make('p', { textContent: p }), make('div', { className: 'line' }, box, b))); });
-      const pick = async (id) => { size = id; const me = ++turn, z = SZ.sizes[id], svg = page.draw(it.s, it.c, null, id), stem = `${it.w.title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'poster'}-${code(it).toLowerCase()}-${z.inch ? z.inch.join('x') + 'in' : z.px.join('x')}`;
+      const pick = async (id) => { size = id; const me = ++turn, z = SZ.sizes[id], svg = page.draw(it.s, it.c, null, id, it.p), stem = `${it.w.title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'poster'}-${code(it).toLowerCase()}-${z.inch ? z.inch.join('x') + 'in' : z.px.join('x')}`;
         chips.replaceChildren(...Object.entries(SZ.sizes).map(([k, q]) => { const b = button(q.name, () => { pick(k); chips.children[Object.keys(SZ.sizes).indexOf(k)].focus(); }); b.setAttribute('aria-pressed', k === id); return b; }));
         stage.innerHTML = svg; stage.firstChild.style.aspectRatio = `${z.w} / ${z.h}`; about.textContent = z.inch ? `Print, ${z.inch.join(' × ')} in. PDF is the sharpest.` : `${z.note ? z.note + ', ' : ''}${z.px.join(' × ')} px`; send.disabled = down.disabled = true; send.hidden = !navigator.canShare; print.hidden = !z.inch; const lead = () => { print.className = send.hidden && z.inch ? 'main' : ''; down.className = send.hidden && !z.inch ? 'main' : ''; }; lead();
         print.onclick = async () => { print.disabled = true; try { fetchAway(await SZ.pdf(svg, z, it.w.title), stem + '.pdf'); say('Downloading the PDF.'); } catch { say('The PDF couldn’t be made. Download the image instead.'); } print.disabled = false; };
@@ -56,7 +56,7 @@
     /* ---------- compare ---------- */
     const side = panel('compare', 'Compare');
     const openCompare = (its, words) => { side.h.textContent = `Compare ${its.length} posters`; const grid = make('div', { className: 'compare' }); grid.style.setProperty('--n', Math.min(its.length, 4));
-      its.forEach((it) => { const w = words(it), here = { s: it.s, c: it.c, w: w || page.now().w }, h = button('', null, 'save'), show = () => { const on = K.isSaved(here); h.innerHTML = HEART + 'Save'; h.setAttribute('aria-pressed', on); }; h.onclick = () => { if (K.isSaved(here)) drop([here]); else keep([{ ...here, n: here.w.title }]); show(); if (shelf.d.open) draw(); }; show();
+      its.forEach((it) => { const w = words(it), here = { s: it.s, c: it.c, ...(it.p ? { p: it.p } : {}), w: w || page.now().w }, h = button('', null, 'save'), show = () => { const on = K.isSaved(here); h.innerHTML = HEART + 'Save'; h.setAttribute('aria-pressed', on); }; h.onclick = () => { if (K.isSaved(here)) drop([here]); else keep([{ ...here, n: here.w.title }]); show(); if (shelf.d.open) draw(); }; show();
         grid.append(make('div', {}, thumb(it, w, () => use(it, w)), make('p', { className: 'code', textContent: code(it) }), make('div', { className: 'line' }, button('Use this', () => use(it, w), 'main'), h))); });
       side.body.replaceChildren(grid); side.open(); };
 

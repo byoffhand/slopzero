@@ -143,7 +143,7 @@
   } };
 
   /* 11. Slap: the words are stickers too, stuck on among the drawings */
-  SZ.styles.slap = { name: 'Slap', palettes: sets, make(d, R, p) {
+  SZ.styles.slap = { name: 'Slap', ground: 2, palettes: sets, make(d, R, p) {
     const { W, H, M, tall, c, ink, head, pills, label, keep, sheet, set: { back, front, mark } } = setup(d, R, p), tf = R.type.pick(['bowlby', 'gabarito', 'caprasimo', 'schibsted']), tilt = R.layout.r(2, 3.8) * (R.layout.chance(0.72) ? -1 : 1), bg = c.a;
     const col = R.colour.shuffle([c.b, ink, c.d]).find((q) => q !== bg && C.contrast(q, WHITE) >= 3.6 && C.contrast(q, bg) > 1.15) || ink;
     const edged = (svg, e) => { const ds = [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join(''), parts = (ds.match(/M[^M]+/g) || []).map((s) => { let x = 1e9, X = -1e9, y = 1e9, Y = -1e9; s.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, a, b) => { x = Math.min(x, +a); X = Math.max(X, +a); y = Math.min(y, +b); Y = Math.max(Y, +b); }); return { s, x, X, y, Y }; });

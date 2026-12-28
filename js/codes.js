@@ -6,8 +6,11 @@
   const K = (SZ.codes = {});
   const styles = () => Object.keys(SZ.styles);
 
-  K.write = (s, c) => `${s}-${c}`.toUpperCase();
-  K.same = (a, b) => a.s === b.s && a.c === b.c;
+  /* chosen colours follow the code: FOLK-UKNF-77814A-F7EED8 */
+  const TINTS = '((?:-[0-9a-f]{6}){1,5}(?![a-z0-9]))?', tints = (t) => (t ? t.toLowerCase().split('-').filter(Boolean).map((h) => '#' + h) : null), paint = (p) => (Array.isArray(p) && p.length ? p.filter((h) => /^#[0-9a-f]{6}$/i.test(h)).slice(0, 5).map((h) => h.toLowerCase()) : []);
+  const it4 = (s, c, w, p) => ({ s: s.toLowerCase(), c: c.toUpperCase(), w, ...(p ? { p } : {}) });
+  K.write = (s, c, p) => [s, c, ...paint(p).map((h) => h.slice(1))].join('-').toUpperCase();
+  K.same = (a, b) => a.s === b.s && a.c === b.c && String(a.p || '') === String(b.p || '');
 
   /* ---------- words: what a poster says, checked because links and backups come from anywhere ---------- */
   K.words = (w) => { if (!w || typeof w !== 'object') return null; const line = (v) => (typeof v === 'string' ? v.slice(0, 2000) : ''), out = {};
@@ -15,8 +18,8 @@
     out.topics = out.topics.filter((t) => SZ.topics.includes(t)); return out; };
   K.pack = (w) => { const bytes = new TextEncoder().encode(JSON.stringify(PARTS.map((k) => w[k]))); let s = ''; bytes.forEach((b) => (s += String.fromCharCode(b))); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   K.unpack = (t) => { try { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), l = JSON.parse(new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0)))); return Array.isArray(l) ? K.words(Object.fromEntries(PARTS.map((k, i) => [k, l[i]]))) : null; } catch { return null; } };
-  K.link = (base, s, c, w) => `${base.split('#')[0]}#${K.write(s, c)}${w ? '&w=' + K.pack(w) : ''}`;
-  K.fromLink = (hash) => { const m = /#([a-z]+)-([a-z0-9]{1,12})(?:&w=([\w-]+))?/i.exec(hash); return m && styles().includes(m[1].toLowerCase()) ? { s: m[1].toLowerCase(), c: m[2].toUpperCase(), w: m[3] ? K.unpack(m[3]) : null } : null; };
+  K.link = (base, s, c, w, p) => `${base.split('#')[0]}#${K.write(s, c, p)}${w ? '&w=' + K.pack(w) : ''}`;
+  K.fromLink = (hash) => { const m = new RegExp('#([a-z]+)-([a-z0-9]{1,12})' + TINTS + '(?:&w=([\\w-]+))?', 'i').exec(hash); return m && styles().includes(m[1].toLowerCase()) ? it4(m[1], m[2], m[4] ? K.unpack(m[4]) : null, tints(m[3])) : null; };
 
   /* ---------- finding codes in a messy list ---------- */
   const apart = (a, b) => { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; };
@@ -24,9 +27,10 @@
   /* gives { found: [{ s, c, w }], unsure: [{ word, s, c }] }; a code with no style in front belongs to the last style named, or to `now` */
   K.read = (text, now) => { const found = [], unsure = [], names = styles();
     const add = (it) => { if (!found.some((f) => K.same(f, it) && !f.w === !it.w)) found.push(it); };
-    const whole = /^\s*([a-z]+)\s*[-\u2013 ]\s*([a-z0-9]{1,12})\s*$/i.exec(text);
-    if (whole && names.includes(whole[1].toLowerCase())) return { found: [{ s: whole[1].toLowerCase(), c: whole[2].toUpperCase(), w: null }], unsure };
-    text = text.replace(/\S*#[a-z]+-[a-z0-9]{1,12}(?:&w=[\w-]+)?/gi, (m) => { const it = K.fromLink(m); if (it) add(it); return it ? ' ' : m; });
+    const whole = new RegExp('^\\s*([a-z]+)\\s*[-\\u2013 ]\\s*([a-z0-9]{1,12})' + TINTS + '\\s*$', 'i').exec(text);
+    if (whole && names.includes(whole[1].toLowerCase())) return { found: [it4(whole[1], whole[2], null, tints(whole[3]))], unsure };
+    text = text.replace(/\S*#[a-z]+-[a-z0-9]{1,12}(?:-[0-9a-f]{6}){0,5}(?:&w=[\w-]+)?/gi, (m) => { const it = K.fromLink(m); if (it) add(it); return it ? ' ' : m; });
+    text = text.replace(/\b([a-z]+)-([a-z0-9]{1,12})((?:-[0-9a-f]{6}){1,5})(?![a-z0-9])/gi, (m, s, c, p) => { if (!names.includes(s.toLowerCase())) return m; add(it4(s, c, null, tints(p))); return ` ${s} `; });
     const words = [...text.matchAll(/[\p{L}\p{N}]+/gu)]; let style = null, guess = null;
     words.forEach((m, i) => { const word = m[0], low = word.toLowerCase(), next = words[i + 1], prev = words[i - 1];
       if (names.includes(low)) { style = low; guess = null; return; }
@@ -38,7 +42,7 @@
     return { found: found.filter((f) => f.s), unsure }; };
 
   /* ---------- saved and recent, kept in this browser ---------- */
-  const item = (it) => { if (!it || !styles().includes(it.s) || !ANY.test(it.c || '')) return null; const o = { s: it.s, c: it.c.toUpperCase() }, w = K.words(it.w); if (w) o.w = w; if (typeof it.n === 'string') o.n = it.n.slice(0, 80); return o; };
+  const item = (it) => { if (!it || !styles().includes(it.s) || !ANY.test(it.c || '')) return null; const o = { s: it.s, c: it.c.toUpperCase() }, w = K.words(it.w), p = paint(it.p); if (p.length) o.p = p; if (w) o.w = w; if (typeof it.n === 'string') o.n = it.n.slice(0, 80); return o; };
   const clean = (d) => ({ saved: (Array.isArray(d && d.saved) ? d.saved : []).map(item).filter(Boolean).slice(0, MOST), recent: (Array.isArray(d && d.recent) ? d.recent : []).map(item).filter(Boolean).slice(0, RECENT) });
   let held = null; K.kept = true;
   K.all = () => { if (K.kept) try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { if (!(e instanceof SyntaxError)) K.kept = false; } return held || (held = clean(null)); };
@@ -51,7 +55,7 @@
   K.remove = (its) => { const d = K.all(); d.saved = d.saved.filter((q) => !its.some((it) => exact(q, it))); put(d); };
   K.set = (saved) => put({ ...K.all(), saved });
   K.name = (it, n) => { const d = K.all(), q = d.saved.find((x) => exact(x, it)); if (q) { q.n = n.trim().slice(0, 80); put(d); } };
-  K.saw = (s, c) => { const d = K.all(), it = { s, c }; d.recent = [it, ...d.recent.filter((q) => !K.same(q, it))].slice(0, RECENT); put(d); };
+  K.saw = (s, c, p) => { const d = K.all(), it = { s, c, ...(p && p.length ? { p } : {}) }; d.recent = [it, ...d.recent.filter((q) => !K.same(q, it))].slice(0, RECENT); put(d); };
   K.backup = () => JSON.stringify({ slopzero: 1, saved: K.all().saved }, null, 1);
   K.restore = (text) => { let d; try { d = JSON.parse(text); } catch { return null; } if (!d || !d.slopzero || !Array.isArray(d.saved)) return null; const good = clean(d).saved; return { ...K.save(good), read: good.length }; };
 })();
