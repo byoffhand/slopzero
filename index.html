@@ -29,7 +29,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 .fields textarea{min-height:50px}
 #notes{margin:16px 0 0;padding:0;list-style:none;color:var(--body);font-size:16px}#notes li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding:8px 0;min-height:44px}
 #again{margin-top:14px}
-#poster{width:min(100%,calc((100dvh - 236px)*.75));min-width:min(100%,300px);margin:0 auto;aspect-ratio:3/4;border-radius:3px;overflow:hidden;background:var(--tile);box-shadow:0 1px 2px rgb(0 0 0/.18),0 14px 36px rgb(0 0 0/.16)}
+#poster{width:min(100%,calc((100dvh - 268px)*.75));min-width:min(100%,300px);margin:0 auto;aspect-ratio:3/4;border-radius:3px;overflow:hidden;background:var(--tile);box-shadow:0 1px 2px rgb(0 0 0/.18),0 14px 36px rgb(0 0 0/.16)}
 #poster svg,.pick svg{display:block;width:100%;height:100%}
 .row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px}
 #code{width:17ch;min-height:44px;padding:0 10px;text-align:center;background:none;border-color:var(--rule);font:16px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-transform:uppercase}
@@ -38,9 +38,8 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 @media (hover:hover) and (pointer:fine){.pick:hover{transform:translateY(-3px)}}
 #style{text-align:center;color:var(--muted);font-size:16px;margin:10px 0 0}
 @media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "show" "fix";grid-template-rows:none}.show{position:static}#poster{width:min(100%,460px)}#picks{display:flex;overflow-x:auto;margin-inline:calc(var(--gutter)*-1);padding:5px var(--gutter)}.pick{flex:0 0 72px}}
-@media (max-width:480px){.fields{grid-template-columns:1fr}}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.top h1{margin:0}
-.codes{margin-top:8px}.heart{vertical-align:-3px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.save[aria-pressed=true] .heart{fill:var(--amber);stroke:var(--amber)}
+@media (max-width:480px){.fields{grid-template-columns:1fr}#code{flex:0 1 100%}}
+.codes{margin-top:14px;flex-wrap:wrap}#style.done{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.heart{vertical-align:-3px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.save[aria-pressed=true] .heart{fill:var(--amber);stroke:var(--amber)}
 .panel{width:min(1080px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--fg);box-shadow:0 24px 80px rgb(0 0 0/.35)}.panel[open]{display:flex;flex-direction:column}.panel::backdrop{background:rgb(0 0 0/.45)}
 .panel header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:20px clamp(16px,3vw,28px) 14px;border-bottom:1px solid var(--rule)}.panel h2{margin:0;font-size:26px}.panel h3{margin:28px 0 12px;font-size:18px;font-weight:600;letter-spacing:-.01em}html:has(dialog[open]){overflow:hidden}.tools{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.tools:empty{display:none}.panel header{column-gap:6px}
 .panel .body{overflow:auto;padding:20px clamp(16px,3vw,28px) 28px}.panel p{margin:0}#copy,#paste{width:min(760px,calc(100vw - 32px))}#pasted{font:16px/1.5 "IBM Plex Mono",ui-monospace,monospace;resize:vertical}
@@ -62,7 +61,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 <body>
 <main class="wrap">
 <section class="say">
-<div class="top"><h1>Slop Zero</h1><button id="saved">Saved</button></div>
+<h1>Slop Zero</h1>
 <label for="say">What’s the poster for?</label>
 <textarea id="say" spellcheck="true"></textarea>
 <div class="try" id="try"><span>Try</span></div>
@@ -70,9 +69,9 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
 <section class="show" aria-label="Poster">
 <div id="poster" role="img"></div>
 <div class="row"><button id="back">Back</button><button id="shuffle" class="main">Shuffle</button><button id="save" class="save" aria-pressed="false">Save</button></div>
-<div class="row codes"><input id="code" aria-label="Poster code" maxlength="2000" spellcheck="false" autocomplete="off"><button id="copy-it">Copy</button><button id="paste-it">Paste</button></div>
 <div id="picks" role="group" aria-label="Style"></div>
 <p id="style">Loading typefaces…</p>
+<div class="row codes"><input id="code" aria-label="Poster code" maxlength="2000" spellcheck="false" autocomplete="off"><button id="copy-it">Copy</button><button id="paste-it">Paste</button><button id="saved">Saved</button></div>
 </section>
 <section class="fix">
 <h2>Fix anything that landed in the wrong place</h2>
@@ -146,7 +145,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
   for (const k in tries) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { if (SZ.ready) land(k); }; $('try').append(b); }
   $('say').value = tries.Concert; grow($('say'));
   SZ.load(SZ.faces).then(() => {
-    SZ.ready = true; let wait;
+    SZ.ready = true; $('style').className = 'done'; let wait;
     $('say').oninput = () => { grow($('say')); clearTimeout(wait); wait = setTimeout(sort, 180); };
     $('fields').oninput = (e) => { touched.add(e.target.id.slice(2)); grow(e.target); notes(); clearTimeout(wait); wait = setTimeout(all, 120); };
     $('again').onclick = fresh;

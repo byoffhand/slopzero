@@ -25,7 +25,7 @@
     const thumb = (it, words, onclick, label) => { const b = make('button', { type: 'button', className: 'thumb', onclick }); b.it = it; b.words = words; b.setAttribute('aria-label', label || `Use ${title(it.s)} ${it.c}`); eye.observe(b); return b; };
 
     const use = (it, words) => { const back = page.use(it.s, it.c, words); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); say(`Now showing ${code(it)}.`, back); };
-    const refresh = () => { const n = K.all().saved.length; $('saved').textContent = n ? `Saved ${n}` : 'Saved'; const on = K.isSaved(page.now()); $('save').innerHTML = HEART + (on ? 'Saved' : 'Save'); $('save').setAttribute('aria-pressed', on); };
+    const refresh = () => { const n = K.all().saved.length; $('saved').textContent = n ? `Saved ${n}` : 'Saved'; const on = K.isSaved(page.now()); $('save').innerHTML = HEART + 'Save'; $('save').setAttribute('aria-pressed', on); };
     const keep = (its) => { const r = K.save(its); picked.clear(); refresh(); return r; };
     const drop = (its) => { const before = K.all().saved; K.remove(its); refresh(); return () => { K.set(before); refresh(); if (shelf.d.open) draw(); }; };
 
@@ -41,7 +41,7 @@
     /* ---------- compare ---------- */
     const side = panel('compare', 'Compare');
     const openCompare = (its, words) => { side.h.textContent = `Compare ${its.length} posters`; const grid = make('div', { className: 'compare' }); grid.style.setProperty('--n', Math.min(its.length, 4));
-      its.forEach((it) => { const w = words(it), here = { s: it.s, c: it.c, w: w || page.now().w }, h = button('', null, 'save'), show = () => { const on = K.isSaved(here); h.innerHTML = HEART + (on ? 'Saved' : 'Save'); h.setAttribute('aria-pressed', on); }; h.onclick = () => { if (K.isSaved(here)) drop([here]); else keep([{ ...here, n: here.w.title }]); show(); if (shelf.d.open) draw(); }; show();
+      its.forEach((it) => { const w = words(it), here = { s: it.s, c: it.c, w: w || page.now().w }, h = button('', null, 'save'), show = () => { const on = K.isSaved(here); h.innerHTML = HEART + 'Save'; h.setAttribute('aria-pressed', on); }; h.onclick = () => { if (K.isSaved(here)) drop([here]); else keep([{ ...here, n: here.w.title }]); show(); if (shelf.d.open) draw(); }; show();
         grid.append(make('div', {}, thumb(it, w, () => use(it, w)), make('p', { className: 'code', textContent: code(it) }), make('div', { className: 'line' }, button('Use this', () => use(it, w), 'main'), h))); });
       side.body.replaceChildren(grid); side.open(); };
 
@@ -71,7 +71,7 @@
     const draw = () => { const { saved, recent } = K.all(), count = {}; saved.forEach((it) => (count[it.s] = (count[it.s] || 0) + 1)); if (only && !count[only]) only = ''; saveOut.disabled = !saved.length; const out = [];
       if (!K.kept) out.push(make('p', { className: 'ask', textContent: 'This browser won’t let the page store anything, so saved posters last until you leave. Back them up to keep them.' }));
       if (saved.length) { const chip = (s, t) => { const b = button(t, () => { only = s; draw(); }); b.setAttribute('aria-pressed', only === s); return b; }, chips = make('div', { className: 'chips' }, chip('', 'All styles'), ...Object.keys(SZ.styles).filter((s) => count[s]).map((s) => chip(s, `${title(s)} ${count[s]}`))); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Style');
-        const flip = (v, t) => { const b = button(t, () => { mine = v; draw(); }); b.setAttribute('aria-pressed', mine === v); return b; }, sw = make('div', { className: 'chips' }, make('span', { textContent: 'Show them with' }), flip(false, 'My current words'), flip(true, 'Their saved words'));
+        const flip = (v, t) => { const b = button(t, () => { mine = v; draw(); }); b.setAttribute('aria-pressed', mine === v); return b; }, sw = make('div', { className: 'chips' }, make('span', { textContent: 'Preview with' }), flip(false, 'Current text'), flip(true, 'Saved text'));
         const grid = make('div', { className: 'cards' }); saved.forEach((it, i) => { if (only && it.s !== only) return; const tick = make('input', { type: 'checkbox', checked: picked.has(i), onchange: () => { if (tick.checked) picked.add(i); else picked.delete(i); drawBar(); } }); tick.setAttribute('aria-label', `Select ${code(it)}`);
           const name = make('input', { className: 'name', value: it.n || '', placeholder: 'Add a name', maxLength: 80, onchange: () => { K.name(it, name.value); it.n = name.value; }, onkeydown: (e) => { if (e.key === 'Enter') name.blur(); } }); name.setAttribute('aria-label', `Name for ${code(it)}`);
           grid.append(make('div', { className: 'card' }, thumb(it, words(it), () => use(it, words(it)), `Use ${title(it.s)} ${it.c}${it.n ? ', ' + it.n : ''}`), make('label', { className: 'tick' }, tick), make('p', { className: 'code', textContent: code(it) }), name)); }); out.push(chips, sw, grid); }
