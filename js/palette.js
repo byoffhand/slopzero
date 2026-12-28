@@ -41,7 +41,7 @@
   SZ.palette = function (name, R, jitter, own) {
     const j = own ? 0 : jitter === undefined ? 1 : jitter, turn = R.r(-7, 7) * j;
     let [bg, ink, a, b, c, d, g] = (own || sets[name]).map((h, i) => (C.lum(h) > 0.93 ? h : C.shift(h, R.r(-0.012, 0.012) * j, R.r(-0.06, 0.06) * j, turn + R.r(-3, 3) * j)));
-    if (C.contrast(bg, ink) < 6) ink = C.on(bg, ['#17130f', '#fffaf0'], 6);
+    if (C.contrast(bg, ink) < (own && !SZ.tones.held ? 4.1 : 6)) ink = C.on(bg, ['#17130f', '#fffaf0'], 6);
     const p = { name, bg, ink, a, b, c, d, g, all: [bg, ink, a, b, c] };
     p.dark = p.all.slice().sort((x, y) => C.L(x) - C.L(y))[0];
     p.light = p.all.slice().sort((x, y) => C.L(y) - C.L(x))[0];

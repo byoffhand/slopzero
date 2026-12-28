@@ -1,6 +1,6 @@
 /* Colours people choose: reading them from words, numbers or a photo, and working them into a colour set that was designed for the poster. */
 (function () {
-  const SZ = (window.SZ = window.SZ || {}), C = SZ.colour, V = (SZ.tones = { now: null, MOST: 5 });
+  const SZ = (window.SZ = window.SZ || {}), C = SZ.colour, V = (SZ.tones = { now: null, MOST: 5, /* chosen by hand in these colours, so they stay exactly as they were */ kept: ['archway-729u', 'folk-whzp', 'overprint-34z7', 'glow-65f6', 'sunrise-c8rc', 'glow-ejkc', 'cutout-h5qd'], held: false });
   const polar = (h) => { const [L, a, b] = C.lab(h); return [L, Math.hypot(a, b), Math.atan2(b, a)]; };
   /* a colour the screen can't show loses strength, never its hue */
   const show = (L, c, t) => { L = Math.min(1, Math.max(0, L)); for (let i = 0; i < 40; i++) { const r = C.unlab([L, c * Math.cos(t), c * Math.sin(t)]); if (r.every((v) => v > -0.004 && v < 1.004)) return C.hex(r); c *= 0.93; } return C.hex([L, L, L]); };
@@ -110,6 +110,9 @@
       const m = i === 0 || (exact.has(a) && !exact.has(b)) ? b : exact.has(b) ? a : b, o = m === a ? b : a;
       /* one moves away first, and the other only if that isn't enough */
       for (const [x, y] of [[m, o], [o, m]]) { const dir = P[x][0] > P[y][0] ? 1 : -1, q = polar(map[x]), held = map[x]; for (let k = 0; k < 40 && C.contrast(map[a], map[b]) < need && q[0] > 0 && q[0] < 1; k++) { q[0] += dir * 0.02; map[x] = show(...q); } if (exact.has(x) && map[x] !== held) cost += 0.2; } }
+    /* a set only suits if the leading colour got to lead, and light lettering looks better than dark on a mid-tone */
+    if (!V.held && wide.length && mine.length > 1 && !wide.some((h) => exact.has(h) && map[h] === mine[0])) cost += 0.4;
+    if (!V.held && !flat && wide.length && C.L(map[old[0]]) < 0.62 && C.L(map[ink]) < C.L(map[old[0]])) cost += 0.25;
     return { set: swap(set, map), cost };
   };
   /* with colours chosen, a code picks from the sets that suit them; without, it picks exactly as it always has */

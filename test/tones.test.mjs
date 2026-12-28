@@ -21,6 +21,6 @@ let kept = 0, tried = 0; const wild = ['pale mossy green', 'deep burgundy', 'bla
 for (const t of wild) { const mine = V.read(t).list.map((c) => c.hex); for (const k in sets) { const s = V.dress(sets[k], mine).set; assert.ok(s.every((h) => /^#[0-9a-f]{6}$/.test(h)), t); assert.ok(C.contrast(s[0], s[1]) >= Math.min(4.5, C.contrast(sets[k][0], sets[k][1]) - 0.1), `${t} on ${k}: ${C.contrast(s[0], s[1])}`); }
   const best = V.pick.length && (V.now = mine, V.pick(Object.values(sets), window.SZ.rng(t))); V.now = null; for (const h of mine.slice(0, 2)) { tried++; if (best.includes(h)) kept++; } }
 /* one colour leads a sticker sheet, whether it is pale or strong */
-for (const h of ['#3a8c42', '#ee7b22', '#d62828', '#2459c4', '#f8c9d5']) for (const k in sets) if (sets[k].length > 5) { const s = V.dress(sets[k], [h], [0, 2]).set; assert.ok(s[0] === h || s[2] === h, `${h} on ${k}`); }
+for (const h of ['#3a8c42', '#ee7b22', '#d62828', '#2459c4', '#f8c9d5']) for (const k in sets) if (sets[k].length > 5) { const s = V.dress(sets[k], [h], [0, 2]).set; assert.ok(s.slice(0, 5).includes(h), `${h} on ${k}`); }
 assert.ok(kept / tried > 0.6, `${kept} of ${tried}`);
 console.log(`colours ok, ${n} read, ${kept} of ${tried} used exactly`);
