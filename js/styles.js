@@ -30,7 +30,7 @@
 
   /* 1. Engraved: decorative lettering, leafy ornament and a cut-paper landscape */
   styles.engraved = { name: 'Engraved', palettes: ['meadow', 'mint', 'sky', 'rosewood', 'linen', 'mustard', 'lilac', 'brick'], make(d, R, p) {
-    const L = lines(d), type = R.type.pick([['caprasimo', 'federo'], ['limelight', 'marcellus'], ['germania', 'marcellus'], ['germania', 'josefin']]), k = R.layout.i(0, 2);
+    const L = lines(d), type = R.type.pick([['germania', 'federo'], ['germania', 'federo'], ['germania', 'marcellus'], ['germania', 'josefin']]), k = R.layout.i(0, 2);
     const ink = p.isDark ? p.light : p.dark, bg = p.isDark ? p.light : p.bg, acc = p.isDark ? p.bg : C.on(bg, [p.a, p.c, p.ink], 2.6), inkT = C.on(bg, [p.isDark ? p.dark : p.ink, p.dark], 6);
     let g = '', y = 128;
     if (d.kicker) { const t = T(d.kicker, { font: type[1], size: 27, x: W / 2, y: y, anchor: 'm', maxW: 560 + X, track: 0.03 }); g += P(t.d, inkT); y += 30; }
@@ -42,8 +42,11 @@
     if (L.fine.length) { const s = row(L.fine, { font: type[1], size: 26, wrap: true, x: W / 2, y: y + 24, anchor: 'm', maxW: 660 + X, fill: inkT, mark: starMark(acc) }); g += s.svg; y = s.y2 + 12; }
     if (!flip) g += G(`translate(${W / 2} ${y + 26})`, A.divider(190, acc)); const top = flip ? 28 : Math.max(y + 50, 520 * Math.min(1, Y)), sh = flip ? H - 28 - (y - 78) - 48 : H - 28 - top;
     const pale = C.L(bg) > 0.93 ? p.b : '#fffdf6', deep = C.on(bg, [p.dark], 6), mid0 = C.L(acc) < 0.75 ? acc : C.shift(acc, -0.15), mid = C.contrast(mid0, deep) < 1.9 ? C.mix(p.a, deep, 0.25) : mid0;
-    const scene = A.scene(R.art.pick(A.views.framed), R.art, 28, top, W - 56, sh, { sky: bg, far: C.mix(mid, bg, 0.35), mid, dark: C.on(bg, [p.dark], 6), light: C.contrast(pale, bg) > 1.08 ? pale : C.mix(bg, '#ffffff', 0.7), sun: C.on(bg, warm([p.c, p.a, p.b].filter((c) => c !== acc && C.contrast(c, mid) > 1.25)).concat(p.b), 1.3) }, { sun: true, guest: d.topics.includes('cat') ? 'cat' : null });
-    return wrapSvg(bg, A.clip(`M46 46H${W - 46}V${flip ? n(28 + sh) : H - 46}H46Z`, scene) + A.frame(28, C.on(bg, [p.dark], 6), k) + (flip ? G(`translate(0 ${n(28 + sh - 78 + 6)})`, g) : g));
+    const kind = R.art.pick(A.views.framed), win = flip || kind === 'forest' || kind === 'tropics', drop = flip ? 30 : win ? 34 : 0, side2 = win ? 58 : 28, scene = A.scene(kind, R.art, side2, top + drop, W - 2 * side2, sh - drop - (win && !flip ? 28 : 0), { sky: bg, far: C.mix(mid, bg, 0.35), mid, dark: C.on(bg, [p.dark], 6), light: C.contrast(pale, bg) > 1.08 ? pale : C.mix(bg, '#ffffff', 0.7), sun: C.on(bg, warm([p.c, p.a, p.b].filter((c) => c !== acc && C.contrast(c, mid) > 1.25)).concat(p.b), 1.3) }, { sun: true, guest: d.topics.includes('cat') ? 'cat' : null });
+    /* an open scene settles into the corners of the frame; one with tall trees, or at the top of the sheet, sits in a window of its own */
+    const q = win ? 62 : 46, b2 = flip ? 28 + sh : H - q, c = [win ? 24 : 27, win ? 13 : 16, 0][k], cut = (dx, dy) => (k === 1 ? `h${dx * c}v${dy * c}h${dx * c}v${dy * c}` : `l${dx * c} ${dy * c}`), e = k === 1 ? 2 * c : c, y1 = flip ? q : top + 6;
+    const pane = !win ? `M46 46H${W - 46}V${H - 46 - e}${k === 1 ? `h${-c}v${c}h${-c}v${c}` : cut(-1, 1)}H${46 + e}${k === 1 ? `v${-c}h${-c}v${-c}h${-c}` : cut(-1, -1)}Z` : (flip ? `M${q + e} ${q}H${W - q - e}${k === 1 ? `v${c}h${c}v${c}h${c}` : cut(1, 1)}` : `M${q} ${n(y1 + 96)}A${W / 2 - q} 96 0 0 1 ${W - q} ${n(y1 + 96)}`) + `V${n(b2 - e)}${k === 1 ? `h${-c}v${c}h${-c}v${c}` : cut(-1, 1)}H${q + e}${k === 1 ? `v${-c}h${-c}v${-c}h${-c}` : cut(-1, -1)}${flip ? `V${q + e}${k === 1 ? `h${c}v${-c}h${c}v${-c}` : cut(1, -1)}` : ''}Z`;
+    return wrapSvg(bg, A.clip(pane, (win ? B(0, 0, W, H, bg) : '') + scene) + (win ? S(pane, C.on(bg, [p.dark], 6), 5, 'stroke-linejoin="round"') : '') + A.frame(28, C.on(bg, [p.dark], 6), k) + (flip ? G(`translate(0 ${n(28 + sh - 78 + 6)})`, g) : g));
   } };
 
   /* 2. Sunrise: tapering rays, a ringed sun and scalloped clouds in three inks */
