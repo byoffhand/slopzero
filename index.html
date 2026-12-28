@@ -75,15 +75,17 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
   const tries = {
     Concert: 'Neon Harbour are headlining the Starlight Ballroom on March 13, with Paper Tigers and June Moon opening. Doors at 7, show at 8. Tickets are $25 at the door, all ages.',
     Fundraiser: 'We’re hosting a chili cook-off to raise money for the Eastside Food Bank. It’s on February 20 from noon to 4pm at Grant Park Pavilion. $10 a bowl, kids eat free. Live music by The Porch Lights.',
-    Notice: 'The rooftop pool will be closed for repairs from March 1 to March 12. The gym and sauna are still open. Questions? Call the front desk at 555-0142.',
     Class: 'Learn to throw a pot! Beginner pottery class every Tuesday, 6 to 8pm at Mudlark Studio, 88 King Street. $40 per class, clay and tools included. Sign up at mudlarkstudio.com',
-    'Grand opening': 'Grand opening! Fern & Fig opens on April 10 at 8am, 55 Water Street. Free coffee and cinnamon buns all morning. Dogs welcome.',
+    Opening: 'Grand opening! Fern & Fig opens on April 10 at 8am, 55 Water Street. Free coffee and cinnamon buns all morning. Dogs welcome.',
   };
+  /* the styles that suit each example, and codes known to look good in each style */
+  const suits = { Concert: names, Fundraiser: ['engraved', 'cutout', 'folk'], Class: ['engraved', 'cutout', 'folk', 'glow'], Opening: ['engraved', 'cutout', 'folk'] };
+  const good = { engraved: 'L33L HH58 BMQK', sunrise: '5WDN', incline: 'VLT9 KQPK', headliner: 'BPYC R3XY VKF7 CUSD', cutout: '8HCF EQMP PE84 K23S', archway: 'JXTK BCEB HXXS', folk: 'X7WA UKNF P76G DT47 5VGD', overprint: 'X739 GDJM REWR TBD3 J264 42DD', glow: '4V6P 6G7X UTE4 AF62 VJ3C YZDX GZKZ QSSD 32EQ SCFM' };
   const spec = [['title', 'Headline', 'full'], ['kicker', 'Line above'], ['support', 'Supporting lines'], ['when', 'Date and time'], ['where', 'Place'], ['fine', 'Small print', 'full']], lists = ['support', 'when', 'where', 'fine'];
   /* codes known to look good, so the first poster in each style is a strong one */
   const past = Object.fromEntries(Object.entries({ engraved: 'L33L', sunrise: '5WDN', incline: 'KQPK', headliner: 'BPYC', cutout: 'PE84', archway: 'JXTK', folk: 'UKNF', overprint: 'X739', glow: 'UTE4' }).map(([k, v]) => [k, [v]]));
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = () => Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
-  let style = 'folk', read = null, touched = new Set(), added = new Set(), timer, job = 0;
+  let style = '', read = null, touched = new Set(), added = new Set(), timer, job = 0;
   const last = (s) => past[s][past[s].length - 1], el = (k) => $('f-' + k);
   const data = () => { const d = { topics: read.topics }; for (const [k] of spec) { const v = el(k).value; d[k] = lists.includes(k) ? v.split('\n') : v.replace(/\s*\n\s*/g, ' '); }
     /* with no headline, the next most useful line steps up */
@@ -104,11 +106,14 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
     const odd = [...new Set([...spec.map(([k]) => el(k).value).join('')].filter((c) => /\S/.test(c) && !SZ.fit('schibsted', c)))]; if (odd.length) note(`These typefaces don’t have ${odd.slice(0, 8).join(' ')}, so the poster skips ${odd.length > 1 ? 'them' : 'it'}.`);
     $('again').hidden = !touched.size; };
   const sort = () => { read = SZ.parse($('say').value); for (const [k] of spec) if (!touched.has(k)) { el(k).value = [].concat(read[k]).join('\n'); grow(el(k)); } notes(); all(); };
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  /* an example lands on a style that suits it, and a different one each time */
+  const land = (k) => { style = any(suits[k].filter((s) => s !== style)); const c = any(good[style].split(' ')); if (c !== last(style)) past[style].push(c); $('say').value = tries[k]; grow($('say')); fresh(); };
   const fresh = () => { touched.clear(); added.clear(); sort(); };
   const go = (c) => { past[style].push(c); main(); small(style); };
   $('fields').innerHTML = spec.map(([k, l, c]) => `<div class="${c || ''}"><label for="f-${k}">${l}</label><textarea id="f-${k}" rows="1"></textarea></div>`).join('');
   $('picks').innerHTML = names.map((s) => `<button class="pick" data-id="${s}" aria-label="${SZ.styles[s].name}" title="${SZ.styles[s].name}"></button>`).join('');
-  for (const k in tries) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { $('say').value = tries[k]; grow($('say')); if (SZ.ready) fresh(); }; $('try').append(b); }
+  for (const k in tries) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { if (SZ.ready) land(k); }; $('try').append(b); }
   $('say').value = tries.Concert; grow($('say'));
   SZ.load(SZ.faces).then(() => {
     SZ.ready = true; let wait;
@@ -118,7 +123,7 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
     $('picks').onclick = (e) => { const b = e.target.closest('.pick'); if (b) { style = b.dataset.id; main(); } };
     $('shuffle').onclick = () => go(code()); $('back').onclick = () => { if (past[style].length > 1) { past[style].pop(); main(); small(style); } };
     $('code').onchange = (e) => { const c = e.target.value.trim().toUpperCase(); if (c && c !== last(style)) go(c); else e.target.value = last(style); };
-    fresh();
+    if ($('say').value === tries.Concert) land('Concert'); else { style = any(names); fresh(); }
   }).catch((e) => { $('style').textContent = 'The typefaces didn’t load. Refresh the page to try again.'; console.error(e); });
 }
 </script>
