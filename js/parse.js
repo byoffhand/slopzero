@@ -20,6 +20,8 @@
     ['garden', /\b(garden\w*|seeds?|plants?|flowers?|greenhouse|farm\w*|bloom|trees?|spring|harvest|park|compost)\b/i],
   ];
 
+  SZ.topics = TOPICS.map(([k]) => k);
+
   /* "Austin, TX" is one place, so its comma is hidden from the clause splitter */
   const REGION = '(?:A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCDSLTBU]|O[HKRN]|P[AREQ]|QC|RI|S[CDK]|T[NX]|UT|V[TA]|W[AVIY]|YT|AB|BC|MB|ON|UK|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New (?:Hampshire|Jersey|Mexico|York)|(?:North|South) (?:Carolina|Dakota)|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Alberta|British Columbia|Manitoba|New Brunswick|Newfoundland|Nova Scotia|Ontario|Prince Edward Island|Quebec|Québec|Saskatchewan|Canada|England|Scotland|Wales|Ireland|Australia|New Zealand|France|Germany|Spain|Italy)';
   const COMMA = '\u201a', WORD1 = "[A-ZÀ-Þ][\\wÀ-ÿ'\u2024&-]*", CITY = `${WORD1}(?:\\s+${WORD1}){0,2}`;
