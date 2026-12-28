@@ -1,6 +1,6 @@
-# slopzero
+# SlopZero
 
-AI poster designs suck. Slopzero doesn't.
+AI poster designs suck. SlopZero doesn't.
 
 Type what's happening in your own words and get a finished poster to print or post. It's a free web page with no account, no image generator and no language model.
 

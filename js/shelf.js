@@ -75,7 +75,7 @@
 
     /* ---------- saved ---------- */
     const shelf = panel('shelf', 'Saved posters'); let only = '', mine = false, picked = new Set();
-    const file = make('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { const f = file.files[0]; file.value = ''; if (!f) return; const before = K.all().saved, r = f.size < 2e7 ? K.restore(await f.text()) : null; if (!r) { say('That isn’t a Slop Zero backup, so nothing changed.'); return; } refresh(); draw(); kept(r.added ? `Added ${r.added} from the backup.` : 'Everything in that backup was already here.', () => { K.set(before); refresh(); draw(); }); } });
+    const file = make('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { const f = file.files[0]; file.value = ''; if (!f) return; const before = K.all().saved, r = f.size < 2e7 ? K.restore(await f.text()) : null; if (!r) { say('That isn’t a SlopZero backup, so nothing changed.'); return; } refresh(); draw(); kept(r.added ? `Added ${r.added} from the backup.` : 'Everything in that backup was already here.', () => { K.set(before); refresh(); draw(); }); } });
     const backup = () => fetchAway(new Blob([K.backup()], { type: 'application/json' }), 'slopzero-saved.json');
     const saveOut = button('Back up', backup); shelf.tools.prepend(button('Paste codes', () => openPaste()), saveOut, button('Restore', () => file.click()), file);
     const bar = make('div', { className: 'bar' }); shelf.d.append(bar);
