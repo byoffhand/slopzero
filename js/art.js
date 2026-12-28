@@ -1,0 +1,175 @@
+/* Drawn artwork. Everything is built from paths, so it recolours with the palette and prints at any size. */
+(function () {
+  const SZ = window.SZ, C = SZ.colour, n = SZ.n, A = (SZ.art = {});
+  const P = (d, f, x) => `<path d="${d}" fill="${f}"${x ? ' ' + x : ''}/>`;
+  const S = (d, s, w, x) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${n(w)}"${x ? ' ' + x : ''}/>`;
+  const O = (x, y, r, f) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${f}"/>`;
+  const B = (x, y, w, h, f, r) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${f}"${r ? ` rx="${r}"` : ''}/>`;
+  const G = (t, s) => `<g transform="${t}">${s}</g>`;
+  Object.assign(A, { P, S, O, B, G });
+  const pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+  const poly = (pts) => 'M' + pts.map((p) => n(p[0]) + ' ' + n(p[1])).join('L') + 'Z';
+  A.poly = poly;
+  const cd = (x, y, r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0Z`;
+  A.cd = cd;
+
+  /* ---------- textures ---------- */
+  A.dots = function (box, cell, angle, shade, fill) {
+    const [x, y, w, h] = box, cx = x + w / 2, cy = y + h / 2, R = Math.hypot(w, h) / 2 + cell, ca = Math.cos(angle), sa = Math.sin(angle); let d = '';
+    for (let i = -R; i < R; i += cell) for (let j = -R; j < R; j += cell) { const px = cx + i * ca - j * sa, py = cy + i * sa + j * ca;
+      if (px < x - cell || px > x + w + cell || py < y - cell || py > y + h + cell) continue;
+      const t = shade((px - x) / w, (py - y) / h); if (t > 0.03) d += cd(px, py, cell * 0.72 * Math.sqrt(Math.min(1, t))); }
+    return P(d, fill);
+  };
+  A.lines = function (box, gap, angle, w, stroke) {
+    const [x, y, bw, h] = box, cx = x + bw / 2, cy = y + h / 2, R = Math.hypot(bw, h) / 2 + gap, ca = Math.cos(angle), sa = Math.sin(angle); let d = '';
+    for (let i = -R; i < R; i += gap) d += `M${n(cx + i * -sa - R * ca)} ${n(cy + i * ca - R * sa)}L${n(cx + i * -sa + R * ca)} ${n(cy + i * ca + R * sa)}`;
+    return S(d, stroke, w);
+  };
+  A.clip = (d, inner) => { const id = SZ.id(); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
+  /* flecks of bare paper, like a dry screenprint */
+  A.wear = function (R, fill, count, box) {
+    const [x, y, w, h] = box || [0, 0, SZ.W, SZ.H]; let d = '';
+    for (let i = 0; i < count; i++) { const cx = x + R.f() * w, cy = y + R.f() * h, r = 0.5 + Math.pow(R.f(), 5) * 3.6, k = R.i(4, 6), a0 = R.f() * 6; const p = [];
+      for (let j = 0; j < k; j++) { const [u, v] = pt(r * R.r(0.5, 1.2), a0 + (j / k) * 6.283); p.push([cx + u * R.r(0.8, 1.6), cy + v]); } d += poly(p); }
+    return P(d, fill);
+  };
+  A.jag = function (R, cx, cy, r, amp, step) { const p = []; const N = Math.round((6.283 * r) / step); for (let i = 0; i < N; i++) { const [u, v] = pt(r + (R.f() - 0.35) * amp * (R.chance(0.15) ? 2 : 1), (i / N) * 6.283); p.push([cx + u, cy + v]); } return poly(p); };
+
+  /* ---------- ornament ---------- */
+  A.star = (r, k, inner, rot) => { const p = []; for (let i = 0; i < k * 2; i++) p.push(pt(i % 2 ? r * inner : r, (i * Math.PI) / k - Math.PI / 2 + (rot || 0))); return poly(p); };
+  const spiral = (x, y, r, turns, dir, start) => { let d = ''; const N = Math.round(turns * 14); for (let i = 0; i <= N; i++) { const t = i / N, a = start + dir * t * turns * 6.283, q = r * (1 - t * 0.86); d += (i ? 'L' : 'M') + n(x + q * Math.cos(a)) + ' ' + n(y + q * Math.sin(a)); } return d; };
+  A.spiral = spiral;
+  /* centred scroll flourish, about w wide */
+  A.flourish = function (w, col, kind) {
+    const k = w / 200; const half = kind === 1
+      ? 'M6 0C22 -20 44 -22 58 -8C68 3 62 18 50 17C41 16 40 5 48 4 M54 -11C70 -26 92 -20 97 -5C100 6 90 14 82 9C76 5 80 -2 85 0'
+      : 'M4 0C30 0 40 -16 60 -14C74 -12 76 4 65 7C56 9 53 -1 60 -3 M30 -4C44 10 74 18 98 0';
+    const g = `<path d="${half}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round"/>`;
+    return G(`scale(${n(k * 100) / 100})`, g + G('scale(-1 1)', g) + P('M0 -24C7 -12 7 -4 0 6C-7 -4 -7 -12 0 -24Z', col) + O(0, 14, 3, col));
+  };
+  A.divider = (w, col) => { const h = w / 2; return S(`M${-h} 0H-26M26 0H${h}`, col, 2) + P(A.star(9, 4, 0.36), col) + O(-18, 0, 2.6, col) + O(18, 0, 2.6, col) + P(`M${-h - 10} 0l10 -5v10ZM${h + 10} 0l-10 -5v10Z`, col); };
+  A.corner = function (col, kind) {
+    if (kind === 1) return S('M0 84V0H84', col, 5) + S('M14 84V14H84', col, 1.8) + P(cd(14, 14, 7), col) + S('M14 60C40 60 60 40 60 14', col, 2.5) + O(34, 34, 4.5, col);
+    if (kind === 2) return S('M0 84V26C14 26 26 14 26 0H84', col, 5) + S('M14 84V36C24 34 34 24 36 14H84', col, 1.8) + P(G ? A.star(9, 4, 0.4) : '', col, 'transform="translate(8 8)"');
+    return S('M0 84V0H84', col, 5) + S('M14 84V40C14 26 26 14 40 14H84', col, 1.8) + S('M16 50C32 52 44 44 40 34C36 26 26 32 31 38 M50 16C52 32 44 44 34 40', col, 2.8, 'stroke-linecap="round"');
+  };
+  A.frame = function (inset, col, kind) {
+    const W = SZ.W, H = SZ.H, i = inset, c = A.corner(col, kind);
+    const edge = S(`M${i + 84} ${i}H${W - i - 84}M${i + 84} ${H - i}H${W - i - 84}M${i} ${i + 84}V${H - i - 84}M${W - i} ${i + 84}V${H - i - 84}`, col, 5) + S(`M${i + 84} ${i + 14}H${W - i - 84}M${i + 84} ${H - i - 14}H${W - i - 84}M${i + 14} ${i + 84}V${H - i - 84}M${W - i - 14} ${i + 84}V${H - i - 84}`, col, 1.8);
+    return edge + G(`translate(${i} ${i})`, c) + G(`translate(${W - i} ${i}) scale(-1 1)`, c) + G(`translate(${i} ${H - i}) scale(1 -1)`, c) + G(`translate(${W - i} ${H - i}) scale(-1 -1)`, c);
+  };
+
+  /* ---------- landscape ---------- */
+  function ridge(R, x, w, y, amp, rough) { const a = R.r(0, 6), b = R.r(0, 6), c = R.r(0, 6), f = R.r(0.7, 1.3); return (t) => y - amp * (0.55 * Math.sin(t * 3.4 * f + a) + 0.3 * Math.sin(t * 7.1 * f + b)) - rough * Math.sin(t * 23 + c); }
+  const pine = (x, y, h) => { let r = '', l = ''; for (let i = 1; i <= 4; i++) { const yy = y - h + (h * 0.92 * i) / 4, ww = h * 0.09 * i + h * 0.03, up = yy - h * 0.02;
+    r += `L${n(x + ww)} ${n(yy)}L${n(x + ww * 0.45)} ${n(up)}`; l = `L${n(x - ww * 0.45)} ${n(up)}L${n(x - ww)} ${n(yy)}` + l; }
+    return `M${n(x)} ${n(y - h)}${r}L${n(x + h * 0.03)} ${n(y)}L${n(x - h * 0.03)} ${n(y)}${l}Z`; };
+  A.pine = pine;
+  function house(R, x, y, s, wall, roof) {
+    const w = s * R.r(1, 1.5), h = s * 0.62, side = w * 0.55, rise = s * 0.5, f = R.chance(0.5) ? 1 : -1;
+    let g = P(poly([[0, 0], [side, 0], [side, -h], [side / 2, -h - rise], [0, -h]]), wall) + P(poly([[side, 0], [side + w, 0], [side + w, -h], [side, -h]]), wall);
+    g += P(poly([[side / 2 - 2, -h - rise - 3], [side / 2 + w, -h - rise - 3], [side + w + 4, -h + 3], [side + 3, -h + 3]]), roof) + P(poly([[side / 2, -h - rise - 3], [side / 2, -h - rise + 5], [-3, -h + 5], [-5, -h + 1]]), roof);
+    g += B(side * 0.36, -h * 0.72, side * 0.28, h * 0.4, roof); for (let i = 0; i < 2; i++) g += B(side + w * (0.2 + i * 0.4), -h * 0.68, w * 0.16, h * 0.36, roof);
+    return G(`translate(${n(x)} ${n(y)}) scale(${f} 1)`, g);
+  }
+  function chapel(x, y, s, wall, roof) { return G(`translate(${n(x)} ${n(y)}) scale(${n(s / 60 * 100) / 100})`, B(0, -34, 62, 34, wall) + P(poly([[-3, -32], [10, -56], [62, -56], [68, -32]]), roof) + B(-20, -62, 24, 62, wall) + P(poly([[-24, -60], [-8, -122], [8, -60]]), roof) + S('M-8 -136V-120M-13 -130H-3', roof, 2.6) + B(-12, -50, 8, 13, roof) + B(18, -24, 7, 14, roof) + B(34, -24, 7, 14, roof) + B(50, -24, 7, 14, roof)); }
+  A.cloud = (x, y, s, f) => P(`M${n(x)} ${n(y)}h${n(70 * s)}a${n(9 * s)} ${n(9 * s)} 0 0 0 ${n(-6 * s)} ${n(-16 * s)}a${n(14 * s)} ${n(14 * s)} 0 0 0 ${n(-24 * s)} ${n(-8 * s)}a${n(11 * s)} ${n(11 * s)} 0 0 0 ${n(-19 * s)} ${n(8 * s)}a${n(9 * s)} ${n(9 * s)} 0 0 0 ${n(-21 * s)} ${n(16 * s)}Z`, f);
+  const birdy = (x, y, s, col) => S(`M${n(x - 12 * s)} ${n(y - 5 * s)}Q${n(x - 5 * s)} ${n(y - 9 * s)} ${n(x)} ${n(y)}Q${n(x + 5 * s)} ${n(y - 9 * s)} ${n(x + 12 * s)} ${n(y - 5 * s)}`, col, 2.2 * s, 'stroke-linecap="round"');
+
+  A.sceneKinds = ['village', 'desert', 'sea'];
+  /* c: {sky, far, mid, near, dark, light, sun}. Fills the box; clip it yourself. */
+  A.scene = function (kind, R, x, y, w, h, c, o) {
+    o = o || {}; let g = B(x, y, w, h, c.sky); const at = (t) => x + t * w;
+    const layer = (f, col) => { const p = []; for (let i = 0; i <= 60; i++) p.push([at(i / 60), f(i / 60)]); p.push([x + w, y + h + 5], [x, y + h + 5]); return P(poly(p), col); };
+    const sunx = at(R.r(0.25, 0.75));
+    if (kind === 'village') {
+      const pk = R.r(0.4, 0.7), mt = (t) => y + h * (0.08 + 0.5 * Math.pow(Math.abs(t - pk), 0.8)) + 7 * Math.sin(t * 41) + 5 * Math.sin(t * 67) + 9 * Math.sin(t * 17);
+      if (o.sun) g += O(at(pk > 0.55 ? 0.24 : 0.78), y + h * 0.14, w * 0.075, c.sun);
+      g += A.cloud(at(R.r(0.05, 0.2)), y + h * 0.16, w / 800, c.light) + A.cloud(at(R.r(0.7, 0.85)), y + h * R.r(0.02, 0.1), w / 900, c.light) + layer(mt, c.light);
+      const f1 = ridge(R, x, w, y + h * 0.47, h * 0.09, 3), f2 = ridge(R, x, w, y + h * 0.63, h * 0.07, 2), f3 = ridge(R, x, w, y + h * 0.84, h * 0.05, 2);
+      const trees = (f, k, lo, hi, col, drop) => { let d = ''; const cl = [R.f(), R.f(), R.f()]; for (let i = 0; i < k; i++) { const t = Math.min(0.99, Math.max(0.01, R.chance(0.75) ? R.pick(cl) + R.r(-0.09, 0.09) : R.f())); d += pine(at(t), f(t) + R.r(2, drop), R.r(lo, hi), col); } return P(d, col); };
+      g += layer(f1, c.mid) + trees(f1, 34, h * 0.05, h * 0.085, c.dark, h * 0.03);
+      const road = (y0, y1, s) => { const a = R.r(0.3, 0.7), b = a + s * 0.22; return `M${n(at(a))} ${n(y0)}C${n(at(b))} ${n(y0 + (y1 - y0) * 0.25)} ${n(at(a - s * 0.25))} ${n(y0 + (y1 - y0) * 0.45)} ${n(at(a + s * 0.02))} ${n(y0 + (y1 - y0) * 0.62)}S${n(at(b))} ${n(y1 - 8)} ${n(at(b + s * 0.12))} ${n(y1)}`; };
+      g += layer((t) => f2(t), c.far || c.mid) + S(road(y + h * 0.66, y + h * 0.95, 1), c.sky, h * 0.022, 'stroke-linecap="round"') + trees(f2, 26, h * 0.06, h * 0.1, c.dark, h * 0.05);
+      const base = R.r(0.12, 0.5); const spots = []; for (let i = 0; i < 9; i++) spots.push([base + (i % 5) * 0.095 + R.r(-0.012, 0.012), (i < 5 ? 0.02 : 0.105) * h + R.r(0, 0.02) * h]);
+      spots.sort((p, q) => p[1] - q[1]).forEach(([t, dy], i) => { const Y = f2(t) + h * 0.045 + dy; g += i === 2 ? chapel(at(t), Y, h * 0.1, c.light, c.dark) : house(R, at(t), Y, h * 0.058, c.light, c.dark); });
+      g += layer(f3, c.dark); let d = ''; for (let i = 0; i < 26; i++) { const t = i < 15 ? (R.chance(0.5) ? R.r(0, 0.24) : R.r(0.76, 1)) : R.f(); const edge = Math.abs(t - 0.5) * 2; d += pine(at(t), f3(t) + h * 0.06, h * (0.09 + 0.2 * edge * edge) * R.r(0.8, 1.15), c.dark); } g += P(d, c.dark);
+      if (o.guest) g += G(`translate(${n(at(0.5))} ${n(f3(0.5) + 6)}) scale(${n(h / 400 * 100) / 100})`, A.sitter(o.guest, c.guest || c.dark));
+    } else if (kind === 'desert') {
+      g += O(sunx, y + h * 0.4, w * 0.13, c.sun); for (let i = 0; i < 4; i++) g += B(x, y + h * (0.36 + i * 0.045), w, 2 + i * 2.2, c.sky);
+      const mesa = (cx, ww, top, col) => { const l = at(cx - ww), r = at(cx + ww), yy = y + h * top, bb = y + h * 0.66; return P(`M${n(l - 34)} ${n(bb)}L${n(l - 8)} ${n(yy + h * 0.1)}L${n(l)} ${n(yy)}H${n(r)}L${n(r + 9)} ${n(yy + h * 0.1)}L${n(r + 38)} ${n(bb)}Z`, col) + P(`M${n(r)} ${n(yy)}L${n(r + 9)} ${n(yy + h * 0.1)}L${n(r + 38)} ${n(bb)}H${n(r - 16)}L${n(r - 22)} ${n(yy + h * 0.1)}Z`, c.dark, 'opacity=".55"') + [0.2, 0.45, 0.62].map((q) => B(l + (r - l) * q, yy + h * 0.03, 4, h * 0.06 + q * 20, c.dark)).join(''); };
+      g += mesa(R.r(0.1, 0.22), 0.09, R.r(0.38, 0.44), c.mid) + mesa(R.r(0.78, 0.9), 0.07, R.r(0.33, 0.4), c.mid);
+      const f1 = ridge(R, x, w, y + h * 0.62, h * 0.03, 1), f2 = ridge(R, x, w, y + h * 0.74, h * 0.04, 0), f3 = ridge(R, x, w, y + h * 0.9, h * 0.04, 0);
+      g += layer(f1, c.far || c.light); let st = ''; for (let i = 0; i < 9; i++) st += `M${n(at(R.r(0, 0.8)))} ${n(y + h * (0.64 + i * 0.012))}h${n(R.r(40, 160))}`; g += S(st, c.mid, 2);
+      g += layer(f2, c.mid);
+      const cactus = (t, s, f) => { const X = at(t), Y = f(t) + 8; return S(`M${n(X)} ${n(Y)}V${n(Y - s)}M${n(X)} ${n(Y - s * 0.35)}H${n(X - s * 0.24)}V${n(Y - s * 0.68)}M${n(X)} ${n(Y - s * 0.5)}H${n(X + s * 0.24)}V${n(Y - s * 0.86)}`, c.dark, s * 0.13, 'stroke-linecap="round" stroke-linejoin="round"'); };
+      g += cactus(R.r(0.55, 0.62), h * 0.13, f2) + cactus(R.r(0.3, 0.38), h * 0.09, f2) + layer(f3, c.dark) + cactus(0.13, h * 0.34, f3) + cactus(0.88, h * 0.26, f3);
+      if (o.guest) g += G(`translate(${n(at(0.5))} ${n(f3(0.5) + 6)}) scale(${n(h / 400 * 100) / 100})`, A.sitter(o.guest, c.guest || c.dark));
+    } else {
+      const hz = y + h * 0.46; g += O(sunx, hz - h * 0.06, w * 0.15, c.sun) + A.cloud(at(0.08), y + h * 0.2, w / 800, c.light) + A.cloud(at(0.74), y + h * 0.12, w / 850, c.light) + birdy(at(0.4), y + h * 0.13, 1.4, c.dark) + birdy(at(0.46), y + h * 0.18, 1, c.dark);
+      const s = R.chance(0.5) ? 1 : -1, bx = s > 0 ? x : x + w; g += P(poly([[bx, hz + 4], [bx, hz - h * 0.2], [bx + s * w * 0.1, hz - h * 0.22], [bx + s * w * 0.17, hz - h * 0.1], [bx + s * w * 0.26, hz - h * 0.07], [bx + s * w * 0.33, hz + 4]]), c.dark);
+      const lx = bx + s * w * 0.075, ly = hz - h * 0.215; g += P(poly([[lx - 13, ly], [lx + 13, ly], [lx + 8, ly - h * 0.2], [lx - 8, ly - h * 0.2]]), c.light, `stroke="${c.dark}" stroke-width="2.5"`) + B(lx - 11, ly - h * 0.13, 22, h * 0.035, c.dark) + B(lx - 11, ly - h * 0.045, 23, h * 0.03, c.dark) + B(lx - 10, ly - h * 0.235, 20, h * 0.035, c.dark) + P(poly([[lx - 12, ly - h * 0.235], [lx, ly - h * 0.27], [lx + 12, ly - h * 0.235]]), c.dark);
+      g += B(x, hz, w, h, c.mid); let gl = ''; for (let i = 0; i < 26; i++) { const t = i / 26, L = w * 0.16 * (1 - t * 0.3) * R.r(0.3, 1); gl += `M${n(sunx - L)} ${n(hz + 8 + t * h * 0.32)}h${n(2 * L)}`; } g += S(gl, c.sun, 3.4, 'stroke-linecap="round"');
+      const wave = (yy, amp, len, col) => { let d = `M${x} ${n(yy)}`; for (let X = x; X < x + w + len; X += len) d += `q${n(len * 0.3)} ${n(-amp * 1.7)} ${n(len * 0.62)} ${n(-amp * 0.4)}q${n(-len * 0.12)} ${n(amp * 0.5)} ${n(len * 0.38)} ${n(amp * 0.4)}`; return P(d + `V${n(y + h + 5)}H${x}Z`, col); };
+      const bxx = at(R.r(0.42, 0.62)), by = hz + h * 0.12, u = h / 400; g += G(`translate(${n(bxx)} ${n(by)}) scale(${n(u * 100) / 100})`, P('M-46 0H50L36 20H-34Z', c.dark) + P('M-2 -8V-104L-44 -8Z', c.light) + P('M4 -8V-116C40 -80 48 -40 50 -8Z', c.light) + S('M1 0V-118', c.dark, 3));
+      g += wave(y + h * 0.74, 12, w / 9, c.far || c.light) + wave(y + h * 0.77, 14, w / 7.3, c.mid) + wave(y + h * 0.86, 18, w / 6, c.dark);
+    }
+    return g;
+  };
+  A.sitter = function (kind, col) { if (kind === 'cat') return P('M-26 0C-34 -34 -20 -58 -12 -66L-15 -94L-4 -84H8L19 -94L17 -66C26 -54 36 -30 28 0ZM26 -4C50 0 58 -18 50 -34C46 -42 56 -46 59 -36C66 -12 52 10 24 4Z', col); return ''; };
+  A.silhouettes = { cat: (c) => A.sitter('cat', c),
+    bird: (c) => P('M-22 -26C-10 -46 8 -46 14 -34L24 -30L14 -26C12 -12 0 -6 -12 -8L-34 2L-24 -14ZM-6 -10L-8 0H-5L-2 -9ZM2 -10L2 0H5L6 -11Z', c),
+    person: (c) => P('M0 -104a9 10 0 0 1 9 10c0 6 -3 9 -4 11c10 2 14 5 15 14l3 34l-6 1l-4 -28l-1 24l4 38h-9l-6 -36l-5 36h-9l3 -40l-1 -24l-5 27l-6 -2l5 -32c2 -8 5 -10 13 -12c-2 -2 -4 -5 -4 -11a9 10 0 0 1 7 -10Z', c) };
+
+  /* ---------- folk motifs, drawn in a cell from -50 to 50 ---------- */
+  const petal = (r0, r1, w) => `M0 ${-r0}C${w} ${-r0 - (r1 - r0) * 0.25} ${w * 0.9} ${-r0 - (r1 - r0) * 0.8} 0 ${-r1}C${-w * 0.9} ${-r0 - (r1 - r0) * 0.8} ${-w} ${-r0 - (r1 - r0) * 0.25} 0 ${-r0}Z`;
+  const spin = (k, s, off) => { let g = ''; for (let i = 0; i < k; i++) g += G(`rotate(${n((360 / k) * i + (off || 0))})`, s); return g; };
+  const leaf = (x, y, L, a, f) => G(`translate(${x} ${y}) rotate(${a})`, P(`M0 0C${n(L * 0.32)} ${n(-L * 0.3)} ${n(L * 0.26)} ${n(-L * 0.75)} 0 ${n(-L)}C${n(-L * 0.26)} ${n(-L * 0.75)} ${n(-L * 0.32)} ${n(-L * 0.3)} 0 0Z`, f));
+  A.motif = {
+    daisy: (m, a, b) => spin(8, P(petal(13, 46, 13), m)) + O(0, 0, 11, a) + spin(8, O(0, -28, 2.6, b)),
+    rosette: (m, a, b) => O(0, 0, 45, m) + spin(8, P(petal(9, 40, 9), b)) + spin(8, P(petal(20, 34, 3.6), a)) + O(0, 0, 7, a),
+    tulip: (m, a, b) => S('M0 48V-4', m, 4.5) + leaf(0, 44, 38, -44, m) + leaf(0, 44, 38, 44, m) + P('M0 4C-26 4 -26 -22 -22 -46L-9 -28L0 -48L9 -28L22 -46C26 -22 26 4 0 4Z', m) + P('M0 -3C-9 -8 -9 -20 0 -32C9 -20 9 -8 0 -3Z', a) + O(-15, -20, 2.4, b) + O(15, -20, 2.4, b),
+    tree: (m, a, b) => S('M0 48V-20', m, 5) + [0, 1, 2, 3].map((i) => leaf(0, 34 - i * 17, 32 - i * 4, 58, m) + leaf(0, 34 - i * 17, 32 - i * 4, -58, m)).join('') + leaf(0, -20, 28, 0, m) + [0, 1, 2].map((i) => O(-31 + i * 4, 12 - i * 17, 2.8, a) + O(31 - i * 4, 12 - i * 17, 2.8, a)).join(''),
+    fir: (m, a, b) => P('M0 -48L18 -20H9L27 6H14L34 34H5V48H-5V34H-34L-14 6H-27L-9 -20H-18Z', m) + [[0, -26], [-7, -4], [7, -4], [-14, 22], [0, 20], [14, 22]].map(([x, y], i) => O(x, y, 2.8, i % 2 ? a : b)).join(''),
+    bird: (m, a, b) => P('M-46 -8C-38 -30 -20 -32 -10 -18C4 2 22 0 46 -28C48 4 30 32 0 32C-22 32 -34 16 -34 0Z', m) + O(-26, -13, 3, b) + P('M-8 -2C6 14 20 10 30 0C28 16 12 24 -2 18C-10 14 -12 6 -8 -2Z', b) + [0, 1, 2].map((i) => O(4 + i * 7, 11 - i * 1.5, 2, m)).join('') + S('M-4 32V46M8 31V46', m, 3.4) + P('M-20 10a4 4 0 0 1 8 0Z', a),
+    heart: (m, a, b) => P('M0 42C-52 6 -44 -38 -18 -38C-6 -38 0 -28 0 -22C0 -28 6 -38 18 -38C44 -38 52 6 0 42Z', m) + P('M0 22C-26 2 -22 -20 -11 -20C-4 -20 0 -14 0 -10C0 -14 4 -20 11 -20C22 -20 26 2 0 22Z', b) + P(A.star(9, 4, 0.36), a),
+    sun: (m, a, b) => spin(12, P('M-5 -29L0 -48L5 -29Z', m)) + O(0, 0, 25, m) + O(0, 0, 17, b) + P(A.star(14, 8, 0.45), a),
+    sprig: (m, a, b) => S('M0 48C2 20 -2 0 0 -34', m, 3.6) + [0, 1, 2, 3].map((i) => S(`M0 ${34 - i * 18}Q14 ${30 - i * 18} 20 ${16 - i * 18}M0 ${34 - i * 18}Q-14 ${30 - i * 18} -20 ${16 - i * 18}`, m, 3) + O(21, 13 - i * 18, 5.6 - i * 0.5, i % 2 ? a : m) + O(-21, 13 - i * 18, 5.6 - i * 0.5, i % 2 ? m : a)).join('') + O(0, -40, 6.5, a),
+    star: (m, a, b) => P(A.star(47, 8, 0.42), m) + P(A.star(24, 8, 0.42), b) + O(0, 0, 5, a),
+    moon: (m, a, b) => P('M10 -46A46 46 0 1 0 10 46A52 52 0 0 1 10 -46Z', m) + P(A.star(13, 4, 0.36), a, 'transform="translate(22 -8)"') + O(28, 20, 3.4, m) + O(12, -26, 2.6, m),
+    note: (m, a, b) => P('M-14 -40L32 -48V22A15 12 -14 1 1 24 12V-27L-6 -21V32A15 12 -14 1 1 -14 22Z', m) + O(-24, 32, 4, a) + O(15, 22, 4, a),
+    guitar: (m, a, b) => B(-4, -46, 8, 50, m) + P('M-9 -49H9V-38H-9Z', m) + P('M0 -8C16 -8 18 2 14 10C24 16 26 46 0 46C-26 46 -24 16 -14 10C-18 2 -16 -8 0 -8Z', m) + O(0, 17, 7, b) + B(-9, 32, 18, 4, a) + S('M0 -36V32', a, 1.4),
+    bowl: (m, a, b) => P('M-44 0H44C44 26 24 38 14 40V45H-14V40C-24 38 -44 26 -44 0Z', m) + S('M-16 -10C-24 -20 -8 -26 -16 -38M0 -10C-8 -22 8 -30 0 -44M16 -10C8 -20 24 -26 16 -38', m, 4, 'stroke-linecap="round"') + [-24, -12, 0, 12, 24].map((x, i) => P(A.star(5, 4, 0.4), i % 2 ? b : a, `transform="translate(${x} 13)"`)).join(''),
+    cat: (m, a, b) => P('M-24 -20L-26 -48L-10 -36H10L26 -48L24 -20C30 -4 14 4 14 4C30 14 32 34 28 46H-28C-32 34 -30 14 -14 4C-14 4 -30 -4 -24 -20Z', m) + P('M-16 -18Q-10 -26 -4 -18Q-10 -12 -16 -18ZM4 -18Q10 -26 16 -18Q10 -12 4 -18Z', b) + P('M-4 -9H4L0 -4Z', a) + O(0, 22, 4, a) + O(0, 34, 3, b),
+    house: (m, a, b) => P('M-38 -8L0 -44L38 -8H30V44H-30V-8Z', m) + P('M-8 44V22A8 8 0 0 1 8 22V44Z', b) + B(-22, 2, 11, 12, b) + B(11, 2, 11, 12, b) + P('M0 -26C-9 -34 -14 -20 0 -10C14 -20 9 -34 0 -26Z', a),
+    book: (m, a, b) => P('M0 -22C-14 -32 -32 -32 -46 -26V30C-32 24 -14 24 0 34C14 24 32 24 46 30V-26C32 -32 14 -32 0 -22Z', m) + S('M0 -18V28', b, 3) + S('M-36 -14Q-22 -18 -10 -11M-36 -2Q-22 -6 -10 1M-36 10Q-22 6 -10 13', b, 3) + P(A.star(14, 8, 0.45), a, 'transform="translate(23 0)"'),
+    dot: (m, a, b) => O(0, 0, 24, m) + spin(8, P(petal(3, 20, 5), b)),
+    diamond: (m, a, b) => P('M0 -46L24 0L0 46L-24 0Z', m) + P('M0 -26L13 0L0 26L-13 0Z', b) + P(A.star(9, 4, 0.36), a),
+  };
+  const topicMotif = { music: ['note', 'guitar', 'note'], food: ['bowl', 'bowl', 'heart'], library: ['book', 'house', 'book'], garden: ['tulip', 'sprig', 'daisy'], cat: ['cat', 'cat', 'heart'], any: ['heart', 'house', 'sun'] };
+  A.motifsFor = (topic, R) => { const t = topicMotif[topic.find((q) => topicMotif[q])] || topicMotif.any; const rest = R.shuffle(['daisy', 'rosette', 'tulip', 'tree', 'fir', 'bird', 'sun', 'sprig', 'star', 'moon', 'diamond']); return { lead: t, rest }; };
+
+  /* ---------- cut-out objects. c: {base, shade, light, accent}. Roughly 400 tall, centred. ---------- */
+  const shaded = (d, base, dot, box, fn, cell) => P(d, base) + A.clip(d, A.dots(box, cell || 9, 0.5, fn, dot));
+  const side = (x) => Math.max(0, x * 1.25 - 0.35), curve = (x) => Math.max(0, Math.pow(Math.abs(x - 0.38) * 1.55, 1.7));
+  A.object = {
+    mic: (c) => { const head = 'M-82 -60C-82 -150 -56 -190 0 -190C56 -190 82 -150 82 -60V22C82 52 60 66 0 66C-60 66 -82 52 -82 22Z'; let ribs = ''; for (let i = -3; i <= 3; i++) ribs += `M${i * 20 - 5} ${-168 + Math.abs(i) * Math.abs(i) * 7}h10V${40 - Math.abs(i) * 3}h-10Z`;
+      return P('M-14 90H14V210H-14Z', c.shade) + P('M-34 56H34L26 104H-26Z', c.shade) + O(0, 82, 11, c.light) + shaded(head, c.base, c.shade, [-82, -190, 164, 256], (x) => curve(x)) + P(ribs, c.shade) + shaded('M-88 -74H88V-36H-88Z', c.light, c.shade, [-88, -74, 176, 38], (x) => side(x) * 0.8) + P('M-88 -6H88V8H-88Z', c.light) + P('M-22 -72H22V-38H-22Z', c.accent) + S(head, c.shade, 6) + S('M-88 -74H88V-36H-88Z', c.shade, 5); },
+    record: (c) => { let g = shaded(cd(0, 0, 200), c.shade, c.base, [-200, -200, 400, 400], (x, y) => { const a = Math.atan2(y - 0.5, x - 0.5); return Math.pow(Math.max(0, Math.cos(2 * a + 1.2)), 5) * 0.55; }, 8); for (let r = 86; r < 196; r += 11) g += `<circle r="${r}" fill="none" stroke="${c.base}" stroke-width="${r % 3 ? 1 : 2}" opacity=".55"/>`; return g + O(0, 0, 70, c.accent) + `<circle r="56" fill="none" stroke="${c.light}" stroke-width="3"/>` + P(A.star(30, 8, 0.45), c.light) + O(0, 0, 8, c.shade); },
+    guitar: (c) => { const body = 'M0 -14C-20 -14 -26 -40 -52 -44C-84 -46 -92 -8 -84 20C-78 44 -104 60 -110 100C-118 160 -74 206 0 206C74 206 118 160 110 100C104 60 78 44 84 20C92 -8 84 -46 52 -44C26 -40 20 -14 0 -14Z'; let fr = ''; for (let i = 0; i < 11; i++) fr += `M-13 ${-190 + i * 15 + i * i * 0.4}H13`;
+      return G('rotate(24)', shaded(body, c.accent, c.shade, [-114, -44, 228, 250], (x, y) => side(x * 0.6 + y * 0.5)) + P('M-60 40C-30 20 40 20 62 60C76 96 50 126 10 120C-40 118 -84 80 -60 40Z', c.light) + S(body, c.shade, 6) + B(-15, -214, 30, 254, c.shade) + S(fr, c.base, 2.4) + P('M-24 -290L20 -298L26 -210H-20Z', c.base) + S('M-24 -290L20 -298L26 -210H-20Z', c.shade, 5) + [0, 1, 2].map((i) => O(-31, -276 + i * 24, 7, c.shade) + O(33, -280 + i * 24, 7, c.shade)).join('') + B(-32, 62, 64, 18, c.shade, 4) + B(-32, 96, 64, 18, c.shade, 4) + B(-36, 138, 72, 14, c.base, 3) + S('M-9 -210V140M-3 -210V140M3 -210V140M9 -210V140', c.light, 1.3) + O(68, 140, 10, c.base) + O(56, 168, 10, c.base)); },
+    trumpet: (c) => { const bell = 'M40 -34C110 -34 150 -58 196 -108V72C150 22 110 6 40 6Z'; return G('rotate(-16)', `<rect x="-120" y="-20" width="190" height="86" rx="43" fill="none" stroke="${c.shade}" stroke-width="30"/><rect x="-120" y="-20" width="190" height="86" rx="43" fill="none" stroke="${c.accent}" stroke-width="20"/>` + S('M-216 -20H60', c.shade, 30) + S('M-214 -20H60', c.accent, 20) + shaded(bell, c.accent, c.shade, [40, -108, 156, 180], (x, y) => side(y) + (x > 0.85 ? 0.3 : 0)) + S(bell, c.shade, 6) + `<ellipse cx="196" cy="-18" rx="20" ry="90" fill="${c.shade}"/><ellipse cx="200" cy="-18" rx="11" ry="74" fill="${c.base}"/>` + [0, 1, 2].map((i) => B(-66 + i * 38, -66, 28, 146, c.light, 5) + `<rect x="${-66 + i * 38}" y="-66" width="28" height="146" rx="5" fill="none" stroke="${c.shade}" stroke-width="5"/>` + B(-56 + i * 38, -94, 8, 28, c.shade) + B(-66 + i * 38, -104, 28, 12, c.shade, 5) + B(-66 + i * 38, 10, 28, 8, c.shade)).join('') + P('M-216 -34L-240 -40V0L-216 -6Z', c.shade)); },
+    bowl: (c) => { const b = 'M-190 0H190C190 110 110 160 60 168V186H-60V168C-110 160 -190 110 -190 0Z'; return S('M-70 -70C-110 -110 -40 -140 -76 -200M0 -76C-40 -124 36 -156 0 -226M70 -70C30 -110 104 -140 70 -200', c.light, 17, 'stroke-linecap="round"') + G('rotate(38 100 -20)', B(92, -210, 17, 200, c.shade, 8)) + `<ellipse cx="0" cy="0" rx="190" ry="44" fill="${c.shade}"/><ellipse cx="0" cy="4" rx="168" ry="33" fill="${c.accent}"/>` + [[-90, 4], [-40, 16], [20, -4], [66, 14], [110, 0], [-20, -10]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="${14 - (i % 3) * 3}" ry="6" fill="${i % 2 ? c.light : c.shade}"/>`).join('') + shaded(b.replace('M-190 0H190', 'M-190 0A190 44 0 0 0 190 0'), c.base, c.shade, [-190, 0, 380, 186], (x, y) => curve(x) + y * 0.12) + P('M-178 52C-150 76 150 76 178 52L170 78C140 100 -140 100 -170 78Z', c.accent) + S(b.replace('M-190 0H190', 'M-190 0A190 44 0 0 0 190 0'), c.shade, 6); },
+    building: (c) => { let g = shaded('M-200 -86L0 -190L200 -86V-62H-200Z', c.base, c.shade, [-200, -190, 400, 128], (x, y) => side(x) * 0.8) + S('M-200 -86L0 -190L200 -86V-62H-200Z', c.shade, 6) + P('M-120 -92L0 -156L120 -92Z', c.accent) + O(0, -112, 14, c.light) + B(-178, -60, 356, 190, c.shade); for (let i = 0; i < 6; i++) { const x = -174 + i * 62.4; if (i === 2) g += B(x + 38, -30, 26, 160, c.accent); g += shaded(`M${x} -46h36v164h-36Z`, c.base, c.shade, [x, -46, 36, 164], (q) => side(q), 7) + B(x - 6, -60, 48, 14, c.light) + B(x - 6, 116, 48, 14, c.light); } return g + [0, 1, 2].map((i) => B(-196 - i * 14, 130 + i * 20, 392 + i * 28, 20, i % 2 ? c.light : c.base) + S(`M${-196 - i * 14} ${130 + i * 20}h${392 + i * 28}`, c.shade, 4)).join(''); },
+    megaphone: (c) => { const cone = 'M-110 -34L130 -130V130L-110 34Z'; return G('rotate(-14)', P('M-84 30H-34L-14 138H-62Z', c.shade) + shaded(cone, c.accent, c.shade, [-110, -130, 240, 260], (x, y) => side(y)) + S(cone, c.shade, 6) + `<ellipse cx="132" cy="0" rx="34" ry="132" fill="${c.shade}"/><ellipse cx="138" cy="0" rx="22" ry="108" fill="${c.base}"/>` + O(136, 0, 26, c.shade) + shaded('M-176 -44H-108V44H-176Z', c.light, c.shade, [-176, -44, 68, 88], (x, y) => side(y)) + S('M-176 -44H-108V44H-176Z', c.shade, 6) + S('M190 -84L236 -112M200 0H254M190 84L236 112', c.light, 14, 'stroke-linecap="round"')); },
+    flower: (c) => { let g = S('M0 40C10 110 -8 160 0 220', c.shade, 16) + G('translate(2 176) rotate(56)', shaded('M0 0C44 -30 40 -100 0 -140C-40 -100 -44 -30 0 0Z', c.light, c.shade, [-44, -140, 88, 140], (x) => side(x))) + G('translate(-2 196) rotate(-58)', shaded('M0 0C44 -30 40 -100 0 -140C-40 -100 -44 -30 0 0Z', c.light, c.shade, [-44, -140, 88, 140], (x) => side(x))); const pe = 'M0 -40C52 -70 48 -160 0 -196C-48 -160 -52 -70 0 -40Z'; g += G('translate(0 -44)', spin(9, G('scale(.92)', P(pe, c.shade)), 20) + spin(9, shaded(pe, c.accent, c.shade, [-46, -196, 92, 156], (x, y) => y * y * 0.75, 10) + S('M0 -70V-150', c.shade, 3)) + shaded(cd(0, 0, 56), c.shade, c.base, [-56, -56, 112, 112], (x, y) => Math.max(0, 0.6 - Math.hypot(x - 0.35, y - 0.35)), 9)); return g; },
+    cat: (c) => { const body = 'M-86 210C-104 130 -84 60 -50 20H50C84 60 104 130 86 210Z', head = 'M-98 -40L-104 -168L-46 -118C-18 -128 18 -128 46 -118L104 -168L98 -40C96 24 50 56 0 56C-50 56 -96 24 -98 -40Z'; return S('M78 196C160 200 176 130 140 90', c.shade, 40, 'stroke-linecap="round"') + S('M78 196C160 200 176 130 140 90', c.accent, 28, 'stroke-linecap="round"') + shaded(body, c.accent, c.shade, [-100, 20, 200, 190], (x, y) => curve(x)) + P('M-30 60C-40 110 -30 150 0 150C30 150 40 110 30 60Z', c.base) + shaded(head, c.accent, c.shade, [-104, -168, 208, 224], (x, y) => curve(x) * 0.8) + P('M-88 -72L-90 -136L-58 -108ZM88 -72L90 -136L58 -108Z', c.base) + P('M0 -24C-20 0 -44 6 -40 28C-30 48 30 48 40 28C44 6 20 0 0 -24Z', c.base) + S('M-12 -112V-78M0 -116V-72M12 -112V-78M-92 -30L-62 -26M92 -30L62 -26M-90 -10L-64 -12M90 -10L64 -12', c.shade, 8, 'stroke-linecap="round"') + P('M-64 -34Q-40 -62 -18 -34Q-40 -16 -64 -34ZM64 -34Q40 -62 18 -34Q40 -16 64 -34Z', c.light) + `<ellipse cx="-40" cy="-37" rx="6" ry="13" fill="${c.shade}"/><ellipse cx="40" cy="-37" rx="6" ry="13" fill="${c.shade}"/>` + P('M-11 0H11L0 12Z', c.shade) + S('M0 12C0 26 -18 28 -22 20M0 12C0 26 18 28 22 20', c.shade, 4, 'stroke-linecap="round"') + S('M-46 14L-118 4M-46 22L-116 28M46 14L118 4M46 22L116 28', c.shade, 2.4) + P('M-62 210C-64 178 -20 178 -20 210ZM62 210C64 178 20 178 20 210Z', c.base) + S('M-86 210H86', c.shade, 5); },
+    eye: (c) => { const e = 'M-200 0C-120 -120 120 -120 200 0C120 120 -120 120 -200 0Z'; let l = ''; for (let i = -4; i <= 4; i++) { const x = i * 40, y = -88 + Math.abs(i) * Math.abs(i) * 4.4; l += `M${x} ${y}L${x * 1.35} ${y - 62 + Math.abs(i) * 5}`; } return S(l, c.shade, 14, 'stroke-linecap="round"') + shaded(e, c.base, c.shade, [-200, -92, 400, 184], (x, y) => Math.max(0, 0.42 - y)) + A.clip(e, O(0, 0, 88, c.shade) + shaded(cd(0, 0, 78), c.accent, c.shade, [-78, -78, 156, 156], (x, y) => Math.hypot(x - 0.5, y - 0.5) * 0.9, 8) + O(0, 0, 36, c.shade) + O(-22, -26, 14, c.light)) + S(e, c.shade, 9); },
+  };
+  const topicObject = { music: ['mic', 'guitar', 'record', 'trumpet'], jazz: ['trumpet', 'record', 'mic'], food: ['bowl'], library: ['building', 'megaphone'], garden: ['flower'], cat: ['cat'], any: ['megaphone', 'eye', 'flower'] };
+  /* visual centre and size of each object, so they all sit the same way in a box */
+  const fit = { mic: [0, 10, 1], record: [0, 0, 0.98], guitar: [0, -20, 0.84], trumpet: [-14, 0, 0.94], bowl: [0, -20, 0.95], building: [0, 0, 0.92], megaphone: [24, 0, 1.05], flower: [0, -8, 0.9], cat: [20, 22, 1], eye: [0, -14, 1.05] };
+  A.setObject = (kind, pal, x, y, s, rot) => { const [dx, dy, k] = fit[kind]; return G(`translate(${n(x)} ${n(y)}) scale(${n(s * k * 100) / 100}) rotate(${n(rot)}) translate(${-dx} ${-dy})`, A.object[kind](pal)); };
+  A.objectFor = (topics, R) => R.pick(topicObject[topics.find((t) => topicObject[t])] || topicObject.any);
+})();

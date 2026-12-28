@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slop Zero poster styles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EFE7,#141311);--fg:light-dark(#1C1B19,#F3EFE7);--body:light-dark(#3B3A36,#D6D0C4);--muted:light-dark(#6E6A62,#A8A296);--rule:light-dark(#DED7CA,#34322E);--tile:light-dark(#E6E0D4,#1F1E1B);--tile-hover:light-dark(#DDD6C8,#2A2926);--amber:#D9912B;--gutter:clamp(20px,5vw,48px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--gutter)}
+header{padding-top:clamp(28px,4vw,52px)}
+h1{margin:0;font-size:clamp(38px,5vw,60px);font-weight:600;letter-spacing:-.045em;line-height:1}
+header p{margin:14px 0 0;max-width:36em;color:var(--body)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule);margin-top:22px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px;padding-bottom:14px}
+.texts{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 420px}
+button{font:500 16px/1 "Instrument Sans",system-ui,sans-serif;color:var(--fg);background:var(--tile);border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;transition:background-color .2s}
+button:hover{background:var(--tile-hover)}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+button[aria-pressed=true],button.main{background:var(--fg);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:44px 32px;padding-top:36px;padding-bottom:80px}
+figure{margin:0}
+.poster{display:block;width:100%;padding:0;border-radius:3px;background:var(--tile);aspect-ratio:3/4;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.18),0 10px 28px rgb(0 0 0/.13);transition:transform .35s ease,box-shadow .35s ease}
+.poster svg,dialog svg{display:block;width:100%;height:100%}
+@media (hover:hover) and (pointer:fine){.poster:hover{transform:translateY(-5px);box-shadow:0 2px 4px rgb(0 0 0/.18),0 22px 44px rgb(0 0 0/.2)}}
+figcaption{display:flex;align-items:center;gap:8px;margin-top:16px}
+figcaption div{flex:1}
+figcaption h2{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.code{font:14px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;margin:auto}
+dialog::backdrop{background:rgb(20 19 17/.86)}
+dialog .big{height:min(calc(100dvh - 110px),calc((100vw - 32px)*4/3));aspect-ratio:3/4}
+dialog .row{display:flex;gap:8px;justify-content:center;margin-top:14px}
+dialog button{background:#E6E0D4;color:#1C1B19}dialog button:hover{background:#fff}dialog button.main{background:var(--amber);color:#1C1B19}
+@media (max-width:640px){.bar .wrap{flex-wrap:nowrap}.texts{flex-wrap:nowrap;overflow-x:auto;flex:1 1 0;scrollbar-width:none}.texts button,#all{flex:none}}
+#status{padding:60px 0;color:var(--muted);grid-column:1/-1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>Nine poster styles</h1>
+<p>Pick a text, then shuffle. Click a poster to see it large. The code under each one recreates it exactly, so you can use it to say which posters work and which don’t.</p>
+</header>
+<div class="bar"><div class="wrap"><div class="texts" id="texts" role="group" aria-label="Sample text"></div><button class="main" id="all">Shuffle all</button></div></div>
+<main class="wrap" id="grid"><p id="status">Loading typefaces…</p></main>
+<dialog id="view" aria-label="Poster"><div class="big" id="big"></div><div class="row"><button id="vback">Back</button><button id="vnext" class="main">Shuffle</button><button id="vclose">Close</button></div></dialog>
+<script src="vendor/opentype.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/palette.js"></script>
+<script src="js/art.js"></script>
+<script src="js/styles.js"></script>
+<script src="js/examples.js"></script>
+<script>
+{
+  const SZ = window.SZ, $ = (id) => document.getElementById(id), names = Object.keys(SZ.styles);
+  const faces = 'grenze pirata unifrak germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian spectral'.split(' ');
+  const start = { engraved: 'M', sunrise: 'K', incline: 'R', headliner: 'R', cutout: 'M', archway: 'W', folk: 'W', overprint: 'R', glow: 'K' };
+  const past = {}; names.forEach((n) => (past[n] = [start[n]]));
+  let text = SZ.examples[0], open = null;
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code = () => Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
+  const seed = (n) => past[n][past[n].length - 1];
+  const draw = (n) => {
+    const f = $('f-' + n), svg = SZ.make(n, text, seed(n).toLowerCase()).svg;
+    f.querySelector('.poster').innerHTML = svg;
+    f.querySelector('.poster').setAttribute('aria-label', `Open ${SZ.styles[n].name} poster, ${text.title}`);
+    f.querySelector('.code').textContent = seed(n);
+    f.querySelector('.back').disabled = past[n].length < 2;
+    if (open === n) { $('big').innerHTML = SZ.make(n, text, seed(n).toLowerCase()).svg; $('vback').disabled = past[n].length < 2; }
+  };
+  const shuffle = (n) => { past[n].push(code()); draw(n); }, back = (n) => { if (past[n].length > 1) { past[n].pop(); draw(n); } };
+  const pick = (t) => { text = t; document.querySelectorAll('#texts button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === t.id)); names.forEach(draw); };
+  SZ.load(Object.fromEntries(faces.map((f) => [f, `fonts/${f}.woff`]))).then(() => {
+    $('texts').innerHTML = SZ.examples.map((e) => `<button data-id="${e.id}">${e.label}</button>`).join('');
+    $('grid').innerHTML = names.map((n) => `<figure id="f-${n}"><button class="poster"></button><figcaption><div><h2>${SZ.styles[n].name}</h2><span class="code"></span></div><button class="back" aria-label="Previous ${SZ.styles[n].name}">Back</button><button class="next" aria-label="Shuffle ${SZ.styles[n].name}">Shuffle</button></figcaption></figure>`).join('');
+    names.forEach((n) => { const f = $('f-' + n); f.querySelector('.next').onclick = () => shuffle(n); f.querySelector('.back').onclick = () => back(n); f.querySelector('.poster').onclick = () => { open = n; draw(n); $('view').showModal(); }; });
+    $('texts').onclick = (e) => { const b = e.target.closest('button'); if (b) pick(SZ.examples.find((x) => x.id === b.dataset.id)); };
+    $('all').onclick = () => names.forEach(shuffle);
+    $('vnext').onclick = () => shuffle(open); $('vback').onclick = () => back(open); $('vclose').onclick = () => $('view').close();
+    $('view').onclose = () => { open = null; $('big').innerHTML = ''; };
+    $('view').onclick = (e) => { if (e.target === $('view')) $('view').close(); };
+    pick(text);
+  }).catch((e) => { $('status').textContent = 'The typefaces didn’t load. Refresh the page to try again.'; console.error(e); });
+}
+</script>
+</body>
+</html>
