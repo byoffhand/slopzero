@@ -14,7 +14,6 @@
   const TOPICS = [
     ['jazz', /\b(jazz|trumpet|quartet|quintet|swing|big band|saxophone)\b/i],
     ['music', /\b(concert|gig|bands?|(?:is|are) playing|music|dj|album|record release|choir|orchestra|headlin\w+|opening act|live set|songs?|acoustic|karaoke|open mic|festival|punk|folk|rock|hip[ -]?hop|recital|sets?)\b/i],
-    ['cat', /\b(cat|kitten|kitty|tabby)\b/i],
     ['food', /\b(soup|supper|dinner|brunch|breakfast|lunch|potluck|bake|bbq|barbecue|chili|food|tasting|cook\w*|pancakes?|pizza|coffee|cookies?|pies?|bread)\b/i],
     ['library', /\b(library|librarian|books?|reading|poetry|authors?|school|council|town hall|meeting|vote|class|workshop|lecture|talk)\b/i],
     ['garden', /\b(garden\w*|seeds?|plants?|flowers?|greenhouse|farm\w*|bloom|trees?|spring|harvest|park|compost)\b/i],
