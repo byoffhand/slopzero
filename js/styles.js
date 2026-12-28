@@ -131,17 +131,19 @@
     return wrapSvg(bg, A.clip(`M26 26H${W - 26}V${n(bot)}H26Z`, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, b + kick + G(`translate(0 ${n(y0)})`, title))) + B(26, bot, W - 52, 5, ink) + G(`translate(0 ${n(fy)})`, f.svg) + S(`M26 26H${W - 26}V${H - 26}H26Z`, ink, 5));
   };
 
-  /* the headline rings out above and below in coloured copies of itself, each step thinner than the last */
+  /* the headline drops away below in coloured copies of itself, each step thinner than the last; every shadow falls the same way */
   leans.echo = function (d, R, p) {
     const L = lines(d), bg = p.bg, ink = p.ink, c = relief(p, bg, ink), dir = R.layout.chance(0.5) ? -1 : 1, k = R.layout.r(0.2, 0.27) * dir, tf = R.type.pick(incFonts), sf = R.type.pick(['league', 'barlow', 'sofia']), cx = W / 2, M = 64, fill = filler(R, c.shade), hot = C.on(bg, [p.a, p.c, ink], 3);
     const t = SZ.stack(up(d.title), { font: tf, x: cx, anchor: 'm', y: 0, width: W - 2 * M, maxH: 400 * Y, maxLines: 3, gap: 30, track: 0.012, ratio: 1.9 }), f = factRows(L, 0, { sf, x: M, w: W - 2 * M - 10, ink, hot }), kick = d.kicker ? T(up(d.kicker), { font: sf, size: 42, x: M, y: 0, fill: hot, maxW: W - 2 * M }) : null, kh = kick ? 74 : 0;
-    /* the same reach on both sides, as far as the sheet allows */
-    const drop = Math.abs(k) * (W / 2 - M), free = H - 96 - drop * 2 - t.y2 - f.y - kh - 64, K = 7, reach = Math.max(70, Math.min(215 * Y, free / 2)), sum = (1 - 0.8 ** K) / 0.2, at = (i) => (reach * (1 - 0.8 ** i)) / 0.2 / sum;
+    /* as far as the sheet allows, but never so deep that the trail outweighs the words */
+    const drop = Math.abs(k) * (W / 2 - M), free = H - 96 - drop * 2 - t.y2 - f.y - kh - 64, K = 7, reach = Math.max(90, Math.min(330 * Y, free, t.y2 * 0.95)), sum = (1 - 0.8 ** K) / 0.2, at = (i) => (reach * (1 - 0.8 ** i)) / 0.2 / sum;
     const ids = t.items.map(() => SZ.id()), cols = inkset(bg, p).filter((v) => v !== ink), set = [...cols, c.paper === bg ? ink : c.paper], last = ids.length - 1; let e = `<defs>${t.items.map((it, i) => `<path id="${ids[i]}" d="${it.d}"/>`).join('')}</defs>`;
-    for (let i = K; i > 0; i--) { const col = i === 1 ? c.edge : set[(i - 2) % set.length]; e += `<g fill="${col}" stroke="${col}" stroke-width="42" stroke-linejoin="round"><use href="#${ids[0]}" y="${n(-at(i))}"/><use href="#${ids[last]}" y="${n(at(i))}"/></g>`; }
+    for (let i = K; i > 0; i--) { const col = i === 1 ? c.edge : set[(i - 2) % set.length]; e += `<g fill="${col}" stroke="${col}" stroke-width="42" stroke-linejoin="round"><use href="#${ids[last]}" y="${n(at(i))}"/></g>`; }
+    /* above the last line the shadow is all one dark, so no specks of colour show between the letters */
+    e += `<g fill="${c.edge}" stroke="${c.edge}" stroke-width="36" stroke-linejoin="round">${ids.map((id, i) => [1, 2, 3].map((q) => `<use href="#${id}" y="${n((q / 3) * (i === last ? at(1) : 54))}"/>`).join('')).join('')}</g>`;
     e += `<g fill="${c.edge}" stroke="${c.edge}" stroke-width="30" stroke-linejoin="round">${ids.map((id) => `<use href="#${id}"/>`).join('')}</g>`;
-    const all = kh + reach + t.y2 + reach + 64 + f.y, y0 = (H - all) / 2 + kh + reach;
-    return wrapSvg(bg, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, (kick ? G(`translate(0 ${n(y0 - reach - 46)})`, kick.svg) : '') + G(`translate(0 ${n(y0)})`, e + t.items.map((it) => faced(it.d, it, c, fill)).join('')) + G(`translate(0 ${n(y0 + t.y2 + reach + 64)})`, f.svg)));
+    const all = kh + t.y2 + reach + 64 + f.y, /* a slope that falls to the right lifts the small print, so the block sits a little lower */ y0 = (H - all) / 2 + kh + (k > 0 ? drop * 0.45 : 0);
+    return wrapSvg(bg, G(`matrix(1 ${n(k * 1000) / 1000} 0 1 0 ${n(-k * cx)})`, (kick ? G(`translate(0 ${n(y0 - 46)})`, kick.svg) : '') + G(`translate(0 ${n(y0)})`, e + t.items.map((it) => faced(it.d, it, c, fill)).join('')) + G(`translate(0 ${n(y0 + t.y2 + reach + 64)})`, f.svg)));
   };
   /* codes chosen by hand keep the layout they were chosen in; the trail is a loud idea, so it turns up only now and then */
   { const first = styles.incline.make, kept = ['vlt9', 'kqpk'];
