@@ -37,7 +37,17 @@
     navy: ['#dfe6f2', '#141414', '#1d2f6b', '#e5386f', '#ffd02e', '#2a66bd', '#2c8f5c'],
     teal: ['#ffe0ea', '#141414', '#0f7377', '#dd2f63', '#ffd23f', '#0f7377', '#2f8f5b'],
   };
-  SZ.palettes = Object.keys(sets); SZ.sets = sets;
+  SZ.palettes = Object.keys(sets);
+  /* muted sets for a solemn message; outside the list above, so no other poster can land on them */
+  SZ.quiet = ['dew', 'evening', 'fog', 'fern', 'iris'];
+  Object.assign(sets, {
+    dew: ['#dfe4dc', '#26322d', '#5e7a6c', '#f6f4ec', '#b59a6a'],
+    evening: ['#232b3a', '#efe9dc', '#c9b27c', '#7f93ab', '#151a25'],
+    fog: ['#e4e2dc', '#2a2c33', '#5f7088', '#f7f5ef', '#a89a86'],
+    fern: ['#26382f', '#f0ebdd', '#c7b98a', '#8ea892', '#17241d'],
+    iris: ['#ddd9e6', '#2a2638', '#6d6390', '#f7f4ee', '#b39b78'],
+  });
+  SZ.sets = sets;
   SZ.palette = function (name, R, jitter, own) {
     const j = own ? 0 : jitter === undefined ? 1 : jitter, turn = R.r(-7, 7) * j;
     let [bg, ink, a, b, c, d, g] = (own || sets[name]).map((h, i) => (C.lum(h) > 0.93 ? h : C.shift(h, R.r(-0.012, 0.012) * j, R.r(-0.06, 0.06) * j, turn + R.r(-3, 3) * j)));

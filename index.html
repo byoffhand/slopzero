@@ -136,7 +136,8 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
     read.unused.filter((q) => !added.has(q)).forEach((q) => note(`Left out “${q}”.`, () => { added.add(q); const f = el('support'); f.value = [f.value, q[0].toUpperCase() + q.slice(1)].filter(Boolean).join('\n'); touched.add('support'); grow(f); notes(); all(); }));
     const odd = [...new Set([...spec.map(([k]) => el(k).value).join('')].filter((c) => /\S/.test(c) && !SZ.fit('schibsted', c)))]; if (odd.length) note(`These typefaces don’t have ${odd.slice(0, 8).join(' ')}, so the poster skips ${odd.length > 1 ? 'them' : 'it'}.`);
     $('again').hidden = !touched.size; };
-  const sort = () => { read = SZ.parse($('say').value); for (const [k] of spec) if (!touched.has(k)) { el(k).value = [].concat(read[k]).join('\n'); grow(el(k)); } notes(); all(); };
+  /* a solemn message steps away from the two cheerful styles once; choosing one afterwards still works */
+  const sort = () => { const was = !!read && read.topics.includes('quiet'); read = SZ.parse($('say').value); if (!was && read.topics.includes('quiet') && ['sticker', 'slap'].includes(style)) style = 'sunrise'; for (const [k] of spec) if (!touched.has(k)) { el(k).value = [].concat(read[k]).join('\n'); grow(el(k)); } notes(); all(); };
   const any = (list) => list[Math.floor(Math.random() * list.length)];
   /* an example lands on a style that suits it, and a different one each time */
   const land = (k) => { style = any(suits[k].filter((s) => s !== style)); const c = any(good[style].split(' ')); if (c !== last(style)) past[style].push(c); SZ.codes.saw(style, c, tones); $('say').value = tries[k]; grow($('say')); fresh(); };
@@ -161,10 +162,10 @@ h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.02em;line-hei
   for (const k in tries) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { if (SZ.ready) land(k); }; $('try').append(b); }
   $('say').value = tries.Concert; grow($('say'));
   SZ.load(SZ.faces).then(() => {
-    SZ.ready = true; $('style').className = 'done'; let wait;
-    $('say').oninput = () => { grow($('say')); clearTimeout(wait); wait = setTimeout(sort, 180); };
+    SZ.ready = true; $('style').className = 'done'; let wait, reread, dye;
+    $('say').oninput = () => { grow($('say')); clearTimeout(reread); reread = setTimeout(sort, 180); };
     $('fields').oninput = (e) => { touched.add(e.target.id.slice(2)); grow(e.target); notes(); clearTimeout(wait); wait = setTimeout(all, 120); };
-    $('tones').oninput = () => { clearTimeout(wait); wait = setTimeout(() => mix(true), 250); }; $('photo-it').onclick = () => $('photo').click(); $('photo').onchange = (e) => photo(e.target.files[0]);
+    $('tones').oninput = () => { clearTimeout(dye); dye = setTimeout(() => mix(true), 250); }; $('photo-it').onclick = () => $('photo').click(); $('photo').onchange = (e) => photo(e.target.files[0]);
     const zone = document.querySelector('.tones'), over = (on) => (e) => { if (![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); zone.classList.toggle('over', on); }; zone.ondragover = over(true); zone.ondragleave = over(false); zone.ondrop = (e) => { over(false)(e); photo(e.dataTransfer.files[0]); };
     $('again').onclick = fresh;
     $('picks').onclick = (e) => { const b = e.target.closest('.pick'); if (b) { style = b.dataset.id; main(); } };
