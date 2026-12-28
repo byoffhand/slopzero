@@ -36,9 +36,10 @@ The tests need Node and nothing else:
 node test/parse.test.mjs
 node test/tones.test.mjs
 node test/codes.test.mjs
+node test/draw.test.mjs
 ```
 
-They cover text sorting, colours and codes. No test covers the drawings yet, so look at the gallery after changing a style.
+The last one draws 625 posters and reports any that changed. If you meant to change them, look at the gallery, then run it again with `--update`.
 
 ## Find your way around
 

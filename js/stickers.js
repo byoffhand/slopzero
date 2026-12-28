@@ -111,7 +111,7 @@
   const LEAST = 0.3, sets = ['butter', 'ruby', 'violet', 'azure', 'blush', 'aqua', 'limeade', 'navy', 'teal'];
 
   /* 10. Sticker: cut-outs standing on a hill, or climbing out from behind a ticket */
-  SZ.styles.sticker = { name: 'Sticker', ground: [0, 2], palettes: sets, make(d, R, p) {
+  SZ.styles.sticker = { name: 'Sticker', bright: true, ground: [0, 2], palettes: sets, make(d, R, p) {
     const q = setup(d, R, p), { W, H, M, tall, c, ink, on, facts, head, line, para, pills, label, keep, sheet, set: { back, front } } = q, layout = R.layout.pick(['horizon', 'card', 'horizon', 'card', 'hero']), ground = R.layout.pick(['hill', 'wave', 'hills']), tf = R.type.pick(layout === 'card' ? [...HEAVY, 'caprasimo'] : HEAVY), lean = R.layout.chance(0.5) ? 1 : -1; SZ.note('layout', { horizon: 'Drawings on a hill', card: 'Words on a ticket', hero: 'One big drawing' }[layout], layout === 'horizon' ? layout + ground : layout);
     const at = (x, y, dr) => { const t = lean > 0 ? x / W : 1 - x / W; return y + (ground === 'wave' ? dr * 0.62 * Math.sin(t * 7.85 + 0.5) : ground === 'hills' ? dr * (1.25 - 2.3 * Math.max(Math.exp(-(((t - 0.2) / 0.3) ** 2)), 0.8 * Math.exp(-(((t - 0.88) / 0.3) ** 2)))) : dr * (1 - 4 * t * (1 - t))); };
     const land = (y, dr) => { let e = ''; for (let x = -20; x <= W + 20; x += 20) e += `${e ? 'L' : 'M'}${x} ${n(at(x, y, dr))}`; return P(`${e}V${H + 20}H-20Z`, c.a) + P(e, 'none', `stroke="${WHITE}" stroke-width="11" stroke-linejoin="round"`); };
@@ -144,7 +144,7 @@
   } };
 
   /* 11. Slap: the words are stickers too, stuck on among the drawings */
-  SZ.styles.slap = { name: 'Slap', ground: [2], palettes: sets, make(d, R, p) {
+  SZ.styles.slap = { name: 'Slap', bright: true, ground: [2], palettes: sets, make(d, R, p) {
     const { W, H, M, tall, c, ink, head, pills, label, keep, sheet, set: { back, front, mark } } = setup(d, R, p), tf = R.type.pick(['bowlby', 'gabarito', 'caprasimo', 'schibsted']), tilt = R.layout.r(2, 3.8) * (R.layout.chance(0.72) ? -1 : 1), high = R.layout.free ? R.layout.pick([0.56, 0.36, 0.72]) : 0.56, bg = c.a; SZ.note('layout', high < 0.5 ? 'Words near the top' : high > 0.6 ? 'Words near the bottom' : 'Words in the middle');
     const col = R.colour.shuffle([c.b, ink, c.d]).find((q) => q !== bg && C.contrast(q, WHITE) >= 3.6 && C.contrast(q, bg) > 1.15) || ink;
     const edged = (svg, e) => { const ds = [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join(''), parts = (ds.match(/M[^M]+/g) || []).map((s) => { let x = 1e9, X = -1e9, y = 1e9, Y = -1e9; const q = []; s.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, a, b) => { q.push([+a, +b]); x = Math.min(x, +a); X = Math.max(X, +a); y = Math.min(y, +b); Y = Math.max(Y, +b); }); return { s, x, X, y, Y, turn: Math.sign(q.reduce((t, [a, b], i) => { const [c, e] = q[(i + 1) % q.length]; return t + a * e - c * b; }, 0)) }; });

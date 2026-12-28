@@ -149,10 +149,13 @@
     }, 4500);
   };
 
+  /* a solemn message skips the cheerful styles */
+  const fitting = () => styles.filter((s) => !state.topics.includes('quiet') || !['sticker', 'slap'].includes(s));
+
   /* ---------- 2. pick a look ---------- */
-  /* styles nobody has seen yet come first; a solemn message skips the cheerful ones */
+  /* styles nobody has seen yet come first */
   const offer = (n) => {
-    const fits = styles.filter((s) => !state.topics.includes('quiet') || !['sticker', 'slap'].includes(s)), count = (s) => state.picks.filter((q) => q.s === s).length;
+    const fits = fitting(), count = (s) => state.picks.filter((q) => q.s === s).length;
     for (let i = 0; i < n; i++) {
       const least = Math.min(...fits.map(count)), last = state.picks[state.picks.length - 1], pool = fits.filter((s) => count(s) === least && !(last && last.s === s)), s = any(pool.length ? pool : fits), fresh = SZ.good[s].filter((c) => !state.picks.some((q) => q.s === s && q.c === c));
       state.picks.push({ s, c: any(fresh.length ? fresh : SZ.good[s]), t: '' });
@@ -234,13 +237,13 @@
   const inFace = (id) => { if (!loaded.has(id)) { loaded.add(id); const f = new FontFace(`sz-${id}`, `url(${SZ.faces[id]})`); f.load().then(() => document.fonts.add(f)).catch(() => {}); } return `400 19px/1.3 "sz-${id}", var(--font)`; };
   const others = (part, most, chance) => SZ.others(part, state.on.s, data(), state.on.c, state.size === 'poster' ? null : state.size, tones(state.on.t), most, chance);
   const shuffle = (part) => {
-    if (part === 'style') { const s = any(styles.filter((k) => k !== state.on.s && !(state.topics.includes('quiet') && ['sticker', 'slap'].includes(k)))); return change({ s, c: any(SZ.good[s]) }); }
+    if (part === 'style') { const s = any(fitting().filter((k) => k !== state.on.s)); return change({ s, c: any(SZ.good[s]) }); }
     const v = others(part, 1, true)[0];
     if (!v) return say(`There’s only one ${{ type: 'typeface', colour: 'set of colours', art: 'drawing', layout: 'layout' }[part]} for this design.`);
     change({ c: v.code });
   };
   const everything = () => {
-    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = any(styles.filter((k) => !(state.topics.includes('quiet') && ['sticker', 'slap'].includes(k)))), c = Math.random() < 0.4 ? any(SZ.good[s]) : Array.from({ length: 4 }, () => any([...letters])).join('');
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = any(fitting()), c = Math.random() < 0.4 ? any(SZ.good[s]) : Array.from({ length: 4 }, () => any([...letters])).join('');
     if (open) open = null;
     change({ s, c });
   };
@@ -264,7 +267,7 @@
   /* the choices for one part. They stay put while one is being tried, and only a new shuffle adds to them */
   const drawPart = () => {
     const k = open.part, back = button(NAMES[k], () => { open = null; drawDesign(); $('parts').querySelectorAll('.part > button:first-child')[Object.keys(NAMES).indexOf(k)].focus(); }, 'back', 'back');
-    if (!open.list) open.list = k === 'style' ? styles.map((s) => (s === state.on.s ? { s, c: state.on.c } : { s, c: SZ.good[s][0] })) : [look, ...others(k, k === 'type' ? 9 : k === 'colour' ? 7 : 5)].map((v) => ({ s: state.on.s, c: v.code, v }));
+    if (!open.list) open.list = k === 'style' ? fitting().map((s) => (s === state.on.s ? { s, c: state.on.c } : { s, c: SZ.good[s][0] })) : [look, ...others(k, k === 'type' ? 9 : k === 'colour' ? 7 : 5)].map((v) => ({ s: state.on.s, c: v.code, v }));
     const at = open.list.findIndex((q) => q.s === state.on.s && (q.c === state.on.c || k === 'style'));
     if (at < 0) open.list = [{ s: state.on.s, c: look.code, v: look }, ...open.list].slice(0, k === 'colour' ? 8 : k === 'type' ? 10 : 6);
     else if (k === 'style') open.list[at].c = state.on.c;
