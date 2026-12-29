@@ -213,7 +213,7 @@
     ],
     techno: [
       'block',
-      '73W5',
+      '73W5-GTBG',
       words(
         'Minimal Techno',
         'One note, eight hours',
