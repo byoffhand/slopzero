@@ -16,6 +16,7 @@ await import('../js/make.js');
 for (const k of 'mono sunrise incline headliner cutout archway folk overprint glow'.split(' '))
   window.SZ.styles[k] = {};
 await import('../js/parse.js');
+await import('../js/pack.js');
 await import('../js/codes.js');
 const K = window.SZ.codes;
 let n = 0;
@@ -109,20 +110,19 @@ assert.deepEqual(
   K.all().saved.map((q) => q.c),
   ['UTE4', 'AF62', 'UKNF'],
 );
-const file = K.backup();
-K.set([]);
-assert.equal(K.restore(file).added, 3);
-assert.equal(K.restore(file).added, 0);
+const file = JSON.stringify({ slopzero: 1, saved: K.all().saved });
+assert.deepEqual(K.arrived(file).items, K.all().saved);
+assert.equal(K.arrived('nope'), null);
+assert.equal(K.arrived('{"saved":[]}'), null);
 assert.deepEqual(
-  K.all().saved.map((q) => q.c),
-  ['UTE4', 'AF62', 'UKNF'],
+  K.arrived('{"slopzero":1,"saved":[{"s":"constructor","c":"AAAA"},null,{"s":"folk","c":"<b>"}]}').items,
+  [],
 );
-assert.equal(K.restore('nope'), null);
-assert.equal(K.restore('{"saved":[]}'), null);
-assert.equal(
-  K.restore('{"slopzero":1,"saved":[{"s":"constructor","c":"AAAA"},null,{"s":"folk","c":"<b>"}]}').read,
-  0,
-);
+assert.deepEqual(K.arrived(link).items, [{ s: 'folk', c: 'UKNF', w }]);
+assert.deepEqual(K.arrived('https://e.com/#FOLK9-UKNF'), { wrong: 'newer' });
+assert.equal(K.arrived('Meet at Folk UKNF, #1 in town'), null);
+assert.equal(K.twin({ s: 'folk', c: 'UKNF', w: { ...w, when: ['noon'] } }).n, 'Mine');
+assert.equal(K.twin({ s: 'folk', c: 'UKNF', w: { ...w, title: 'Other' } }), undefined);
 K.remove([{ s: 'glow', c: 'UTE4' }]);
 assert.equal(K.all().saved.length, 2);
 for (let i = 0; i < 60; i++) K.saw('folk', 'A' + i);

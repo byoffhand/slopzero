@@ -910,6 +910,8 @@
   const NEWER = 'That code comes from a newer version of this page. Reload the page, then try it again.';
   /* one code changes the poster. A whole list goes to Saved posters, to look through there */
   const enter = (text) => {
+    const got = SZ.pack.find(text);
+    if (got) return shelf.receive(got);
     const { found, unsure } = K.read(text, state.on.s);
     if (!found.length && unsure.length === 1) found.push({ ...unsure[0], w: null });
     if (!found.length && /^\s*[a-z0-9]{1,12}\s*$/i.test(text))
@@ -1009,9 +1011,11 @@
 
   const page = {
     draw: (it, w) => svg(it, w),
+    words: () => (state.on || state.say ? typed() : K.words({ ...SZ.parse(SZ.says[0]), say: SZ.says[0] })),
     refresh,
     use: (it) => {
-      if (state.on) remember();
+      const back = !!state.on;
+      if (back) remember();
       const was = state.say,
         words = [state.picks, state.chosen];
       if (it.w) adopt(it.w);
@@ -1024,6 +1028,7 @@
       }
       saw();
       go('edit');
+      if (!back) return null;
       return () => {
         state.say = was;
         [state.picks, state.chosen] = words;
@@ -1078,10 +1083,34 @@
     focusField(l[(l.indexOf(k) + 1) % l.length]);
   };
   $('next').onpointerdown = (e) => e.preventDefault();
+  /* a link to posters pasted where the words go shows them instead */
+  let came = null;
+  const spot = () => {
+    const l = $('say').value;
+    came = /#/.test(l) ? K.arrived(l) : null;
+    const n = came && came.items ? came.items.length : 0;
+    $('came').textContent = !came
+      ? ''
+      : came.wrong === 'newer'
+        ? 'That link comes from a newer version of this page. Reload the page, then try it again.'
+        : came.wrong
+          ? 'Part of that link is missing. Copy the whole link and try again.'
+          : `That’s a link to ${n === 1 ? 'a poster' : `${n} posters`}.`;
+    $('go').textContent = !n ? 'Make my poster' : n === 1 ? 'Show the poster' : 'Show the posters';
+  };
+  $('say').addEventListener('input', spot);
   $('ask').onsubmit = (e) => {
     e.preventDefault();
     if (!ready) return;
-    const t = $('say').value.trim();
+    const t = $('say').value.trim().slice(0, 4000);
+    if (came) {
+      const got = came;
+      if (got.items) {
+        $('say').value = state.say;
+        spot();
+      }
+      return shelf.receive(got);
+    }
     begin(t || $('hint').textContent);
   };
   $('say').onkeydown = (e) => {
@@ -1141,6 +1170,14 @@
   }
 
   const linked = () => {
+    const got = SZ.pack.find(location.hash);
+    if (got) {
+      /* taken in once, so a reload doesn't offer them again */
+      history.replaceState(history.state, '', location.pathname + location.search);
+      if (!state.on) resume();
+      shelf.receive(got);
+      return true;
+    }
     const it = K.fromLink(location.hash);
     if (!it && K.isNewer(location.hash)) say(NEWER);
     if (!it) return false;

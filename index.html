@@ -13,7 +13,9 @@
   </head>
   <body data-view="start">
     <header class="top">
-      <div class="brand"><a href="#" id="home">SlopZero</a> <a class="maker" href="https://byoffhand.com/">by offhand</a></div>
+      <div class="brand">
+        <a href="#" id="home">SlopZero</a> <a class="maker" href="https://byoffhand.com/">by offhand</a>
+      </div>
       <button type="button" class="link" id="saved">Saved posters</button>
     </header>
 
@@ -28,9 +30,10 @@
         <form id="ask">
           <label for="say">Who, what, when and where</label>
           <div class="saybox">
-            <textarea id="say" maxlength="4000" spellcheck="true"></textarea>
+            <textarea id="say" spellcheck="true"></textarea>
             <p id="hint" aria-hidden="true"></p>
           </div>
+          <p id="came" role="status"></p>
           <button class="main big" id="go">Make my poster</button>
         </form>
         <div class="tries" id="tries" role="group" aria-label="Examples"><span>Or try</span></div>
@@ -156,6 +159,7 @@
     </div>
 
     <script src="vendor/opentype.min.js"></script>
+    <script src="vendor/qrcode.js"></script>
     <script src="js/core.js"></script>
     <script src="js/palette.js"></script>
     <script src="js/tones.js"></script>
@@ -183,6 +187,7 @@
     <script src="js/styles/mono.js"></script>
     <script src="js/parse.js"></script>
     <script src="js/pdf.js"></script>
+    <script src="js/pack.js"></script>
     <script src="js/codes.js"></script>
     <script src="js/picks.js"></script>
     <script src="js/shelf.js"></script>

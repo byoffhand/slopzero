@@ -1,4 +1,5 @@
-/* Small page tools, and the saved posters panel. `page` is the maker: now() gives the poster on show, use() changes it, draw() makes one. */
+/* Small page tools, and the saved posters panel, which also sends posters to other devices and takes them in.
+   `page` is the maker: now() gives the poster on show, use() changes it, draw() makes one. */
 (function () {
   const SZ = (window.SZ = window.SZ || {}),
     U = (SZ.ui = {});
@@ -13,6 +14,7 @@
     down: '<path d="M5.500 9.500 12 16l6.500-6.500"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     photo: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17"/><circle cx="15.500" cy="9" r="1.400"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
     tick: '<path d="M5 12.500 10 17.500 19 7.500"/>',
   };
   const icon = (U.icon = (name, size = 20) =>
@@ -130,20 +132,37 @@
       dialog = make('dialog', { id: 'shelf' }),
       body = make('div', { className: 'shelf' }),
       shut = button('', () => dialog.close(), 'plain', 'close'),
-      title = make('h2', { id: 'shelf-name', textContent: 'Saved posters' });
+      back = button('', () => show(draw), 'plain', 'back'),
+      title = make('h2', { id: 'shelf-name', tabIndex: -1 }),
+      count = (n) => (n === 1 ? '1 poster' : `${n} posters`),
+      framed = window.self !== window.top;
+    let view = null;
     shut.setAttribute('aria-label', 'Close');
+    back.setAttribute('aria-label', 'Back to Saved posters');
     dialog.setAttribute('aria-labelledby', 'shelf-name');
-    dialog.append(make('div', { className: 'dialogtop' }, title, shut), body);
+    dialog.append(make('div', { className: 'dialogtop' }, back, title, shut), body);
     dialog.onclick = (e) => {
       if (e.target === dialog) dialog.close();
     };
     dialog.onclose = () => document.body.append(toast);
     document.body.append(dialog);
+    /* the panel shows one thing at a time: the saved posters, sending, adding, or what just arrived */
+    const show = (next, ...more) => {
+      const moved = dialog.open;
+      view = next;
+      hide();
+      back.hidden = next !== send && next !== add;
+      next(...more);
+      body.scrollTop = 0;
+      if (!dialog.open) dialog.showModal();
+      if (moved) title.focus();
+      else shut.focus();
+    };
 
     const use = (it, words) => {
-      const back = page.use({ ...it, w: words });
+      const undo = page.use({ ...it, w: words });
       dialog.close();
-      say(`Now showing ${K.write(it.s, it.c, it.p)}.`, back);
+      say(`Now showing ${K.write(it.s, it.c, it.p)}.`, undo);
     };
     const remove = (it) => {
       const before = K.all().saved;
@@ -166,30 +185,275 @@
       return t;
     };
 
+    /* ---------- sending ---------- */
+    /* phones have a share menu worth using. Computers get a code to scan and a link to copy */
+    const start = async () => {
+      const { saved } = K.all(),
+        { link } = SZ.pack.link(location.href, saved);
+      if (navigator.share && matchMedia('(pointer: coarse)').matches)
+        try {
+          return await navigator.share({ title: `${count(saved.length)} from SlopZero`, url: link });
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      show(send);
+    };
+    const send = () => {
+      const { saved } = K.all(),
+        { link, code } = SZ.pack.link(location.href, saved),
+        picture = qr(code),
+        part = (name, ...kids) => make('div', {}, make('h3', { textContent: name }), ...kids),
+        p = (textContent) => make('p', { textContent });
+      title.textContent = saved.length === 1 ? 'Send your poster' : `Send your ${saved.length} posters`;
+      body.replaceChildren(
+        make(
+          'div',
+          { className: 'sending' },
+          ...(picture ? [picture] : []),
+          make(
+            'div',
+            {},
+            part(
+              'To your phone',
+              p(
+                picture
+                  ? 'Point its camera at this code and tap the link.'
+                  : 'There are too many posters here for a code to scan, so send yourself the link.',
+              ),
+            ),
+            part(
+              'To another computer, or a friend',
+              p('Copy the link and send it however you like.'),
+              button('Copy link', () => U.copy(link), 'main'),
+            ),
+            p(
+              'This sends a copy. Later changes here won’t show up there. Anyone with the link can see the posters.',
+            ),
+          ),
+        ),
+      );
+    };
+    /* past 133 squares across, a phone has trouble telling them apart */
+    const qr = ([start, rest]) => {
+      let q;
+      try {
+        q = window.qrcode(0, 'L');
+        q.addData(start, 'Byte');
+        q.addData(rest, 'Alphanumeric');
+        q.make();
+      } catch {
+        return null;
+      }
+      const n = q.getModuleCount(),
+        wide = n + 8;
+      if (n > 133) return null;
+      let d = '';
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+      const box = make('div', { className: 'qr' });
+      box.style.width = `${Math.max(240, Math.round(wide * 2.7))}px`;
+      box.innerHTML = `<svg viewBox="0 0 ${wide} ${wide}" shape-rendering="crispEdges" role="img" aria-label="Code to scan with a phone"><path fill="#fff" d="M0 0h${wide}v${wide}H0z"/><path d="${d}"/></svg>`;
+      return box;
+    };
+
+    /* ---------- adding ---------- */
+    const WRONG = {
+      cut: 'Part of that link is missing. Copy the whole link and try again.',
+      newer: 'That comes from a newer version of this page. Reload the page, then try it again.',
+    };
+    /* one poster opens ready to edit. More than one can be picked through first */
+    const receive = (got) => {
+      if (got.wrong) return say(WRONG[got.wrong]);
+      const { items } = got;
+      if (!items.length) return say('There are no posters in that.');
+      if (items.length > 1) return show(arrived, items);
+      const undo = page.use({ ...items[0], w: items[0].w || page.words() });
+      if (dialog.open) dialog.close();
+      say('1 poster arrived. Press Save to keep it.', undo);
+    };
+    /* a link, a saved copy, or poster codes, which borrow the words on show */
+    const take = (text) => {
+      const got = K.arrived(text);
+      if (got) return receive(got);
+      const { found } = K.read(text.slice(0, 4000));
+      if (found.length) return receive({ items: found.map((it) => ({ ...it, w: it.w || page.words() })) });
+      say('That isn’t a SlopZero link. Copy the whole link and try again.');
+    };
+    const open = async (f) => {
+      if (f.size > 2e7) return say('That file is too big to be a copy made here.');
+      const got = K.arrived(await f.text());
+      if (got) receive(got);
+      else say('There are no posters in that file.');
+    };
     const file = make('input', {
       type: 'file',
-      accept: '.json,application/json',
+      accept: '.json,.txt,application/json,text/plain',
       hidden: true,
-      onchange: async () => {
-        const f = file.files[0],
-          before = K.all().saved;
+      onchange: () => {
+        const f = file.files[0];
         file.value = '';
-        if (!f) return;
-        const r = f.size < 2e7 ? K.restore(await f.text()) : null;
-        if (!r) return say('That isn’t a copy made here, so nothing changed.');
-        draw();
-        page.refresh();
-        kept(
-          r.added ? `Added ${r.added} from the copy.` : 'Everything in that copy was already here.',
-          () => {
-            K.set(before);
-            draw();
-            page.refresh();
-          },
-        );
+        if (f) open(f);
       },
     });
+    const add = () => {
+      title.textContent = 'Add posters';
+      const box = make('input', {
+          id: 'arrive',
+          type: 'text',
+          placeholder: 'Paste it here',
+          autocomplete: 'off',
+          spellcheck: false,
+          onkeydown: (e) => {
+            if (e.key === 'Enter' && box.value.trim()) take(box.value);
+          },
+        }),
+        label = make('label', { htmlFor: 'arrive', textContent: 'Already have a link?' }),
+        paste = button(
+          'Paste link',
+          async () => {
+            let text = '';
+            try {
+              text = await navigator.clipboard.readText();
+            } catch {
+              /* not allowed to look, so they paste it themselves */
+            }
+            if (text.trim()) return take(text);
+            box.hidden = false;
+            box.focus();
+            say('Paste the link into the box.');
+          },
+          'main',
+        );
+      /* on a touch screen one button does it, and the box waits until that isn't allowed */
+      const quick =
+        matchMedia('(pointer: coarse)').matches && !!(navigator.clipboard && navigator.clipboard.readText);
+      paste.hidden = !quick;
+      box.hidden = quick;
+      body.replaceChildren(
+        make(
+          'div',
+          { className: 'adding' },
+          make(
+            'div',
+            {},
+            make('h3', { textContent: 'On your other device' }),
+            make('p', {
+              textContent:
+                'Open SlopZero, go to Saved posters, and press Send to another device. Scan the code or open the link it gives you.',
+            }),
+          ),
+          make(
+            'div',
+            {},
+            make('h3', {}, label),
+            paste,
+            box,
+            make(
+              'p',
+              {},
+              make('span', { className: 'mouse', textContent: 'Or drop a file anywhere. ' }),
+              button('Choose a file', () => file.click(), 'link'),
+              file,
+            ),
+          ),
+        ),
+      );
+    };
+    /* pasting and dropping work anywhere on the panel, except while naming a poster */
+    dialog.addEventListener('paste', (e) => {
+      if ((view !== add && view !== draw) || e.target.closest('.name')) return;
+      const text = e.clipboardData.getData('text/plain'),
+        f = e.clipboardData.files[0];
+      if (!text.trim() && !f) return;
+      e.preventDefault();
+      if (text.trim()) take(text);
+      else open(f);
+    });
+    dialog.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dialog.classList.add('over');
+    });
+    dialog.addEventListener('dragleave', (e) => {
+      if (!dialog.contains(e.relatedTarget)) dialog.classList.remove('over');
+    });
+    dialog.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dialog.classList.remove('over');
+      const f = e.dataTransfer.files[0],
+        text = e.dataTransfer.getData('text/plain');
+      if (f) open(f);
+      else if (text) take(text);
+    });
 
+    /* ---------- what arrived ---------- */
+    const arrived = (items) => {
+      title.textContent = `${count(items.length)} arrived`;
+      const go = button(
+          '',
+          () => {
+            const chosen = items.filter((_, i) => ticks[i].checked),
+              before = K.all().saved,
+              { full } = K.save(chosen);
+            page.refresh();
+            show(draw);
+            kept(
+              full
+                ? `Added ${count(chosen.length)}. The list is full at 500, so the oldest were dropped.`
+                : `Added ${count(chosen.length)}.`,
+              () => {
+                K.set(before);
+                if (view === draw) draw();
+                page.refresh();
+              },
+            );
+          },
+          'main',
+        ),
+        tally = () => {
+          const n = ticks.filter((t) => t.checked).length;
+          go.textContent = !n ? 'Add' : n === items.length ? `Add all ${n}` : `Add ${n}`;
+          go.disabled = !n;
+        };
+      const ticks = items.map((it) => {
+        const twin = K.twin(it);
+        return make('input', { type: 'checkbox', checked: !twin, onchange: tally, twin });
+      });
+      body.replaceChildren(
+        make('p', { textContent: 'Untick any you don’t want.' }),
+        make(
+          'div',
+          { className: 'kept came' },
+          ...items.map((it, i) => {
+            const { twin } = ticks[i];
+            return make(
+              'label',
+              {},
+              U.thumb('span', () => page.draw(it, it.w)),
+              ticks[i],
+              make('span', { className: 'name', textContent: it.n || (it.w && it.w.title) || 'Untitled' }),
+              ...(twin
+                ? [
+                    make('small', {
+                      textContent: SZ.pack.alike(twin.w, it.w)
+                        ? 'Already saved'
+                        : 'Replaces the one saved here',
+                    }),
+                  ]
+                : []),
+            );
+          }),
+        ),
+        make(
+          'div',
+          { className: 'choose' },
+          go,
+          button('Not now', () => dialog.close(), 'line'),
+        ),
+      );
+      tally();
+    };
+
+    /* ---------- the saved posters themselves ---------- */
     const fold = (name, ...kids) => {
       const s = make('summary', { textContent: name });
       s.insertAdjacentHTML('beforeend', icon('down', 18));
@@ -197,13 +461,22 @@
     };
     const draw = () => {
       const { saved, recent } = K.all(),
-        out = [];
+        out = [],
+        away = button('Send to another device', start, 'main');
+      title.textContent = 'Saved posters';
+      away.disabled = framed;
+      if (framed) away.title = 'Sending works once the page has its own address';
       out.push(
-        make('p', {
-          textContent: K.kept
-            ? 'Kept in this browser only.'
-            : 'This browser won’t let the page store anything, so these last until you leave. Save a copy to keep them.',
-        }),
+        make(
+          'div',
+          { className: 'about' },
+          make('p', {
+            textContent: K.kept
+              ? 'Kept in this browser only.'
+              : 'This browser won’t let the page store anything, so these last until you leave. Send yourself the link to keep them.',
+          }),
+          ...(saved.length ? [away] : []),
+        ),
       );
       if (saved.length)
         out.push(
@@ -237,6 +510,11 @@
                 make('div', { className: 'name' }, name, x),
               );
             }),
+            make(
+              'div',
+              {},
+              button('Add posters', () => show(add), 'addtile', 'plus'),
+            ),
           ),
         );
       else
@@ -245,6 +523,12 @@
             className: 'empty',
             textContent: 'Nothing here yet. Press the heart beside a poster to keep it.',
           }),
+          make(
+            'div',
+            { className: 'elsewhere' },
+            make('h3', { textContent: 'Posters on another device?' }),
+            button('Add posters', () => show(add), 'main'),
+          ),
         );
       if (recent.length)
         out.push(
@@ -257,36 +541,12 @@
             ),
           ),
         );
-      const save = button(
-        'Save a copy',
-        () => U.fetchAway(new Blob([K.backup()], { type: 'application/json' }), 'slopzero-saved.json'),
-        'line',
-      );
-      save.disabled = !saved.length;
-      out.push(
-        fold(
-          'Moving devices',
-          make(
-            'div',
-            { className: 'moving' },
-            make('p', {
-              textContent: 'Save a copy of your posters here, then open it on your other device.',
-            }),
-            save,
-            button('Open a copy', () => file.click(), 'line'),
-            file,
-          ),
-        ),
-      );
       body.replaceChildren(...out);
     };
 
     return {
-      open: () => {
-        draw();
-        dialog.showModal();
-        shut.focus();
-      },
+      open: () => show(draw),
+      receive,
       toggle: (it) => {
         if (K.isSaved(it)) {
           const before = K.all().saved;
