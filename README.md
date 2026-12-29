@@ -6,13 +6,13 @@ AI poster designs suck. SlopZero doesn't.
 
 [![Four posters made with SlopZero: Plant Swap, Junglist Massive, Stomp Clap Hey, and Keytar Solo](docs/posters.jpg)](https://byoffhand.com/slopzero/)
 
-Type what's happening in your own words and get a finished poster to print or post. It's a free web page with no account, no image generator and no language model.
+Type what's happening in your own words and get a finished poster to print or post. It's a free web page with no account, no image generator, and no language model.
 
 > Bake sale this Saturday, 10 to 2, in the school gym. All money goes to the band trip.
 
 ## How it works
 
-1. **It reads your words.** Plain rules sort the text into a headline, date, place and details. You can fix anything that lands in the wrong spot.
+1. **It reads your words.** Plain rules sort the text into a headline, date, place, and details. You can fix anything that lands in the wrong spot.
 2. **It designs a poster.** There are fourteen styles. Each has its own typefaces, colours, layouts and artwork, and rules that keep the text readable.
 3. **It gives you a file.** Download an image or a vector PDF. Sizes are square, 4:5, 9:16, letter, tabloid and 18 × 24 in.
 
@@ -71,7 +71,7 @@ The page works from any static host, in any folder. For byoffhand.com/slopzero i
 | `js/codes.js`, `js/shelf.js` | Codes, links and saved posters |
 | `js/pdf.js` | Image and PDF files |
 
-**Before you change a style:** a code replays a fixed series of random picks. Adding to a list, reordering it or adding a pick in the middle changes posters people already have.
+**Before you change a style:** a code replays a fixed series of random picks. Adding to a list, reordering it, or adding a pick in the middle changes posters people already have.
 
 If a style has to change that way, make a new edition and leave the old one alone:
 
@@ -83,7 +83,7 @@ New posters then get codes like `FOLK2-UKNF`. Codes without a number, like `FOLK
 
 ## Contributing
 
-Bug reports and ideas are welcome: [open an issue](https://github.com/byoffhand/slopzero/issues). If a poster came out wrong, include its code, the words you typed and the size.
+Bug reports and ideas are welcome: [open an issue](https://github.com/byoffhand/slopzero/issues). If a poster came out wrong please include its code, the words you typed, and the size(s) you exported at.
 
 Please open an issue before you write any code. Most changes to a style also change posters people already have, so it's worth agreeing on the plan first.
 
