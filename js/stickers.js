@@ -846,11 +846,17 @@
       front = [...new Set([...low, ...R.shuffle(f), 'star', 'heart', 'smile'])].filter(
         (k) => !back.includes(k),
       );
-    const marks = R.shuffle(['star', 'heart', 'smile', 'bolt', 'flower']);
+    const marks = R.shuffle(['star', 'heart', 'smile', 'bolt', 'flower']),
+      /* no grins or lightning on a solemn message */
+      fit = (k) => !SZ.solemn || (k !== 'smile' && k !== 'bolt');
     /* the drawing that says it best takes the middle */
     [back[0], back[1]] = [back[1], back[0]];
     SZ.note('art', NAMED(back), [...back].sort());
-    return { back, front, marks: marks.filter((k) => k !== front[0] && !back.includes(k)) };
+    return {
+      back,
+      front: front.filter(fit),
+      marks: marks.filter((k) => fit(k) && k !== front[0] && !back.includes(k)),
+    };
   };
 
   /* hard shadow, white paper edge, then the drawing */

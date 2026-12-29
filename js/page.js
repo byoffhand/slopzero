@@ -260,7 +260,7 @@
       extra = false;
       past = [];
       sort();
-      offer(8);
+      offer();
     }
     go('pick');
   };
@@ -310,18 +310,10 @@
     }, 4500);
   };
 
-  /* a solemn message skips the cheerful styles */
-  const fitting = () => styles.filter((s) => !state.topics.includes('quiet') || !SZ.styles[s].bright);
-
   /* ---------- 2. pick a look ---------- */
-  /* chosen to suit the message, and styles nobody has seen yet come first */
-  const offer = (n) => {
-    const text = [state.words.kicker, state.words.title, state.words.support]
-      .flat()
-      .filter(Boolean)
-      .join(' ');
-    state.picks.push(...SZ.offer(text, state.topics, state.picks, n).map((q) => ({ ...q, t: '' })));
-  };
+  /* one of every style, then more of each. A style already on show waits its turn */
+  const offer = (n = styles.length) =>
+    state.picks.push(...SZ.offer(state.picks, n).map((q) => ({ ...q, t: '' })));
   const card = (it, i) => {
     const t = thumb('span', () => svg(it)),
       b = make(
@@ -342,7 +334,7 @@
   };
   const more = () => {
     const from = state.picks.length;
-    offer(8);
+    offer();
     $('grid').append(...state.picks.slice(from).map((it, i) => card(it, from + i)));
     $('grid').children[from].scrollIntoView({ behavior: 'smooth', block: 'start' });
     store();
@@ -523,7 +515,7 @@
     );
   const shuffle = (part) => {
     if (part === 'style') {
-      const s = any(fitting().filter((k) => k !== state.on.s));
+      const s = any(styles.filter((k) => k !== state.on.s));
       return change({ s, c: any(SZ.good[s]) });
     }
     const v = others(part, 1, true)[0];
@@ -535,7 +527,7 @@
   };
   const everything = () => {
     /* only combinations that have been looked at; shuffling one part goes further afield */
-    const s = any(fitting()),
+    const s = any(styles),
       c = any(SZ.good[s].filter((q) => s !== state.on.s || q !== state.on.c));
     if (open) open = null;
     change({ s, c });
@@ -609,7 +601,7 @@
     if (!open.list)
       open.list =
         k === 'style'
-          ? fitting().map((s) => (s === state.on.s ? { s, c: state.on.c } : { s, c: SZ.good[s][0] }))
+          ? styles.map((s) => (s === state.on.s ? { s, c: state.on.c } : { s, c: SZ.good[s][0] }))
           : [look, ...others(k, k === 'type' ? 9 : k === 'colour' ? 7 : 5)].map((v) => ({
               s: state.on.s,
               c: v.code,
@@ -1028,7 +1020,7 @@
       if (it.w && it.w.say !== was) {
         state.picks = [{ ...state.on }];
         state.chosen = 0;
-        offer(7);
+        offer(styles.length - 1);
       }
       saw();
       go('edit');

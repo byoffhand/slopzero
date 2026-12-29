@@ -115,14 +115,32 @@
     return P(d, bg);
   };
 
+  /* three or more chosen colours: the two plainest that read against each other are the paper and the ink, and the strongest of the rest is the splash */
+  const press = (mine) => {
+    if (!mine || mine.length < 3) return null;
+    const hue = (c) => Math.hypot(...C.lab(c).slice(1)),
+      pairs = mine
+        .flatMap((bg) => mine.map((ink) => ({ bg, ink, v: hue(bg) + hue(ink) })))
+        .filter((q) => C.contrast(q.bg, q.ink) >= 5)
+        .sort((a, b) => (Math.abs(a.v - b.v) < 1e-6 ? 0 : a.v - b.v));
+    for (const { bg, ink } of pairs) {
+      const splash = mine
+        .filter((c) => c !== bg && c !== ink && C.contrast(c, bg) > 1.3 && C.contrast(c, ink) > 1.2)
+        .sort((a, b) => hue(b) - hue(a))[0];
+      if (splash) return { bg, ink, splash };
+    }
+    return null;
+  };
+
   SZ.styles.mono = {
     name: 'Mono',
     palettes: ['inkPaper', 'inkPaper', 'inkSnow', 'inkAsh', 'inkNight'],
     more: ['inkCobalt', 'inkBrick', 'inkMoss'],
     make(d, R, p) {
       const L = lines(d),
-        bg = p.bg,
-        ink = C.on(bg, [p.ink, p.dark, p.light], 5),
+        own = press(SZ.tones.now),
+        bg = own ? own.bg : p.bg,
+        ink = own ? own.ink : C.on(bg, [p.ink, p.dark, p.light], 5),
         near = SZ.near > 1 ? 1.1 : 1,
         layout = R.layout.pick(['corners', 'rules', 'corners', 'wide']),
         mid = layout !== 'rules',
@@ -203,9 +221,11 @@
       box.h = H - top - (q.h2 ? q.h2 + gap : 0) - box.y - (first ? q.h1 + gap : 0);
       const titleY = first ? box.y + box.h + gap : top;
       /* one ink, unless colours were shuffled or chosen: then the picture may take a second, printed a little out of line */
-      const spare = SZ.tones.now
-          ? SZ.tones.now.find((c) => C.contrast(c, bg) > 1.6 && C.contrast(c, ink) > 1.6)
-          : null,
+      const spare = own
+          ? own.splash
+          : SZ.tones.now
+            ? SZ.tones.now.find((c) => C.contrast(c, bg) > 1.6 && C.contrast(c, ink) > 1.6)
+            : null,
         splash =
           spare ||
           (R.colour.free && !SZ.tones.now && R.colour.chance(0.6)

@@ -30,74 +30,20 @@
   SZ.good = Object.fromEntries(Object.entries(good).map(([s, l]) => [s, l.split(' ')]));
 
   /* ---------- which designs a message sees first ---------- */
-  /* the first match names the occasion; the lists run from the style that suits it best to the one that suits it least */
-  const OCCASIONS = [
-    ['notice', /^\W*(?:wet paint|out of order|closed\b|no parking|please\b|keep\b|do not\b)/i],
-    ['jobs', /\b(?:hiring|help wanted|job fair|volunteers? (?:needed|wanted))\b/i],
-    [
-      'outdoors',
-      /\bclean[- ]?up|\b(?:hik(?:e|ing)|camp(?:ing|out|fire)?|trail|garden\w*|plant (?:swap|sale)|canoe\w*|farm\w*|harvest)\b/i,
-    ],
-    [
-      'games',
-      /\b(?:trivia|quiz|bingo|games? night|chess|poker|darts|bowling|tournament|5k|10k|fun run|league)\b/i,
-    ],
-    [
-      'craft',
-      /\b(?:class|classes|workshop|lessons?|course|potter\w*|knit\w*|sew\w*|art show|exhibition|drawing)\b/i,
-    ],
-    ['opening', /\b(?:grand (?:re-?)?opening|now open|opening (?:day|soon|party))\b/i],
-    ['sale', /\b(?:yard|garage|rummage|jumble|moving) sale|flea market|clothing swap\b/i],
-    [
-      'food',
-      /\b(?:bake|cook[- ]?off|bake[- ]?off|potluck|bbq|barbecue|pancakes?|supper|dinner|brunch|tasting|tacos?|chili)\b/i,
-    ],
-    [
-      'meeting',
-      /\b(?:meeting|town hall|council|hearing|vote|voting|elections?|agm|association|union|petition)\b/i,
-    ],
-    ['party', /\b(?:party|birthday|cookout|picnic|reunion|celebrat\w+)\b/i],
-  ];
-  const ORDER = {
-    quiet: 'glow plain archway overprint folk block sunrise cutout headliner incline mono',
-    notice: 'block incline plain headliner slap overprint mono cutout sticker glow sunrise archway folk',
-    jobs: 'block sticker incline plain overprint archway slap headliner cutout mono folk glow sunrise',
-    outdoors: 'archway folk sticker cutout block overprint slap plain incline glow headliner sunrise mono',
-    games:
-      'incline slap block sticker headliner thread overprint cutout folk mono archway sunrise plain glow',
-    craft: 'cutout overprint sticker folk block glow archway slap headliner plain incline sunrise mono',
-    opening: 'overprint glow folk sticker archway cutout sunrise block slap plain headliner incline mono',
-    sale: 'slap block cutout sticker incline folk thread headliner overprint archway mono plain sunrise glow',
-    food: 'overprint slap folk block cutout archway sticker incline headliner plain glow sunrise mono',
-    meeting: 'plain block archway overprint folk glow cutout incline sticker mono headliner slap sunrise',
-    party:
-      'slap thread incline cutout headliner sunrise sticker overprint block folk archway glow mono plain',
-    music:
-      'headliner overprint incline sunrise cutout mono block glow archway thread slap folk plain sticker',
-    any: 'cutout block overprint archway folk incline headliner glow sticker slap plain sunrise mono',
-  };
-  SZ.occasion = (text, topics) => {
-    if (topics.includes('quiet')) return 'quiet';
-    const hit = OCCASIONS.find(([, re]) => re.test(text));
-    return hit ? hit[0] : topics.includes('music') || topics.includes('jazz') ? 'music' : 'any';
-  };
-  /* n more designs for a message. Every style that suits it comes up once before any comes up twice, the best suited
-     tend to come first, and no two runs are quite the same. rnd gives numbers from 0 to 1 */
-  SZ.offer = (text, topics, had, n, rnd = Math.random) => {
-    const fits = ORDER[SZ.occasion(text, topics)].split(' '),
+  /* n more designs. Every style is for every kind of poster, so they come up in no set order: each once before any
+     comes up twice. rnd gives numbers from 0 to 1 */
+  SZ.offer = (had, n, rnd = Math.random) => {
+    const styles = Object.keys(SZ.good),
+      any = (l) => l[Math.floor(rnd() * l.length)],
       out = [];
     const seen = (s) => [...had, ...out].filter((q) => q.s === s);
     while (out.length < n) {
-      const least = Math.min(...fits.map((s) => seen(s).length)),
-        last = out[out.length - 1] || had[had.length - 1],
-        pool = fits
-          .filter((s) => seen(s).length === least && !(last && last.s === s))
-          .map((s) => [s, fits.indexOf(s) + rnd() * 6])
-          .sort((a, b) => a[1] - b[1]),
-        s = (pool[0] || fits)[0],
-        fresh = SZ.good[s].filter((c) => !seen(s).some((q) => q.c === c)),
-        l = fresh.length ? fresh : SZ.good[s];
-      out.push({ s, c: l[Math.floor(rnd() * l.length)] });
+      const last = out[out.length - 1] || had[had.length - 1],
+        least = Math.min(...styles.map((s) => seen(s).length)),
+        pool = styles.filter((s) => seen(s).length === least && !(last && last.s === s)),
+        s = any(pool.length ? pool : styles),
+        fresh = SZ.good[s].filter((c) => !seen(s).some((q) => q.c === c));
+      out.push({ s, c: any(fresh.length ? fresh : SZ.good[s]) });
     }
     return out;
   };
