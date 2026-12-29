@@ -94,11 +94,11 @@
   };
   /* flecks where the ink didn't take: a few patches and some strays, all much smaller than a letter's stroke */
   const wear = (R, t, bg) => {
-    const spots = Array.from({ length: 5 }, () => [R.art.r(t.x1, t.x2), R.art.r(t.y1, t.y2)]),
-      most = t.size * 0.036;
+    const spots = Array.from({ length: 3 }, () => [R.art.r(t.x1, t.x2), R.art.r(t.y1, t.y2)]),
+      most = t.size * 0.026;
     let d = '';
-    for (let i = 0; i < 120; i++) {
-      const near = i % 4 && spots[i % 5],
+    for (let i = 0; i < 46; i++) {
+      const near = i % 4 && spots[i % 3],
         x = near ? near[0] + R.art.r(-1, 1) * R.art.f() * t.size * 0.42 : R.art.r(t.x1, t.x2),
         y = near ? near[1] + R.art.r(-1, 1) * R.art.f() * t.size * 0.3 : R.art.r(t.y1, t.y2),
         r = most * (0.18 + 0.82 * R.art.f() ** 3),
@@ -117,18 +117,8 @@
 
   SZ.styles.mono = {
     name: 'Mono',
-    palettes: [
-      'inkPaper',
-      'inkSnow',
-      'inkPaper',
-      'inkAsh',
-      'inkNight',
-      'inkPaper',
-      'inkCobalt',
-      'inkBrick',
-      'inkSnow',
-      'inkMoss',
-    ],
+    palettes: ['inkPaper', 'inkPaper', 'inkSnow', 'inkAsh', 'inkNight'],
+    more: ['inkCobalt', 'inkBrick', 'inkMoss'],
     make(d, R, p) {
       const L = lines(d),
         bg = p.bg,
@@ -212,7 +202,20 @@
         };
       box.h = H - top - (q.h2 ? q.h2 + gap : 0) - box.y - (first ? q.h1 + gap : 0);
       const titleY = first ? box.y + box.h + gap : top;
-      let g = screens[screen](views[view](R, box.h / box.w), box, ink);
+      /* one ink, unless colours were shuffled or chosen: then the picture may take a second, printed a little out of line */
+      const spare = SZ.tones.now
+          ? SZ.tones.now.find((c) => C.contrast(c, bg) > 1.6 && C.contrast(c, ink) > 1.6)
+          : null,
+        splash =
+          spare ||
+          (R.colour.free && !SZ.tones.now && R.colour.chance(0.6)
+            ? C.on(bg, [R.colour.pick(['#e8432e', '#f0a81c', '#ff5fa2', '#2f9e74', '#2f7fd6'])], 1.5)
+            : null);
+      let g = screens[screen](
+        views[view](R, box.h / box.w),
+        splash ? { ...box, x: box.x + (layout === 'wide' ? 0 : 5), y: box.y + 4 } : box,
+        splash || ink,
+      );
 
       /* the labels: each line on a strip of ink, a little crooked, sharing one size */
       if (said.length) {

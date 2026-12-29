@@ -134,6 +134,30 @@
     return go(set);
   };
 
+  /* a style with more than one kind of drawing gives each its own colour sets. `more` only turns up once the colours are shuffled */
+  const hue = (R, names, more, ground) => {
+    if (SZ.still && !SZ.tones.held) return null;
+    const free = R.colour.free ? [...names, ...(more || [])] : names,
+      name = R.colour.pick(free);
+    if (SZ.tones.now)
+      return SZ.palette(
+        name,
+        R.colour,
+        0,
+        SZ.tones.pick(
+          [...new Set([...names, ...(more || [])])].map((k) => SZ.sets[k]),
+          R.colour,
+          ground,
+        ),
+      );
+    return SZ.palette(name, R.colour, R.colour.free ? 1 : 0.4);
+  };
+  /* the same choice for sets written out by a style itself */
+  const setOf = (R, list, more) =>
+    SZ.tones.now
+      ? SZ.tones.pick([...list, ...(more || [])], R.colour)
+      : tint(R.colour.pick(R.colour.free ? [...list, ...(more || [])] : list), R.colour);
+
   /* the newer layouts draw from random streams of their own */
   const fresh = (cast) => {
     const q = (part, k) => cast.stream(part, 'new-' + (k || part));
@@ -145,9 +169,6 @@
       colour: q('colour'),
     };
   };
-  /* a style's earlier layout uses other colour sets, so a poster stays on the side its code began on. Codes in `kept` were chosen by hand and stay with the earlier one */
-  const isEarly = (cast, name, kept, share) =>
-    kept.includes(cast.base) || SZ.rng(`${cast.base}:${name}:new-pick`).chance(share);
 
   /* Lines that wrap at one size, never shrinking, with the breaks evened out so no word is left alone */
   const flow = (list, o) => {
@@ -279,7 +300,64 @@
     return { svg, h: y };
   };
 
+  /* date and place side by side at reading size, everything else on full-width lines beneath */
+  const details = (d, o) => {
+    const near = SZ.near > 1 ? 1.12 : 1,
+      tops = [d.when || [], d.where || []].filter((q) => q.length),
+      rest = (o.more || []).concat(d.fine || []);
+    /* a two-word notice has no details, so it gets no rule either */
+    if (!tops.length && !rest.length) return { svg: '', y2: o.y || 0 };
+    const draw = (z) => {
+      let g = '',
+        y = o.y || 0;
+      const gap = o.w * 0.045;
+      if (o.rule) {
+        g += A.B(o.x, y, o.w, o.rule, o.fill);
+        y += o.rule + z * 0.42;
+      }
+      if (tops.length) {
+        const wd = tops.map((q) => Math.max(...q.map((s) => (SZ.outline(o.bold, s, 0).w * z) / 100)));
+        let cw = tops.length < 2 ? [o.w] : [Math.min(o.w * 0.6, Math.max(o.w * 0.4, wd[0] + 8))];
+        if (tops.length > 1) cw.push(o.w - cw[0] - gap);
+        let y2 = y;
+        tops.forEach((q, i) => {
+          const s = SZ.para(q, {
+            font: o.bold,
+            size: z,
+            x: o.x + (i ? cw[0] + gap : 0),
+            y,
+            width: cw[i],
+            lead: 1.14,
+            fill: o.fill,
+          });
+          g += s.svg;
+          y2 = Math.max(y2, s.y2);
+        });
+        y = y2;
+      }
+      if (rest.length) {
+        const f = z * 0.82,
+          wds = (s) => (SZ.outline(o.font, s, 0).w * f) / 100,
+          l = [];
+        for (const q of rest) {
+          const a = l[l.length - 1];
+          if (a && wds(a + '   ·   ' + q) < o.w) l[l.length - 1] = a + '   ·   ' + q;
+          else l.push(q);
+        }
+        if (tops.length) y += z * 0.34;
+        const s = SZ.para(l, { font: o.font, size: f, x: o.x, y, width: o.w, lead: 1.24, fill: o.fill });
+        g += s.svg;
+        y = s.y2;
+      }
+      return { svg: g, y2: y };
+    };
+    let z = (o.size || 39) * near * Math.max(1, W / 960),
+      s = draw(z);
+    while (s.y2 - (o.y || 0) > (o.most || H * 0.24) && z > 30) s = draw(--z);
+    return s;
+  };
   SZ.kit = {
+    details,
     flow,
     ends,
     facts,
@@ -296,6 +374,7 @@
     drawing,
     tint,
     fresh,
-    isEarly,
+    hue,
+    setOf,
   };
 })();

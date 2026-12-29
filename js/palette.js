@@ -111,6 +111,67 @@
     inkMoss: ['#eef2e2', '#1c4a34', '#1c4a34', '#eef2e2', '#1c4a34'],
     breeze: ['#b9d8ec', '#14213a', '#dd3b22', '#ffffff', '#2456d6'],
   });
+  /* the fixed sets each style is known by */
+  Object.assign(sets, {
+    /* strong primaries on paper, for Block's heavy capitals and Overprint's montage */
+    posterWhite: ['#f5f2ea', '#121212', '#d9281e', '#f7c600', '#15479e'],
+    posterCream: ['#ecdfc4', '#17140f', '#c9331f', '#e6a51c', '#1d4f8f'],
+    posterRed: ['#d2321f', '#14110f', '#f3e7cc', '#f2b51d', '#f3e7cc'],
+    posterYellow: ['#f3bf1f', '#141210', '#cf2f1e', '#f6ecd4', '#17489a'],
+    posterGrey: ['#cdc9bd', '#151412', '#cf2f1e', '#f4efe2', '#1b4b93'],
+    montage: ['#f6efdf', '#17150f', '#d8301f', '#1f58a8', '#f2b81f'],
+    /* black and one colour, for Block's shapes */
+    onePaper: ['#f4f0e6', '#141414', '#e0401f', '#e0401f', '#e0401f'],
+    oneBlue: ['#f4f0e6', '#141414', '#1f56b5', '#1f56b5', '#1f56b5'],
+    oneMustard: ['#ebe4d2', '#1a1a1a', '#e2a21a', '#e2a21a', '#e2a21a'],
+    oneGreen: ['#eeeae0', '#16211c', '#1c7a55', '#1c7a55', '#1c7a55'],
+    oneNight: ['#171717', '#f3eee2', '#ef5a2a', '#ef5a2a', '#ef5a2a'],
+    /* Folk */
+    folkMarigold: ['#eeb13c', '#231a14', '#c23a22', '#f8ead0', '#2f5d50'],
+    folkFir: ['#123c30', '#f8edd6', '#ee7f3c', '#f0b94a', '#8fc0a0'],
+    folkLinen: ['#f3eadb', '#25324d', '#d9542b', '#eab444', '#4f8a6d'],
+    folkDelft: ['#20418f', '#f8eed8', '#f0b43c', '#d9452b', '#8fc0dc'],
+    folkBarn: ['#b23325', '#fbeed6', '#f4bd48', '#1f2f52', '#f4bd48'],
+    folkRose: ['#f3cdc2', '#4a1a2c', '#c9372c', '#2f6b52', '#fff4e6'],
+    folkMoss: ['#dfe0b8', '#23392b', '#c8452a', '#e0a030', '#fff8e6'],
+    folkPlum: ['#43213f', '#fae9d2', '#f09a4a', '#e2607a', '#8fb8a8'],
+    /* Overprint */
+    printMeadow: ['#f7f1e0', '#1e2b25', '#e9a13a', '#5fa777', '#e58a9a'],
+    printDusk: ['#f8ece2', '#2a1a38', '#e8754f', '#8d7fd0', '#f3b94f'],
+    printCoast: ['#f1f3ea', '#14304a', '#f2805f', '#46a6b5', '#e6ac35'],
+    printBerry: ['#fbeeea', '#3a1026', '#d8416f', '#f2a33c', '#7fb8c9'],
+    printMoss: ['#f3efdc', '#26301c', '#a9b03f', '#d9703f', '#5e9aa0'],
+    printLilac: ['#f5f0f7', '#23204a', '#a58be0', '#f28b5c', '#7cc3a2'],
+    printBazaar: ['#efe2cd', '#2c211b', '#cf3726', '#00c48a', '#cf3726'],
+    /* Glow */
+    glowInk: ['#141a3c', '#fbf1de', '#ff7a4d', '#f4a7c3', '#3a4fc4'],
+    glowPlum: ['#35123f', '#fdebd3', '#ff8a5c', '#ffc27a', '#8a3f9e'],
+    glowPine: ['#0f3a2e', '#f8f0da', '#ffd25a', '#f39ab0', '#1f7a5c'],
+    glowCream: ['#f8ecd9', '#2a1220', '#e23b2a', '#f08a2c', '#f6c6b4'],
+    glowPink: ['#fbd3d6', '#3a0d22', '#c81e4a', '#f0652f', '#f7b0a0'],
+    glowSky: ['#bfe0f2', '#10223c', '#e8452a', '#2347b8', '#8fc4e6'],
+    /* Incline: in colour, in one ink, and in one ink with a splash */
+    slopeRally: ['#f3e6c8', '#1f1a17', '#d9432a', '#2f7f86', '#f0a830'],
+    slopeNavy: ['#16264a', '#fff3da', '#f2553c', '#f7b733', '#6fb7c9'],
+    slopeForest: ['#1d4a3c', '#fff0d2', '#f2a32e', '#e9613a', '#9cc5a1'],
+    slopeRace: ['#c62f26', '#fff4df', '#f7c54a', '#1b2140', '#f7c54a'],
+    slopeSky: ['#9fd0d8', '#14263d', '#e8502f', '#fff3dc', '#f5b93a'],
+    slopeSand: ['#e9d7ae', '#1b2f5b', '#d8442e', '#e6a02e', '#3f7fb8'],
+    slopeInk: ['#f3ead6', '#1d1a1a', '#1d1a1a', '#8d857a', '#b9b0a0'],
+    slopeCoal: ['#1b1a1c', '#f3ead6', '#f3ead6', '#8d857a', '#6a645d'],
+    splashRed: ['#f3ead6', '#1d1a1a', '#e0402a', '#1d1a1a', '#8d857a'],
+    splashGold: ['#f3ead6', '#1d1a1a', '#eba31c', '#1d1a1a', '#8d857a'],
+    splashTeal: ['#f3ead6', '#1d1a1a', '#1f8f8a', '#1d1a1a', '#8d857a'],
+    splashPink: ['#f3ead6', '#1d1a1a', '#ee5f92', '#1d1a1a', '#8d857a'],
+    splashCoal: ['#1b1a1c', '#f3ead6', '#f0562f', '#f3ead6', '#8d857a'],
+    /* Sticker and Slap */
+    stickSky: ['#cfe8f3', '#17181c', '#1f5fbf', '#e2403a', '#ffc928', '#1f5fbf', '#3a9a55'],
+    stickTomato: ['#ffe9c9', '#1a1512', '#d93a2b', '#d93a2b', '#ffc13b', '#1f6f6b', '#3f8f4f'],
+    stickGrass: ['#fff1c9', '#16211a', '#2f8a57', '#e2503a', '#ffc928', '#2f6fb5', '#2f8a57'],
+    stickGrape: ['#f0e2ff', '#1c1430', '#5b3bb5', '#f0527a', '#ffc93c', '#5b3bb5', '#3a9a6a'],
+    stickSun: ['#fff6dc', '#171614', '#ffc233', '#d93a2b', '#ffc233', '#2456b8', '#2f8a57'],
+    stickGum: ['#ffe0e8', '#1d1418', '#ee6c95', '#c72c56', '#ffce4a', '#1f7f86', '#2f8a57'],
+  });
   SZ.sets = sets;
   SZ.palette = function (name, R, jitter, own) {
     const j = own ? 0 : jitter === undefined ? 1 : jitter,

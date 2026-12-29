@@ -12,7 +12,7 @@
 ["Trivia Night at O'Malley's Pub! Every Wednesday, 8pm. Teams of up to six.",{"title":"Trivia Night","when":["Every Wednesday","8 pm"],"where":["O’Malley’s Pub"],"support":["Teams of up to six"]}],
 ["Hollow Pines with special guests Marrow and Dust Choir. The Velvet Room, March 6. Doors 7, show 8pm. Tickets $18 adv / $22 day of show. All ages",{"title":"Hollow Pines","support":["Featuring Marrow and Dust Choir"],"when":["Saturday, March 6","Doors 7 pm","Show 8 pm"],"where":["The Velvet Room"],"fine":["Tickets $18 adv","$22 day of show","All ages"]}],
 ["\"The Glass Menagerie\" presented by Riverside Players, April 9-11, 7:30pm, Riverside Theatre. Tickets at riversideplayers.org",{"title":"The Glass Menagerie","support":["Presented by Riverside Players"],"when":["April 9 to 11","7:30 pm"],"where":["Riverside Theatre"],"fine":["Tickets at riversideplayers.org"]}],
-["Community clean-up of Mill Creek, Saturday April 24, 9 am to noon. Meet at the footbridge. Gloves provided.",{"title":"Community clean-up of Mill Creek","when":["Saturday, April 24","9 am to noon"],"where":["The footbridge"]}],
+["Community clean-up of Mill Creek, Saturday April 24, 9 am to noon. Meet at the footbridge. Gloves provided.",{"title":"Community clean-up of Mill Creek","when":["Saturday, April 24","9 am to noon"],"where":["Meet at the footbridge"]}],
 ["Yoga in the park with Dana, Sundays in June, 8am, Riverside Park, by donation",{"title":"Yoga in the park","support":["with Dana"],"where":["Riverside Park"],"fine":["By donation"]}],
 ["Vote yes on Measure 4. Keep our buses running. November 2",{"title":"Vote yes on Measure 4","support":["Keep our buses running"],"when":["Tuesday, November 2"]}],
 ["Guitar lessons for beginners. $40 an hour. Call Sam at 555-0199",{"title":"Guitar lessons for beginners","fine":["$40 an hour","Call Sam at 555-0199"]}],
@@ -128,5 +128,9 @@
 ["Chili cook-off fundraiser for the Eastside Food Bank, February 20 at noon",{"topics":["cause","food"]}],
 ["Trivia night at Memorial Hall, Thursday 7pm",{"topics":[]}],
 ["Vigil and Mourning Ritual, live at the Starlight Ballroom, March 13",{"topics":[]}],
-["Dead Funeral, Cancer Moon and The Hospice, Friday 9pm at Phil's Bar",{"topics":[]}]
+["Dead Funeral, Cancer Moon and The Hospice, Friday 9pm at Phil's Bar",{"topics":[]}],
+["Meet at the north gate, Saturday 10am, trail clean-up",{"title":"Trail Clean-up","where":["Meet at the north gate"]}],
+["Town hall meeting Tuesday 7pm. Agenda: budget, elections",{"title":"Town Hall Meeting","support":["Agenda: budget, elections"]}],
+["Meet the author at Elm Library, Friday 7pm",{"title":"Meet the author","where":["Elm Library"]}],
+["Wet paint",{"title":"Wet paint","topics":[]}]
 ]

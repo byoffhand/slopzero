@@ -14,6 +14,7 @@
     BODY,
     LEAST,
     sets,
+    more,
     wide,
     wrap,
     rows,
@@ -30,6 +31,7 @@
     bright: true,
     ground: [0, 2],
     palettes: sets,
+    more,
     make(d, R, p) {
       const q = setup(d, R, p),
         {
@@ -114,7 +116,7 @@
               g += s.svg;
               y = s.y2 + 16;
             }
-            const s = pills(y + 8, 31 * f, W - 2 * M, true);
+            const s = pills(y + 8, 39 * f, W - 2 * M, true);
             g += s.svg;
             y = s.y2;
             const hill = 250 * tall + Math.max(0, fine.length - 1) * 38,
@@ -177,7 +179,7 @@
               g += s.svg;
               y = s.y2;
             }
-            const pl = pills(0, 33 * f, W - 2 * M, false),
+            const pl = pills(0, 39 * f, W - 2 * M, false),
               foot = fine.length ? 112 + (fine.length - 1) * 38 : 66,
               hy = H - pl.y2 - foot - 96,
               k = Math.min((hy - y - 24) / 268, W / 420),

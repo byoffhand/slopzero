@@ -576,65 +576,45 @@
       );
     },
     canyon(v) {
-      const { R, x, y, w, h, c, u, at } = v,
-        gap = R.r(0.44, 0.56);
+      const { R, x, y, w, h, c, at } = v;
       let g =
-        O(at(gap), y + h * 0.3, w * 0.12, c.sun) +
-        A.cloud(at(0.34), y + h * 0.12, w / 850, c.light) +
-        birdy(at(gap + 0.1), y + h * 0.16, 1.3 * u, c.dark) +
-        birdy(at(gap + 0.15), y + h * 0.21, u, c.dark);
-      /* stepped cliffs close in from both sides */
-      const cliff = (dir, reach, top, col, line) => {
-        const e = dir > 0 ? x : x + w,
-          st = 6;
-        let d = `M${n(e - dir * 8)} ${n(y + h + 6)}V${n(y + h * top)}`;
-        const steps = [];
-        for (let i = 0; i < st; i++) {
-          const a = reach * (0.42 + (0.58 * (i + R.r(0.4, 1))) / st),
-            Y = top + ((1 - top) * i) / st,
-            Yb = top + ((1 - top) * (i + 1)) / st;
-          d += `L${n(e + dir * w * a)} ${n(y + h * Y)}L${n(e + dir * w * (a + 0.012))} ${n(y + h * (Yb - 0.02))}`;
-          steps.push([a, Y]);
-        }
-        d += `V${n(y + h + 6)}Z`;
-        let s = '';
-        for (let i = 0; i < 12; i++) {
-          const Y = top + ((1 - top) * (i + 0.6)) / 12;
-          s += B(e + (dir > 0 ? 0 : -w), y + h * Y, w, h * (i % 3 ? 0.006 : 0.016), line);
-        }
-        return P(d, col) + A.clip(d, s);
+        O(at(0.5), y + h * 0.42, Math.min(w, h) * 0.17, c.sun) +
+        A.cloud(at(0.12), y + h * 0.16, w / 800, c.light);
+      const wall = (s, k, top, cols) => {
+        const X = (t) => (s > 0 ? at(t * k) : at(1 - t * k)),
+          st = [0.24, 0.31, 0.4, 0.5];
+        return cols
+          .map((f, i) => {
+            const a = y + h * (top + i * 0.13);
+            return P(
+              poly([
+                [X(-0.1), a],
+                [X(st[i]), a],
+                [X(st[i] + 0.03), y + h * 1.02],
+                [X(-0.1), y + h * 1.02],
+              ]),
+              f,
+            );
+          })
+          .join('');
       };
+      const f1 = c.far || c.mid;
       g +=
-        cliff(1, gap - 0.1, 0.36, c.far, c.mid) +
-        cliff(-1, 0.9 - gap, 0.3, c.far, c.mid) +
-        cliff(1, gap - 0.17, 0.46, c.mid, c.dark) +
-        cliff(-1, 0.83 - gap, 0.5, c.mid, c.dark);
-      const s = R.chance(0.5) ? 1 : -1;
-      g +=
-        P(
-          `M${x} ${n(y + h * 0.82)}Q${n(at(gap))} ${n(y + h * 0.58)} ${x + w} ${n(y + h * 0.82)}V${n(y + h + 6)}H${x}Z`,
-          c.far,
-        ) +
-        P(
-          `M${n(at(gap) - 3)} ${n(y + h * 0.7)}C${n(at(gap + 0.16 * s))} ${n(y + h * 0.75)} ${n(at(gap - 0.22 * s))} ${n(y + h * 0.82)} ${n(at(gap - 0.06))} ${n(y + h + 6)}H${n(at(gap + 0.18))}C${n(at(gap - 0.06 * s))} ${n(y + h * 0.84)} ${n(at(gap + 0.26 * s))} ${n(y + h * 0.76)} ${n(at(gap) + 3)} ${n(y + h * 0.7)}Z`,
-          c.light,
-        );
-      const rock = (dir) => {
-        const e = dir > 0 ? x : x + w;
-        return (
-          P(
-            `M${n(e - dir * 8)} ${n(y + h * 0.7)}L${n(e + dir * w * 0.1)} ${n(y + h * 0.71)}L${n(e + dir * w * 0.13)} ${n(y + h * 0.79)}L${n(e + dir * w * 0.24)} ${n(y + h * 0.81)}L${n(e + dir * w * 0.27)} ${n(y + h * 0.91)}L${n(e + dir * w * 0.36)} ${n(y + h + 6)}H${n(e - dir * 8)}Z`,
-            c.dark,
-          ) +
-          P(
-            pine(e + dir * w * 0.05, y + h * 0.72, h * 0.24) +
-              pine(e + dir * w * 0.095, y + h * 0.73, h * 0.17) +
-              pine(e + dir * w * 0.19, y + h * 0.83, h * 0.15),
-            c.dark,
-          )
-        );
-      };
-      return g + rock(1) + rock(-1);
+        wall(-1, 0.86, 0.34, [c.light, f1, c.mid, C.mix(c.mid, c.dark, 0.45)]) +
+        wall(1, 1, 0.26, [c.light, f1, c.mid, C.mix(c.mid, c.dark, 0.45)]);
+      g += P(
+        `M${n(at(0.47))} ${n(y + h * 0.76)}h${n(w * 0.06)}C${n(at(0.6))} ${n(y + h * 0.84)} ${n(at(0.4))} ${n(y + h * 0.88)} ${n(at(0.72))} ${n(y + h * 1.02)}H${n(at(0.22))}C${n(at(0.3))} ${n(y + h * 0.88)} ${n(at(0.5))} ${n(y + h * 0.84)} ${n(at(0.47))} ${n(y + h * 0.76)}Z`,
+        c.light,
+      );
+      let d = '';
+      for (const [t, k] of [
+        [0.05, 0.36],
+        [0.14, 0.25],
+        [0.95, 0.32],
+        [0.87, 0.22],
+      ])
+        d += pine(at(t), y + h * 1.02, h * k);
+      return g + P(d, c.dark);
     },
     harbour(v) {
       const { R, x, y, w, h, c, u, at, layer, wave } = v,
@@ -848,69 +828,87 @@
           A.sitter(o.guest, c.guest || c.light),
         );
     } else if (kind === 'village') {
-      const pk = R.r(0.4, 0.7),
-        mt = (t) =>
-          y +
-          h * (0.08 + 0.5 * Math.pow(Math.abs(t - pk), 0.8)) +
-          7 * Math.sin(t * 41) +
-          5 * Math.sin(t * 67) +
-          9 * Math.sin(t * 17);
-      if (o.sun) g += O(at(pk > 0.55 ? 0.24 : 0.78), y + h * 0.14, w * 0.075, c.sun);
+      /* one mountain, one hill, a row of houses that all face you, and a few big trees */
+      const pk = R.r(0.42, 0.6),
+        top = y + h * 0.1,
+        foot = y + h * 0.62;
+      if (o.sun) g += O(at(pk > 0.5 ? 0.2 : 0.8), y + h * 0.2, Math.min(w, h) * 0.1, c.sun);
+      const px = at(pk),
+        L1 = [at(pk - 0.5), foot],
+        R1 = [at(pk + 0.52), foot];
       g +=
-        A.cloud(at(R.r(0.05, 0.2)), y + h * 0.16, w / 800, c.light) +
-        A.cloud(at(R.r(0.7, 0.85)), y + h * R.r(0.02, 0.1), w / 900, c.light) +
-        layer(mt, c.light);
-      const f1 = ridge(R, x, w, y + h * 0.47, h * 0.09, 3),
-        f2 = ridge(R, x, w, y + h * 0.63, h * 0.07, 2),
-        f3 = ridge(R, x, w, y + h * 0.84, h * 0.05, 2);
-      const trees = (f, k, lo, hi, col, drop) => {
-        let d = '';
-        const cl = [R.f(), R.f(), R.f()];
-        for (let i = 0; i < k; i++) {
-          const t = Math.min(0.99, Math.max(0.01, R.chance(0.75) ? R.pick(cl) + R.r(-0.09, 0.09) : R.f()));
-          d += pine(at(t), f(t) + R.r(2, drop), R.r(lo, hi), col);
-        }
-        return P(d, col);
-      };
-      g += layer(f1, c.mid) + trees(f1, 34, h * 0.05, h * 0.085, c.dark, h * 0.03);
-      const road = (y0, y1, s) => {
-        const a = R.r(0.3, 0.7),
-          b = a + s * 0.22;
-        return `M${n(at(a))} ${n(y0)}C${n(at(b))} ${n(y0 + (y1 - y0) * 0.25)} ${n(at(a - s * 0.25))} ${n(y0 + (y1 - y0) * 0.45)} ${n(at(a + s * 0.02))} ${n(y0 + (y1 - y0) * 0.62)}S${n(at(b))} ${n(y1 - 8)} ${n(at(b + s * 0.12))} ${n(y1)}`;
-      };
-      g +=
-        layer((t) => f2(t), c.far || c.mid) +
-        S(road(y + h * 0.66, y + h * 0.95, 1), c.sky, h * 0.022, 'stroke-linecap="round"') +
-        trees(f2, 26, h * 0.06, h * 0.1, c.dark, h * 0.05);
-      const base = R.r(0.12, 0.5);
-      const spots = [];
-      for (let i = 0; i < 9; i++)
-        spots.push([
-          base + (i % 5) * 0.095 + R.r(-0.012, 0.012),
-          (i < 5 ? 0.02 : 0.105) * h + R.r(0, 0.02) * h,
-        ]);
-      spots
-        .sort((p, q) => p[1] - q[1])
-        .forEach(([t, dy], i) => {
-          const Y = f2(t) + h * 0.045 + dy;
-          g +=
-            i === 2
-              ? chapel(at(t), Y, h * 0.1, c.light, c.dark)
-              : house(R, at(t), Y, h * 0.058, c.light, c.dark);
-        });
-      g += layer(f3, c.dark);
-      let d = '';
-      for (let i = 0; i < 26; i++) {
-        const t = i < 15 ? (R.chance(0.5) ? R.r(0, 0.24) : R.r(0.76, 1)) : R.f();
-        const edge = Math.abs(t - 0.5) * 2;
-        d += pine(at(t), f3(t) + h * 0.06, h * (0.09 + 0.2 * edge * edge) * R.r(0.8, 1.15), c.dark);
-      }
-      g += P(d, c.dark);
-      if (o.guest)
-        g += G(
-          `translate(${n(at(0.5))} ${n(f3(0.5) + 6)}) scale(${n((h / 400) * 100) / 100})`,
-          A.sitter(o.guest, c.guest || c.dark),
+        P(poly([L1, [px, top], R1]), c.light) +
+        P(
+          poly([
+            [px, top],
+            R1,
+            [at(pk + 0.08), foot],
+            [at(pk + 0.035), y + h * 0.36],
+            [at(pk + 0.075), y + h * 0.27],
+          ]),
+          C.mix(c.light, c.mid, 0.28),
         );
+      const f2 = (t) => y + h * (0.56 - 0.06 * Math.sin(Math.PI * t)),
+        f3 = (t) => y + h * (0.86 + 0.05 * Math.sin(Math.PI * t));
+      g += layer(f2, c.mid);
+      const hh = h * 0.135,
+        hw = Math.min(w * 0.105, hh * 1.05),
+        base = y + h * 0.8,
+        gp = hw * 0.32,
+        row = [1, 0.82, 'c', 0.92, 1.05],
+        tot = row.length * hw + (row.length - 1) * gp;
+      let hx = x + w / 2 - tot / 2;
+      const home = (X, k) => {
+        const H1 = hh * k,
+          r = hw * 0.12,
+          wn = hw * 0.17;
+        return (
+          B(X, base - H1, hw, H1 + 4, c.light) +
+          P(
+            poly([
+              [X - r, base - H1 + 1],
+              [X + hw / 2, base - H1 - hw * 0.56],
+              [X + hw + r, base - H1 + 1],
+            ]),
+            c.dark,
+          ) +
+          B(X + hw * 0.2, base - H1 * 0.74, wn, wn * 1.25, c.dark) +
+          B(X + hw * 0.8 - wn, base - H1 * 0.74, wn, wn * 1.25, c.dark) +
+          B(X + hw * 0.39, base - H1 * 0.36, hw * 0.22, H1 * 0.36 + 4, c.dark)
+        );
+      };
+      for (const q of row) {
+        if (q === 'c') {
+          const cw = hw * 0.62,
+            X = hx + (hw - cw) / 2,
+            ch = hh * 1.55;
+          g +=
+            B(X, base - ch, cw, ch + 4, c.light) +
+            P(
+              poly([
+                [X - cw * 0.12, base - ch + 1],
+                [X + cw / 2, base - ch - hh * 1.1],
+                [X + cw * 1.12, base - ch + 1],
+              ]),
+              c.dark,
+            ) +
+            O(X + cw / 2, base - ch * 0.78, cw * 0.17, c.dark) +
+            B(X + cw * 0.32, base - ch * 0.24, cw * 0.36, ch * 0.24 + 4, c.dark);
+        } else g += home(hx, q);
+        hx += hw + gp;
+      }
+      g += layer((t) => y + h * (0.795 + 0.02 * Math.sin(Math.PI * t)), c.far || c.mid) + layer(f3, c.dark);
+      let d = '';
+      for (const [t, k] of [
+        [0.03, 0.44],
+        [0.115, 0.32],
+        [0.185, 0.22],
+        [0.97, 0.42],
+        [0.885, 0.3],
+        [0.815, 0.2],
+      ])
+        d += pine(at(t), f3(t) + h * 0.06, h * k);
+      g += P(d, c.dark);
     } else if (kind === 'desert') {
       g += O(sunx, y + h * 0.4, w * 0.13, c.sun);
       for (let i = 0; i < 4; i++) g += B(x, y + h * (0.36 + i * 0.045), w, 2 + i * 2.2, c.sky);

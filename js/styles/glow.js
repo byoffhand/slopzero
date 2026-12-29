@@ -78,20 +78,38 @@
     };
   };
 
+  const GLOWS = ['glowInk', 'glowPlum', 'glowPine', 'glowCream', 'glowPink', 'glowSky'];
+  /* for the bands: flashes that stay in the background, and the two ends of a band's own shading, which the background never uses */
+  const banded = {
+    glowInk: [
+      ['#3a4fc4', '#7a3fb0', '#1f6f9e'],
+      ['#e2503a', '#ffc0a0'],
+    ],
+    glowPlum: [
+      ['#8a3f9e', '#d1476f', '#4c2a86'],
+      ['#c8452f', '#ffd58a'],
+    ],
+    glowPine: [
+      ['#1f7a5c', '#2a8f8a', '#5a8f3a'],
+      ['#e07a8a', '#ffe08a'],
+    ],
+    glowCream: [
+      ['#f7b6a0', '#f6d08a', '#f3a9b8'],
+      ['#c22a2a', '#ff9a4a'],
+    ],
+    glowPink: [
+      ['#f7c08a', '#f2a0c0', '#f9d9a8'],
+      ['#7a1f5c', '#f0567a'],
+    ],
+    glowSky: [
+      ['#f7d3c0', '#8fc4e6', '#cfe6c8'],
+      ['#1f3aa8', '#7fa8ff'],
+    ],
+  };
   SZ.styles.glow = {
     name: 'Glow',
-    palettes: [
-      'plum',
-      'ultramarine',
-      'lagoon',
-      'clay',
-      'tomato',
-      'dusk',
-      'midnight',
-      'pine',
-      'rosewood',
-      'sky',
-    ],
+    palettes: GLOWS,
+    more: ['ultramarine', 'lagoon', 'dusk', 'midnight', 'rosewood', 'conifer', 'harbour'],
     make(d, R, p) {
       const L = lines(d),
         dark = p.isDark,
@@ -100,7 +118,23 @@
         M = 62;
       /* the headline zone is held to one tone so contrast never depends on luck */
       const base = p.bg,
-        cols = [base, ...R.colour.shuffle([p.a, p.c, p.b]), base, C.shift(base, dark ? -0.06 : 0.04)],
+        /* the ground only drifts between neighbours of itself; the drawing gets the strong colours */
+        sh = R.art.pick([1, 1, 2, 3]),
+        /* the colours furthest from the ground go to the drawing */
+        sc = [p.a, p.b, p.c].sort((q, r) => C.contrast(r, base) - C.contrast(q, base)),
+        own = !SZ.tones.now && banded[p.name],
+        flash = own ? own[0] : [sc[2], sc[1], p.c].map((c) => C.mix(base, c, dark ? 0.6 : 0.45)),
+        cols =
+          sh === 2
+            ? [base, ...flash, base, C.shift(base, dark ? -0.06 : 0.04)]
+            : [
+                base,
+                C.mix(base, p.c, dark ? 0.3 : 0.22),
+                base,
+                C.mix(base, p.b, dark ? 0.42 : 0.3),
+                base,
+                C.shift(base, dark ? -0.06 : 0.04),
+              ],
         mesh = SZ.mesh(R.art, cols, 150, 200),
         high = R.layout.chance(0.5);
       SZ.note('layout', high ? 'Headline on top' : 'Headline below');
@@ -124,25 +158,17 @@
         over = [d.kicker].filter(Boolean);
       const foot = [L.when, L.where, L.fine].filter((q) => q.length),
         cw = (W - 2 * M) / Math.max(2, foot.length);
-      const info = (y) => {
-          let o = '',
-            y2 = y;
-          const cz = cellSize(foot, sf, 28 * SZ.near, cw - 26);
-          foot.forEach((q, i) => {
-            const s = SZ.para(q, {
-              font: sf,
-              size: cz,
-              x: M + i * cw,
-              y,
-              width: cw - 26,
-              lead: 1.34,
-              fill: text,
-            });
-            o += s.svg;
-            y2 = Math.max(y2, s.y2);
-          });
-          return { svg: o, y2 };
-        },
+      const info = (y) =>
+          foot.length
+            ? SZ.kit.details(d, {
+                x: M,
+                w: W - 2 * M,
+                y,
+                bold: sf === 'josefin' ? 'josefin' : 'schibsted',
+                font: sf,
+                fill: text,
+              })
+            : { svg: '', y2: y },
         f0 = info(0).y2,
         fy = H - M - f0;
       const sup = (y) =>
@@ -158,13 +184,18 @@
         s0 = L.support.length ? sup(0).y2 + 30 : 0,
         ty = high ? M + (over.length ? 58 : 0) : fy - 70 - th - s0;
       let g = `<g data-flat="1"><image href="${mesh.url}" x="-4" y="-4" width="${W + 8}" height="${H + 8}" preserveAspectRatio="none"/>`;
-      const sh = R.art.pick([1, 1, 2, 3]);
-      SZ.note('art', ['', 'Flower', 'Bands', 'Rings'][sh]);
+      /* the bands swell towards the middle; now and then they climb, weave or turn into pipes */
+      const play = sh === 2 ? R.art.pick([...Array(9).fill('swell'), 'climb', 'weave', 'pipes']) : '';
+      SZ.note(
+        'art',
+        sh === 2
+          ? { swell: 'Bands', climb: 'Climbing bands', weave: 'Woven bands', pipes: 'Pipes' }[play]
+          : ['', 'Flower', '', 'Rings'][sh],
+      );
       const z1 = high ? ty + th + s0 + 52 : M + (over.length ? 66 : 0),
         z2 = high ? fy - 56 : ty - 52,
         zc = (z1 + z2) / 2,
         zr0 = Math.min(345, (z2 - z1) / 2),
-        sc = R.colour.shuffle([p.a, p.b, p.c]),
         side = R.layout.r(0.3, 0.7),
         edge = R.layout.free ? R.layout.pick([0.5, 0.04, 0.96]) : 0.5,
         off = edge !== 0.5 && sh !== 2,
@@ -179,13 +210,38 @@
         for (let i = 0; i < 7; i++)
           shape += G(
             `translate(${n(sx)} ${n(zc)}) rotate(${n(i * 25.7)})`,
-            `<ellipse rx="${n(zr * 0.34)}" ry="${n(zr)}" fill="url(#${gi})" opacity=".42"/>`,
+            `<ellipse rx="${n(zr * 0.34)}" ry="${n(zr)}" fill="url(#${gi})" opacity=".5"/>`,
           );
       else if (sh === 2) {
-        const k = R.art.i(6, 9),
-          bw = (W - 2 * M) / k;
-        for (let i = 0; i < k; i++)
-          shape += `<rect x="${n(M + i * bw)}" y="${n(z1)}" width="${n(bw + 0.5)}" height="${n(z2 - z1)}" fill="url(#${gi})"/>`;
+        /* tall folds of light: every band runs from bright to deep, so each edge is crisp, and their tops climb and fall together */
+        const k = 7,
+          bw = W / k,
+          hh = z2 - z1,
+          [lo, hi] = own ? own[1] : [C.shift(sc[0], dark ? -0.2 : -0.12, 0, -14), sc[0]];
+        /* the bands are solid: they never fade into the ground, so the flashes behind stay behind */
+        for (let i = 0; i < k; i++) {
+          const q = SZ.id(),
+            t = i / (k - 1);
+          let a = 0.42 * (1 - Math.sin(Math.PI * (0.12 + 0.76 * t))),
+            e = a;
+          if (play === 'climb') {
+            a = 0.62 * (1 - t);
+            e = 0;
+          }
+          if (play === 'weave') {
+            a = i % 2 ? 0.3 : 0;
+            e = i % 2 ? 0 : 0.3;
+          }
+          if (play === 'pipes') {
+            a = 0.34 * (0.5 + 0.5 * Math.cos(t * 6.283 * 1.5));
+            e = 0.34 - a;
+          }
+          const x = i * bw,
+            y = z1 + a * hh,
+            h = hh * (1 - a - e),
+            rx = play === 'pipes' ? bw / 2 : 0;
+          shape += `<linearGradient id="${q}" x2="1" y2="0"><stop offset="0" stop-color="${lo}"/><stop offset="1" stop-color="${hi}"/></linearGradient><rect x="${n(x)}" y="${n(y)}" width="${n(bw + (rx ? 0 : 0.4))}" height="${n(h)}" rx="${n(rx)}" fill="url(#${q})"/>`;
+        }
       } else
         for (let i = 5; i >= 0; i--)
           shape += O(
@@ -197,7 +253,8 @@
       const sid = SZ.id(),
         q1 = high ? 0 : ty - 90,
         q2 = high ? ty + th + s0 + 60 : H;
-      const veil = `<linearGradient id="${sid}" x2="0" y2="1"><stop offset="0" stop-color="${base}" stop-opacity="${high ? 0.94 : 0}"/><stop offset="${high ? 0.72 : 0.24}" stop-color="${base}" stop-opacity=".92"/><stop offset="1" stop-color="${base}" stop-opacity="${high ? 0 : 0.95}"/></linearGradient><rect y="${n(q1)}" width="${W}" height="${n(q2 - q1)}" fill="url(#${sid})"/>`;
+      const soft = sh === 2 ? 0.62 : 1,
+        veil = `<linearGradient id="${sid}" x2="0" y2="1"><stop offset="0" stop-color="${base}" stop-opacity="${high ? 0.94 * soft : 0}"/><stop offset="${high ? 0.72 : 0.24}" stop-color="${base}" stop-opacity="${0.92 * soft}"/><stop offset="1" stop-color="${base}" stop-opacity="${high ? 0 : 0.95 * soft}"/></linearGradient><rect y="${n(q1)}" width="${W}" height="${n(q2 - q1)}" fill="url(#${sid})"/>`;
       const fid = SZ.id(),
         footVeil = high
           ? `<linearGradient id="${fid}" x2="0" y2="1"><stop offset="0" stop-color="${base}" stop-opacity="0"/><stop offset=".45" stop-color="${base}" stop-opacity=".9"/><stop offset="1" stop-color="${base}"/></linearGradient><rect y="${n(fy - 110)}" width="${W}" height="${n(H - fy + 110)}" fill="url(#${fid})"/>`

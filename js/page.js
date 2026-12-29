@@ -314,18 +314,13 @@
   const fitting = () => styles.filter((s) => !state.topics.includes('quiet') || !SZ.styles[s].bright);
 
   /* ---------- 2. pick a look ---------- */
-  /* styles nobody has seen yet come first */
+  /* chosen to suit the message, and styles nobody has seen yet come first */
   const offer = (n) => {
-    const fits = fitting(),
-      count = (s) => state.picks.filter((q) => q.s === s).length;
-    for (let i = 0; i < n; i++) {
-      const least = Math.min(...fits.map(count)),
-        last = state.picks[state.picks.length - 1],
-        pool = fits.filter((s) => count(s) === least && !(last && last.s === s)),
-        s = any(pool.length ? pool : fits),
-        fresh = SZ.good[s].filter((c) => !state.picks.some((q) => q.s === s && q.c === c));
-      state.picks.push({ s, c: any(fresh.length ? fresh : SZ.good[s]), t: '' });
-    }
+    const text = [state.words.kicker, state.words.title, state.words.support]
+      .flat()
+      .filter(Boolean)
+      .join(' ');
+    state.picks.push(...SZ.offer(text, state.topics, state.picks, n).map((q) => ({ ...q, t: '' })));
   };
   const card = (it, i) => {
     const t = thumb('span', () => svg(it)),
@@ -539,9 +534,9 @@
     change({ c: v.code });
   };
   const everything = () => {
-    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
-      s = any(fitting()),
-      c = Math.random() < 0.4 ? any(SZ.good[s]) : Array.from({ length: 4 }, () => any([...letters])).join('');
+    /* only combinations that have been looked at; shuffling one part goes further afield */
+    const s = any(fitting()),
+      c = any(SZ.good[s].filter((q) => s !== state.on.s || q !== state.on.c));
     if (open) open = null;
     change({ s, c });
   };

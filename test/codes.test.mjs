@@ -13,7 +13,7 @@ global.localStorage = {
 };
 global.window = { SZ: {} };
 await import('../js/make.js');
-for (const k of 'engraved sunrise incline headliner cutout archway folk overprint glow'.split(' '))
+for (const k of 'mono sunrise incline headliner cutout archway folk overprint glow'.split(' '))
   window.SZ.styles[k] = {};
 await import('../js/parse.js');
 await import('../js/codes.js');
@@ -45,8 +45,8 @@ list(
 );
 list('Cutout\nPE84\n\nFolk\n5VGD\n\nGlow\nGZKZ', 'CUTOUT-PE84 FOLK-5VGD GLOW-GZKZ');
 list(
-  '* Engraved L33L -- I like this a lot, better with the typeface from Sunrise 5WDN\n* Overprint X739 and GDJM -- the circles look wonky\n* Folk X7WA, UKNF, P76G,  and DT47 - perfection',
-  'ENGRAVED-L33L SUNRISE-5WDN OVERPRINT-X739 OVERPRINT-GDJM FOLK-X7WA FOLK-UKNF FOLK-P76G FOLK-DT47',
+  '* Mono CMJF -- I like this a lot, better with the typeface from Sunrise 5WDN\n* Overprint X739 and GDJM -- the circles look wonky\n* Folk X7WA, UKNF, P76G,  and DT47 - perfection',
+  'MONO-CMJF SUNRISE-5WDN OVERPRINT-X739 OVERPRINT-GDJM FOLK-X7WA FOLK-UKNF FOLK-P76G FOLK-DT47',
 );
 list('Folk just rocks and glow also works', '');
 list('Folk UKNF, folk uknf', 'FOLK-UKNF');

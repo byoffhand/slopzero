@@ -18,7 +18,6 @@
     ['anton', 'Anton'],
     ['holtwood', 'Holtwood'],
     ['ultra', 'Ultra'],
-    ['chango', 'Chango'],
     ['bricolage', 'Bricolage Grotesque'],
     ['archivo', 'Archivo'],
     ['bodoni', 'Bodoni Moda'],
@@ -27,9 +26,8 @@
     ['gloock', 'Gloock'],
     ['rozha', 'Rozha One'],
     ['dmserif', 'DM Serif'],
-    ['limelight', 'Limelight'],
+    ['righteous', 'Righteous'],
     ['federo', 'Federo'],
-    ['marcellus', 'Marcellus'],
     ['josefin', 'Josefin Sans'],
     ['inter', 'Inter'],
   ];

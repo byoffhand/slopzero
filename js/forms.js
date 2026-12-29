@@ -176,6 +176,183 @@
       );
     return g + O(0, 0, 40, c.shade) + O(0, 0, 25, c.light) + O(0, 0, 10, c.shade);
   };
+  const R0 = 'stroke-linejoin="round" stroke-linecap="round"';
+  /* a citrus wheel: rind, pith and a ring of segments */
+  F.fruit = (c) => {
+    let g =
+      tone(
+        cd(0, 0, 196),
+        c.accent,
+        c.shade,
+        [-196, -196, 392, 392],
+        (x, y) => Math.max(0, x + y - 1.1) * 1.2,
+        9,
+      ) +
+      S(cd(0, 0, 196), c.shade, 6) +
+      P(cd(0, 0, 164), c.light);
+    const N = 9;
+    for (let i = 0; i < N; i++) {
+      const w = Math.PI / N - 0.055,
+        q = (r, a) => `${n(r * Math.sin(a))} ${n(-r * Math.cos(a))}`,
+        seg = `M${q(26, 0)}L${q(132, -w)}Q${q(146, -w)} ${q(148, -w * 0.72)}A150 150 0 0 1 ${q(148, w * 0.72)}Q${q(146, w)} ${q(132, w)}Z`;
+      g += G(
+        `rotate(${n((i * 360) / N)})`,
+        tone(
+          seg,
+          i % 3 ? c.accent : c.base,
+          c.shade,
+          [-60, -150, 120, 130],
+          (x, y) => Math.max(0, y - 0.45) * 0.9,
+          7,
+        ) + S(seg, c.shade, 4.5, R0),
+      );
+    }
+    const leaf = 'M70 -176C76 -236 140 -268 204 -250C190 -196 132 -160 70 -176Z';
+    return (
+      g +
+      tone(leaf, c.base, c.shade, [70, -262, 134, 90], (x, y) => Math.max(0, y - 0.4), 7) +
+      S(leaf + 'M74 -178Q130 -200 178 -234', c.shade, 5, R0)
+    );
+  };
+  /* rolling water: three crests, one behind the other */
+  F.tide = (c) => {
+    let g =
+      P(cd(0, 0, 200), c.light) +
+      tone(cd(62, -76, 66), c.accent, c.shade, [-4, -142, 132, 132], (x) => Math.max(0, x - 0.45) * 1.1, 8) +
+      S(cd(62, -76, 66), c.shade, 5);
+    [
+      [-10, c.base, 0],
+      [62, c.accent, 66],
+      [130, c.base, 20],
+    ].forEach(([y, f, o]) => {
+      let d = `M-330 ${y}`;
+      for (let x = -330 + o; x < 330; x += 132)
+        d += `C${x + 30} ${y - 74} ${x + 104} ${y - 74} ${x + 104} ${y - 22}C${x + 104} ${y - 2} ${x + 84} ${y - 2} ${x + 82} ${y - 18}C${x + 74} ${y + 26} ${x + 112} ${y + 22} ${x + 132} ${y}`;
+      const z = d + 'V260H-330Z';
+      g +=
+        tone(z, f, c.shade, [-210, y - 60, 420, 150], (u, v) => Math.max(0, v - 0.3) * 0.9, 8) +
+        S(d, c.shade, 6, R0);
+    });
+    return A.clip(cd(0, 0, 200), g) + S(cd(0, 0, 200), c.shade, 6);
+  };
+  /* folded peaks under a sun */
+  F.summit = (c) => {
+    let g =
+      tone(
+        cd(-84, -104, 74),
+        c.accent,
+        c.shade,
+        [-158, -178, 148, 148],
+        (x) => Math.max(0, x - 0.45) * 1.1,
+        8,
+      ) + S(cd(-84, -104, 74), c.shade, 5);
+    const pk = (x, y, w, f) => {
+      const b = 170,
+        l = poly([
+          [x - w, b],
+          [x, y],
+          [x + w * 0.1, y + (b - y) * 0.45],
+          [x - w * 0.12, b],
+        ]),
+        r = poly([
+          [x, y],
+          [x + w, b],
+          [x - w * 0.12, b],
+          [x + w * 0.1, y + (b - y) * 0.45],
+        ]);
+      return (
+        P(l, f) + tone(r, f, c.shade, [x - w, y, 2 * w, b - y], () => 0.42, 9) + S(l + r, c.shade, 5, R0)
+      );
+    };
+    return (
+      g +
+      pk(92, -86, 128, c.accent) +
+      pk(-14, -172, 170, c.light) +
+      pk(-112, -12, 92, c.base) +
+      pk(132, 38, 72, c.base) +
+      tone('M-208 170H208V200H-208Z', c.base, c.shade, [-208, 170, 416, 30], (x) => x * 0.5, 8) +
+      S('M-208 170H208V200H-208Z', c.shade, 5, R0)
+    );
+  };
+  /* three stems in a striped pot */
+  F.bunch = (c) => {
+    const pot = 'M-92 62H92L66 204H-66Z',
+      bl = (x, y, r, f, m, k) => {
+        let s = '';
+        for (let i = 0; i < k; i++)
+          s += G(
+            `translate(${x} ${y}) rotate(${(i * 360) / k})`,
+            tone(
+              `M0 0C${r * 0.52} ${-r * 0.35} ${r * 0.42} ${-r} 0 ${-r}C${-r * 0.42} ${-r} ${-r * 0.52} ${-r * 0.35} 0 0Z`,
+              f,
+              c.shade,
+              [-r * 0.5, -r, r, r],
+              (u) => Math.max(0, u - 0.45) * 1.1,
+              7,
+            ) +
+              S(
+                `M0 0C${r * 0.52} ${-r * 0.35} ${r * 0.42} ${-r} 0 ${-r}C${-r * 0.42} ${-r} ${-r * 0.52} ${-r * 0.35} 0 0Z`,
+                c.shade,
+                4,
+                R0,
+              ),
+          );
+        return s + O(x, y, r * 0.27, c.shade) + O(x, y, r * 0.15, m);
+      };
+    const lf = (t) =>
+      G(
+        t,
+        tone(
+          'M0 0C34 -20 62 -66 58 -112C16 -92 -6 -44 0 0Z',
+          c.base,
+          c.shade,
+          [0, -112, 60, 112],
+          (u) => Math.max(0, u - 0.4),
+          7,
+        ) + S('M0 0C34 -20 62 -66 58 -112C16 -92 -6 -44 0 0Z', c.shade, 4.5, R0),
+      );
+    let st = '';
+    for (let i = 0; i < 3; i++) st += `M-120 ${88 + i * 42}H120V${106 + i * 42}H-120Z`;
+    return (
+      S('M0 66V-110M-10 66C-20 10 -70 -10 -98 -44M10 66C20 20 74 4 104 -22', c.shade, 9, R0) +
+      lf('translate(16 58)') +
+      lf('translate(-16 58) scale(-1 1)') +
+      bl(-104, -58, 66, c.light, c.accent, 6) +
+      bl(110, -36, 60, c.light, c.accent, 6) +
+      bl(4, -120, 92, c.accent, c.light, 8) +
+      P(pot, c.base) +
+      A.clip(
+        pot,
+        P(st, c.accent) + A.dots([-92, 62, 184, 142], 8, 0.5, (x) => Math.max(0, x - 0.5) * 1.2, c.shade),
+      ) +
+      S(pot, c.shade, 6, R0)
+    );
+  };
+  /* two pairs of patterned wings */
+  F.wings = (c) => {
+    const up = 'M10 -8C40 -120 130 -190 196 -158C220 -84 150 6 10 16Z',
+      lo = 'M10 10C80 14 150 50 140 112C122 178 44 150 10 44Z',
+      half =
+        tone(up, c.accent, c.shade, [10, -190, 210, 206], (x) => Math.max(0, x - 0.55) * 1.5, 8) +
+        S(up, c.shade, 6, R0) +
+        G(
+          'translate(118 -88) rotate(48)',
+          `<ellipse rx="34" ry="52" fill="${c.shade}"/><ellipse rx="22" ry="38" fill="${c.light}"/>`,
+        ) +
+        S('M26 -2L80 -42M30 6L98 -24', c.shade, 5, R0) +
+        tone(lo, c.base, c.shade, [10, 10, 140, 150], (x, y) => Math.max(0, y - 0.45) * 1.2, 8) +
+        S(lo, c.shade, 6, R0) +
+        O(88, 88, 25, c.shade) +
+        O(88, 88, 14, c.light);
+    return (
+      half +
+      G('scale(-1 1)', half) +
+      S('M-4 -60C-10 -104 -34 -128 -58 -130M4 -60C10 -104 34 -128 58 -130', c.shade, 6, R0) +
+      `<rect x="-13" y="-70" width="26" height="172" rx="13" fill="${c.shade}"/>` +
+      O(-58, -130, 7, c.shade) +
+      O(58, -130, 7, c.shade)
+    );
+  };
   /* balance: plain solids stacked on each other */
   F.stack = (c) => {
     let g =

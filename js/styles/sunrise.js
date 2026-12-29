@@ -6,7 +6,7 @@
     T = SZ.text,
     n = SZ.n,
     { P, S, O, B, G } = A;
-  const { up, sheet, tint, fresh } = SZ.kit;
+  const { up, sheet, setOf, fresh } = SZ.kit;
   let W, H;
   SZ.onSheet((s) => ({ W, H } = s));
 
@@ -70,10 +70,10 @@
       t = sf === 'josefin' ? 0.06 : 0.025;
     return centred(
       [
-        [more, 27, sf, b, 0.02, 24],
-        [d.when.map(up), 37, sf, c.ink, t, 24],
-        [d.where.map(up), 28, sf, sf === 'federo' ? c.ink : b, t, 21],
-        [d.fine.map(up), 23, sf, sf === 'federo' ? reads(c, [c.a]) : c.ink, t, 15],
+        [more, 32, sf, b, 0.02, 26],
+        [d.when.map(up), 42, sf, c.ink, t, 26],
+        [d.where.map(up), 37, sf, sf === 'federo' ? c.ink : b, t, 23],
+        [d.fine.map(up), 29, sf, sf === 'federo' ? reads(c, [c.a]) : c.ink, t, 15],
       ],
       w,
     );
@@ -88,7 +88,7 @@
   };
   /* the words that go inside a disc, and whatever has to sit below it instead */
   const fits = (d, sf, r) =>
-    d.support.length <= 2 && d.support.every((s) => wide(sf, s, 28, 0.02) < r * 1.75);
+    d.support.length <= 2 && d.support.every((s) => wide(sf, s, 36, 0.02) < r * 1.75);
   function inDisc(d, font, sf, cy, r, col, small) {
     const roomy = fits(d, sf, r),
       sup = roomy ? d.support : [],
@@ -98,8 +98,8 @@
         font,
         x,
         y: 0,
-        width: r * 1.62,
-        maxH: r * (sup.length ? 0.92 : 1.05),
+        width: r * 1.7,
+        maxH: r * (sup.length ? 0.98 : 1.1),
         maxLines: 3,
         maxSize: 180,
         lead: font === 'germania' ? 0.84 : 0.92,
@@ -117,8 +117,8 @@
     g += G(`translate(0 ${n(y - t.y1)})`, t.svg);
     y += th + 40;
     for (const s of sup) {
-      g += mid(s, y, 28, sf, small, chord(y), 0.02);
-      y += 36;
+      g += mid(s, y + 4, 36, sf, small, chord(y), 0.02);
+      y += 44;
     }
     return { svg: g, more: roomy ? [] : d.support };
   }
@@ -218,49 +218,67 @@
     },
     /* nested arches open onto a sun */
     gate(d, c, [font, sf], R, v) {
+      v.of(0);
       const cx = W / 2,
         base = Math.round(H * 0.575),
-        Ro = Math.min(W / 2, base - 66),
-        leg = Math.max(12, base - 50 - Ro),
-        y0 = base - leg,
-        K = v.of(9, 5, 13),
-        pitch = (34 * Ro * 9) / (450 * K);
+        Rt = Math.min(W * 0.5 - 24, base - 46),
+        y0 = base - Math.max(12, base - 36 - Rt);
       let g = '';
-      for (let i = 0; i < K; i++) {
-        const r = Ro - i * pitch,
-          f = i % 2 ? c.bg : [c.a, c.b, c.d][(i / 2) % 3];
-        g += P(
-          `M${n(cx - r)} ${base}V${n(y0 + i * 2)}A${n(r)} ${n(r)} 0 0 1 ${n(cx + r)} ${n(y0 + i * 2)}V${base}Z`,
-          f,
-        );
-      }
-      const r = Ro - K * pitch + 8,
-        win = `M${n(cx - r)} ${base}V${n(y0 + 18)}A${n(r)} ${n(r)} 0 0 1 ${n(cx + r)} ${n(y0 + 18)}V${base}Z`,
-        q = r / 152;
+      /* round arches in one metal: broad band, hairline, broad band, like a cast doorway, with a sun behind it */
+      const arch = (r) =>
+          `M${n(cx - r)} ${base}V${n(y0)}A${n(r)} ${n(r)} 0 0 1 ${n(cx + r)} ${n(y0)}V${base}Z`,
+        bands = [
+          [c.a, 0.085],
+          [c.bg, 0.022],
+          [c.b, 0.012],
+          [c.bg, 0.022],
+          [c.b, 0.07],
+          [c.bg, 0.022],
+          [c.a, 0.012],
+          [c.bg, 0.022],
+          [c.a, 0.055],
+          [c.bg, 0.022],
+          [c.b, 0.012],
+          [c.bg, 0.022],
+        ];
+      let r = Rt;
+      /* a set with planes breaks every broad band into facets, cut on lines that run out from the sun and slip from band to band */
+      const facets = (r, k) => {
+        const l = c.planes,
+          m = l.length;
+        let t = Math.PI,
+          o = P(arch(r), l[k % m]);
+        for (let i = 0; t < Math.PI * 2; i++) {
+          const e = t + R.r(0.16, 0.44);
+          o += P(
+            `M${n(cx)} ${base}L${at(cx, base, 1500, t)}L${at(cx, base, 1500, Math.min(e, Math.PI * 2) + 0.004)}Z`,
+            l[(k * 4 + i * 2 + (i % 3)) % m],
+          );
+          t = e;
+        }
+        return A.clip(arch(r), o);
+      };
+      bands.forEach(([f, w], k) => {
+        g += c.planes && f !== c.bg ? facets(r, k) : P(arch(r), f);
+        r -= w * Rt;
+      });
+      const win = arch(r);
       let ray = '';
       for (let i = 0; i < 30; i++) {
         const a = Math.PI + (i / 30) * Math.PI;
-        ray += `M${n(cx)} ${base}L${at(cx, base, 900, a)}L${at(cx, base, 900, a + Math.PI / 60)}Z`;
+        ray += P(
+          `M${n(cx)} ${base}L${at(cx, base, 900, a)}L${at(cx, base, 900, a + Math.PI / 60)}Z`,
+          c.planes ? c.planes[(i * 2 + (i >> 2)) % c.planes.length] : c.b,
+        );
       }
       g +=
         A.clip(
           win,
-          B(cx - r, y0 - r, 2 * r, leg + r + 30, c.d) +
-            P(ray, c.b) +
-            O(cx, base, 92 * q, c.d) +
-            O(cx, base, 78 * q, c.a),
+          B(cx - r, 0, 2 * r, base, c.d) + ray + O(cx, base, r * 0.56, c.d) + O(cx, base, r * 0.48, c.a),
         ) +
         B(0, base, W, 12, c.a) +
-        B(0, base + 20, W, 5, c.a) +
+        B(0, base + 20, W, 5, c.b) +
         B(0, base + 32, W, 2.4, c.a);
-      if (v.free ? v.f() < 0.5 : R.minor.chance(0.3)) {
-        let co = '';
-        for (let i = 0; i < 7; i++) {
-          const v = 18 + i * 17;
-          co += `M0 ${v}A${v} ${v} 0 0 0 ${v} 0M${W} ${v}A${v} ${v} 0 0 1 ${W - v} 0`;
-        }
-        g += S(co, c.a, 5);
-      }
       const f = facts(d, c, sf, W - 110, d.support),
         room = H - 34 - (base + 68),
         kh = d.kicker ? 38 : 0,
@@ -396,7 +414,7 @@
         ring(cx, cy, r - 16, 4, c.a);
       const top = 92,
         end = cl - 168 * u,
-        long = d.support.length > 2,
+        long = d.support.length > 2 || d.support.some((s) => s.length > 46),
         sup = long ? [] : d.support,
         kh = d.kicker ? 56 : 0,
         t = SZ.rag(d.title, {
@@ -420,8 +438,15 @@
       return sheet(
         c.bg,
         g +
-          G(`translate(0 ${n(y + kh - t.y1)})`, halo(t.svg, c.bg, 52)) +
-          halo(small, c.bg, 34) +
+          B(
+            Math.min(t.x1, W * 0.2) - 26,
+            24,
+            W - 2 * Math.min(t.x1, W * 0.2) + 52,
+            y + kh + (t.y2 - t.y1) + sup.length * 42 + 6,
+            c.bg,
+          ) +
+          G(`translate(0 ${n(y + kh - t.y1)})`, t.svg) +
+          small +
           place(facts(d, c, sf, W * 0.61, long ? d.support : []), cy - r + 100, H - 50) +
           frame(c.ink),
       );
@@ -469,34 +494,43 @@
       return sheet(c.bg, g + (f.y ? place(f, line + 34, H - 50) : '') + frame(c.ink));
     },
   };
-  const dusk = [
-      { bg: '#17122b', ink: '#fbf0dc', a: '#f0b24a', b: '#ee6a4c', d: '#33285c' },
-      { bg: '#0f3d3e', ink: '#fbf0dc', a: '#f2c14e', b: '#f08a6c', d: '#0a2a2c' },
-      { bg: '#8f1d2c', ink: '#fdf1e0', a: '#f6b93f', b: '#ffd9a8', d: '#5f0f1c' },
+  /* jewel tones with gold, then quieter sets like stone and metal */
+  const jewels = {
+      onyx: { bg: '#12100e', ink: '#f6ead0', a: '#d3a74a', b: '#ecd59a', d: '#2a2318' },
+      emerald: { bg: '#0b3d33', ink: '#f7efd8', a: '#d9b25a', b: '#ecd59a', d: '#07261f' },
+      sapphire: { bg: '#112a5e', ink: '#f4eedd', a: '#d8b25c', b: '#b4c8ea', d: '#0a1a3d' },
+      ruby: { bg: '#5e0f22', ink: '#f9e9d0', a: '#dcae55', b: '#f3c3ac', d: '#3a0713' },
+      amethyst: { bg: '#36194f', ink: '#f5e8d8', a: '#d8ad58', b: '#d9bdea', d: '#210d33' },
+      /* reads as one grey at first, but its planes run warm and cool: silver, steel, lilac, umber and old gold */
+      pewter: {
+        bg: '#33383f',
+        ink: '#f5f3ec',
+        a: '#ccd1d4',
+        b: '#c9a868',
+        d: '#22262b',
+        planes: [
+          '#d9dbd8',
+          '#8fa0b0',
+          '#b8b0c4',
+          '#8d7760',
+          '#c9a868',
+          '#a9b0b3',
+          '#6b7a8b',
+          '#c7bca8',
+          '#8a8296',
+        ],
+      },
+      marble: { bg: '#f1eee8', ink: '#23252a', a: '#8d7440', b: '#6f5a2c', d: '#d6d1c7' },
+      brick: { bg: '#7e3325', ink: '#f9ecd8', a: '#e7cfa6', b: '#f0d9b5', d: '#54201a' },
+    },
+    /* these only turn up once the colours are shuffled */
+    wider = [
       { bg: '#17265c', ink: '#fff6e6', a: '#ff7a59', b: '#ffd0a6', d: '#0e1840' },
-      { bg: '#191a1f', ink: '#f7efe0', a: '#e9dcc0', b: '#e2583e', d: '#2c4bd0' },
-      { bg: '#3a1747', ink: '#fdebd3', a: '#f5a13c', b: '#f08bab', d: '#260b31' },
       { bg: '#193a27', ink: '#f8ebd5', a: '#ef783e', b: '#f7b98a', d: '#0f2618' },
-      { bg: '#5a2413', ink: '#fdeed6', a: '#f2a93b', b: '#f3c9a0', d: '#38130a' },
-    ],
-    day = [
-      { bg: '#f4e6cf', ink: '#20234a', a: '#20234a', b: '#d8452e', d: '#e9a23b' },
-      { bg: '#f6d3c6', ink: '#4a1226', a: '#4a1226', b: '#c7341f', d: '#e88a5a' },
-      { bg: '#d3e8da', ink: '#14342f', a: '#14342f', b: '#d9482b', d: '#5fa58c' },
+      { bg: '#f4e6cf', ink: '#20234a', a: '#20234a', b: '#c23b22', d: '#e9a23b' },
+      { bg: '#d3e8da', ink: '#14342f', a: '#14342f', b: '#b83a20', d: '#5fa58c' },
+      { bg: '#10454a', ink: '#f8ecd6', a: '#f28a5e', b: '#f6b592', d: '#0a2a2e' },
     ];
-  /* only for chosen colours, so that a mid-tone can lead too */
-  const warm = [
-    { bg: '#e2653f', ink: '#fff3df', a: '#fff3df', b: '#ffd45c', d: '#8f2a1c' },
-    { bg: '#eeb13a', ink: '#2a1420', a: '#2a1420', b: '#8f2a1c', d: '#d8652e' },
-  ];
-  const petalled = [
-    { bg: '#193a27', ink: '#f8ebd5', a: '#ef783e', b: '#ef783e' },
-    { bg: '#193a27', ink: '#f8ebd5', a: '#ef783e', b: '#ef783e' },
-    { bg: '#1c2350', ink: '#f8ebd5', a: '#f0913c', b: '#f0913c' },
-    { bg: '#6e1a22', ink: '#f9e7cb', a: '#f0a23a', b: '#f0a23a' },
-    { bg: '#10454a', ink: '#f8ecd6', a: '#f28a5e', b: '#f28a5e' },
-    { bg: '#3d1a45', ink: '#fae6cd', a: '#f0895a', b: '#f0895a' },
-  ];
 
   /* the drawing a plain code gets, or one of its variations once other graphics are asked for */
   const plan = (R, names) => {
@@ -516,55 +550,30 @@
 
   SZ.styles.sunrise = {
     name: 'Sunrise',
-    palettes: ['forest', 'midnight', 'oxblood', 'lagoon', 'plum', 'pine', 'ultramarine', 'tomato', 'clay'],
+    palettes: ['midnight'],
     make(d, _, p, cast) {
-      /* the colours and the typeface come from the sun their own seed belongs to, so a new sun keeps them */
       const R = fresh(cast),
-        sun = (seed) =>
-          seed === '5wdn'
-            ? 'daybreak'
-            : SZ.rng(`${seed}:sunrise:new-pick`).pick(['eclipse', 'gate', 'tide', 'daybreak', 'noon']),
-        petal = (k) => k === 'daybreak' || k === 'noon',
-        kind = sun(cast.seed('layout')),
-        hue = sun(cast.seed('colour')),
-        own = petal(hue),
-        set =
-          cast.seed('colour') === '5wdn'
-            ? SZ.tones.pick([petalled[0]], R.colour)
-            : tint(
-                SZ.tones.pick(
-                  SZ.tones.now && !SZ.tones.held
-                    ? own
-                      ? [
-                          ...petalled,
-                          ...petalled.slice(1).map((q) => ({ ...q, bg: q.ink, ink: q.bg })),
-                          ...warm,
-                        ]
-                      : [...dusk, ...day, ...warm]
-                    : own
-                      ? petalled
-                      : hue === 'tide'
-                        ? dusk
-                        : [...dusk, ...day],
-                  R.colour,
-                ),
-                R.colour,
-              );
-      const all = [
-          ['limelight', 'josefin'],
-          ['rozha', 'josefin'],
-          ['abril', 'josefin'],
-          ['germania', 'federo'],
-        ],
-        home = sun(cast.base),
-        first = petal(home)
-          ? all[3]
-          : R.type.pick(
-              home === 'eclipse' ? all.slice(0, 1) : home === 'gate' ? [all[0], all[2]] : all.slice(0, 3),
-            ),
-        pair = all.find((f) => f[0] === cast.wish) || first;
-      cast.faces = all.map((f) => f[0]);
-      cast.face = pair[0];
+        /* the arches are the rarest of the five */
+        kind = R.layout.pick([
+          ...['eclipse', 'tide', 'daybreak', 'noon', 'eclipse', 'tide', 'daybreak', 'noon'],
+          'gate',
+        ]),
+        petal = kind === 'daybreak' || kind === 'noon',
+        c = setOf(R, Object.values(jewels), wider),
+        pair = R.type.pick(
+          petal
+            ? [
+                ['righteous', 'josefin'],
+                ['righteous', 'josefin'],
+                ['abril', 'josefin'],
+              ]
+            : [
+                ['rozha', 'federo'],
+                ['rozha', 'josefin'],
+                ['abril', 'josefin'],
+                ['righteous', 'josefin'],
+              ],
+        );
       SZ.note(
         'layout',
         {
@@ -577,14 +586,14 @@
       );
       return suns[kind](
         d,
-        { d: Array.isArray(set) ? set[0] : C.shift(set.bg, C.L(set.bg) > 0.5 ? 0.06 : -0.07), ...set },
+        c,
         pair,
         R.layout,
         plan(
           R.art,
           {
             eclipse: ['Rays', 'Bold rays', 'Fine rays', 'Very bold rays'],
-            gate: ['Arches', 'Wide arches', 'Fine arches'],
+            gate: ['Arches'],
             tide: ['Waves', 'Big waves', 'Small waves'],
             daybreak: ['Petals', 'Wide petals', 'Fine petals'],
             noon: ['Petals', 'Wide petals', 'Fine petals'],

@@ -6,15 +6,7 @@
       now: null,
       MOST: 8,
       /* chosen by hand in these colours, so they stay exactly as they were */
-      kept: [
-        'archway-729u',
-        'folk-whzp',
-        'overprint-34z7',
-        'glow-65f6',
-        'sunrise-c8rc',
-        'glow-ejkc',
-        'cutout-h5qd',
-      ],
+      kept: [],
       held: false,
     });
   const polar = (h) => {

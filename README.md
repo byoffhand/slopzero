@@ -9,7 +9,7 @@ Type what's happening in your own words and get a finished poster to print or po
 ## How it works
 
 1. **It reads your words.** Plain rules sort the text into a headline, date, place and details. You can fix anything that lands in the wrong spot.
-2. **It designs a poster.** There are fifteen styles. Each has its own typefaces, colours, layouts and artwork, and rules that keep the text readable.
+2. **It designs a poster.** There are fourteen styles. Each has its own typefaces, colours, layouts and artwork, and rules that keep the text readable.
 3. **It gives you a file.** Download an image or a vector PDF. Sizes are square, 4:5, 9:16, letter, tabloid and 18 × 24 in.
 
 Every poster has a code, such as `FOLK-UKNF`. The same code and the same words always give the same poster. Shuffle picks a new code.
@@ -36,7 +36,7 @@ The tests need Node and nothing else:
 npm test
 ```
 
-They also run on GitHub with every push. One of them draws 887 posters and reports any that changed. If you meant to change them, look at the gallery, then run `node test/draw.test.mjs --update`.
+They also run on GitHub with every push. One of them draws 1,085 posters and reports any that changed. If you meant to change them, look at the gallery, then run `node test/draw.test.mjs --update`.
 
 The code is formatted with [Prettier](https://prettier.io): `npx prettier --write .`
 
@@ -55,12 +55,12 @@ The page works from any static host, in any folder. For byoffhand.com/slopzero i
 | File | What it does |
 | --- | --- |
 | `index.html`, `css/page.css`, `js/page.js` | The poster maker |
-| `js/picks.js` | The designs offered first, and the examples |
+| `js/picks.js` | The checked designs, which ones a message sees first, and the examples |
 | `js/parse.js` | Sorts typed text into poster parts |
 | `js/make.js` | Draws a poster: sizes, typefaces and the call to a style |
 | `js/styles/` | The styles, one file each. `kit.js` holds what they share |
-| `js/stickers.js` | Drawings for Sticker and Slap |
-| `js/art.js`, `js/forms.js` | Artwork, drawn from paths |
+| `js/stickers.js`, `js/drawings.js` | Drawings for Sticker and Slap, and the words that bring them out |
+| `js/art.js`, `js/scenes.js`, `js/forms.js` | Artwork, drawn from paths |
 | `js/palette.js`, `js/tones.js` | Colour sets, and colours people choose |
 | `js/core.js` | Seeded randomness, colour maths and vector text |
 | `js/parts.js` | Changes the typeface, colours, graphics or layout on its own |

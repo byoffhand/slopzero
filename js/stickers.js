@@ -394,7 +394,7 @@
       150,
       260,
       (c) => [
-        [rr(-13, -84, 26, 80), c.ink],
+        [rr(-13, -84, 26, 80), c.wood || c.ink],
         [
           'M-40 -74C-90 -72 -92 -132 -62 -146C-86 -190 -46 -232 -8 -220C22 -254 82 -218 66 -176C104 -156 88 -78 40 -76Z',
           c.g,
@@ -550,92 +550,315 @@
     ],
   };
 
-  /* what a poster is about -> what may stand on it. The first list stands tall at the back, the second sits in front. */
-  const kits = {
-    craft: [
-      ['vase', 'wheel', 'brushes'],
-      ['mug', 'bowl', 'flower'],
+  /* things that have a colour of their own keep it on every colour set */
+  const natural = {
+    sun: { c: '#ffab1f', b: '#ffd84a' },
+    flower: { d: '#f0608a', a: '', c: '#ffc928' },
+    pepper: { b: '#d92b2b', g: '#2f8f4e' },
+    fern: { g: '#2f8f4e', b: '#c9643d', c: '#e58f62' },
+    tree: { g: '#3a9a55', wood: '#7a4a2c' },
+    bun: { c: '#eeb46a', b: '#b9692f' },
+    pie: { d: '#cfd6de', c: '#e9ad55' },
+    coffee: { b: '#cf9c66', d: '#54382a' },
+    heart: { b: '#e23b4e' },
+    star: { c: '#ffc928' },
+    bolt: { c: '#ffc928' },
+    trophy: { c: '#f5bd2e', b: '#6b4430' },
+    bulb: { c: '#ffd64a' },
+    pot: { b: '#a8321e', c: '#ffc928' },
+    smile: { c: '#ffd23f' },
+    cake: { b: '#7a4a30', c: '#f7a8c0' },
+    vase: { b: '#cf6a3f', d: '#2f5fa8' },
+    wheel: { b: '#cf6a3f', c: '#c3c9cf', d: '#8f979f' },
+    cat: { b: '#eda14a' },
+    ball: { b: '#e8772e' },
+    bowl: { b: '#a8321e' },
+  };
+  Object.assign(things, {
+    pizza: [
+      180,
+      230,
+      () => [
+        ['M-84 -196L0 -6L84 -196Z', '#ffcf4d'],
+        [
+          'M-84 -176L-74 -174q6 26 16 0q10 34 22 2q12 24 22 0q12 36 24 0q10 26 22 0q10 22 22 0l28 -2l2 -20H-84Z',
+          '#ffe08a',
+          0.1,
+        ],
+        ['M-96 -204q0 -20 20 -20H76q20 0 20 20t-20 20H-76q-20 0 -20 -20Z', '#d58a3e'],
+        [ci(-34, -142, 19), '#d63a2c'],
+        [ci(28, -128, 19), '#d63a2c'],
+        [ci(-2, -78, 16), '#d63a2c'],
+        ['M-4 -160q14 -12 24 2q-14 12 -24 -2Z', '#3a9a55', 4],
+      ],
     ],
-    shop: [
-      ['fern', 'shop', 'megaphone', 'balloons'],
-      ['bun', 'coffee', 'gift', 'heart'],
+    taco: [
+      230,
+      150,
+      () => [
+        ['M-104 -34C-98 -112 -50 -148 8 -148S112 -108 116 -34Z', '#e9a93a'],
+        [
+          'M-104 -70q-6 -30 18 -34q0 -30 28 -30q10 -26 36 -18q20 -20 42 -4q26 -10 38 14q28 2 28 30q22 12 12 40Z',
+          '#4fae5c',
+        ],
+        [ci(-52, -104, 15), '#d63a2c'],
+        [ci(6, -124, 15), '#d63a2c'],
+        [ci(58, -106, 15), '#d63a2c'],
+        ['M-112 -6C-112 -72 -62 -112 0 -112S112 -72 112 -6Z', '#ffc95a'],
+        ['M-66 -40l8 10M-22 -74l10 6M30 -48l-6 10M66 -34l8 8M-6 -30l10 4', 0, 7],
+      ],
     ],
-    tech: [
-      ['bulb', 'laptop', 'rocket'],
-      ['mug', 'bolt', 'bubble'],
+    cone: [
+      140,
+      260,
+      () => [
+        ['M-48 -132L0 -4L48 -132Z', '#e0a052'],
+        ['M-34 -96L16 -48M-14 -128L28 -84M34 -96L-16 -48M14 -128L-28 -84', 0, 4],
+        [
+          'M-60 -132a60 60 0 0 1 120 0q-8 18 -22 4q-10 20 -26 2q-12 20 -26 0q-14 18 -26 -2q-12 12 -20 -4Z',
+          '#f79ab5',
+        ],
+        ['M-44 -178a46 46 0 0 1 88 0q-6 14 -20 4q-10 14 -24 2q-14 12 -24 -2q-14 10 -20 -4Z', '#fff4dc'],
+        [ci(0, -232, 14), '#d92b3a'],
+      ],
     ],
-    party: [
-      ['tree', 'house', 'balloons', 'grill'],
-      ['pie', 'cake', 'smile', 'gift'],
+    lemon: [
+      190,
+      150,
+      () => [
+        [
+          'M-92 -76q6 -14 20 -18C-54 -132 -28 -146 4 -146S62 -128 78 -94q16 4 20 18q-4 16 -20 20C62 -22 36 -6 4 -6S-54 -20 -72 -56q-16 -6 -20 -20Z',
+          '#ffd83a',
+        ],
+        ['M-48 -100q14 -22 38 -26', 0, 8, '#fff'],
+        ['M56 -128C62 -164 96 -172 118 -164C114 -136 90 -120 56 -128Z', '#3a9a55'],
+      ],
     ],
-    sport: [
-      ['trophy', 'sun', 'megaphone'],
-      ['ball', 'star', 'bolt'],
+    pint: [
+      130,
+      220,
+      () => [
+        ['M-50 -188H50L38 -4H-38Z', '#f2ab2c'],
+        ['M-22 -140L-18 -40', 0, 9, '#ffd97a'],
+        [
+          'M-56 -176q-12 -34 22 -36q14 -20 38 -8q30 -14 40 12q24 6 12 34q-10 20 -24 2q-8 24 -24 2q-14 22 -28 0q-22 20 -36 -6Z',
+          '#fffaf0',
+        ],
+      ],
     ],
-    jazz: [
-      ['record', 'drum', 'amp'],
-      ['cassette', 'ticket', 'star'],
+    mushroom: [
+      180,
+      190,
+      () => [
+        ['M-28 -92C-22 -56 -40 -26 -34 -4H34C40 -26 22 -56 28 -92Z', '#fff4dc'],
+        ['M-90 -88C-90 -150 -50 -186 0 -186S90 -150 90 -88Q0 -66 -90 -88Z', '#d93a2b'],
+        [ci(-40, -130, 15), '#fff', 3],
+        [ci(10, -156, 13), '#fff', 3],
+        [ci(44, -116, 17), '#fff', 3],
+        [ci(-4, -106, 10), '#fff', 3],
+      ],
     ],
-    music: [
-      ['amp', 'record', 'drum'],
-      ['cassette', 'ticket', 'bolt'],
+    pumpkin: [
+      220,
+      190,
+      () => [
+        ['M-6 -146q-4 -30 20 -40l12 10q-14 12 -10 30Z', '#4d8a45'],
+        [ci(-62, -74, 48, 66), '#e8772e'],
+        [ci(62, -74, 48, 66), '#e8772e'],
+        [ci(-30, -76, 46, 70), '#f28b35'],
+        [ci(30, -76, 46, 70), '#f28b35'],
+        [ci(0, -76, 32, 72), '#f79c48'],
+      ],
     ],
-    cat: [
-      ['cat', 'house', 'tree'],
-      ['heart', 'bowl', 'star'],
+    guitar: [
+      120,
+      300,
+      (c) => [
+        [rr(-9, -272, 18, 140), '#6b4430'],
+        [rr(-17, -300, 34, 42, 6), c.ink],
+        [
+          'M0 -160C40 -160 46 -130 36 -108C64 -92 66 -4 0 -4S-64 -92 -36 -108C-46 -130 -40 -160 0 -160Z',
+          '#d8893a',
+        ],
+        [ci(0, -92, 18), c.ink],
+        [rr(-26, -44, 52, 13, 3), c.ink],
+        ['M-5 -262V-42M5 -262V-42', 0, 2.5, '#fff'],
+        ['M-24 -286h-8M-24 -270h-8M24 -286h8M24 -270h8', 0, 6],
+      ],
     ],
-    food: [
-      ['pot', 'can', 'pepper'],
-      ['bowl', 'pie', 'heart'],
+    mic: [
+      130,
+      250,
+      (c) => [
+        ['M-22 -128L-13 -6H13L22 -128Z', c.ink],
+        [rr(-32, -146, 64, 24, 6), c.b],
+        [ci(0, -190, 52), '#c3c9cf'],
+        ['M-46 -212H46M-51 -190H51M-46 -168H46M-22 -236V-144M0 -241V-140M22 -236V-144', 0, 4],
+      ],
     ],
-    garden: [
-      ['fern', 'spray', 'sun', 'tree'],
-      ['flower', 'heart', 'smile'],
+    bike: [
+      300,
+      200,
+      (c) => [
+        [ci(-90, -62, 58), 0, 11],
+        [ci(90, -62, 58), 0, 11],
+        [ci(-90, -62, 46), 0, 2.5],
+        [ci(90, -62, 46), 0, 2.5],
+        ['M-90 -62L-46 -138H58L4 -62ZM-46 -138L4 -62M58 -138L90 -62M58 -138L50 -172', 0, 19],
+        ['M-90 -62L-46 -138H58L4 -62ZM-46 -138L4 -62M58 -138L90 -62M58 -138L50 -172', 0, 9, c.b],
+        ['M-46 -138L-54 -164', 0, 9],
+        [rr(-80, -178, 50, 15, 7), c.ink],
+        ['M50 -174q30 -16 40 4', 0, 11],
+        [ci(4, -62, 13), '#fff', 4],
+      ],
     ],
-    library: [
-      ['books', 'bubble', 'megaphone', 'bulb'],
-      ['mug', 'star', 'heart'],
+    paint: [
+      230,
+      180,
+      (c) => [
+        [
+          'M4 -172C-70 -172 -112 -128 -112 -82S-66 -4 0 -4C34 -4 34 -30 22 -44C10 -62 26 -76 50 -74C92 -70 112 -84 110 -108C104 -148 64 -172 4 -172Z',
+          '#e6bd84',
+        ],
+        [ci(-64, -106, 18), '#d92b3a', 4],
+        [ci(-26, -138, 18), '#ffc928', 4],
+        [ci(26, -140, 18), '#3a9a55', 4],
+        [ci(70, -112, 18), '#2f6fd0', 4],
+        [ci(-60, -56, 18), '#fff', 4],
+      ],
     ],
-    any: [
-      ['megaphone', 'balloons', 'sun', 'bulb'],
-      ['star', 'heart', 'smile', 'bolt', 'flower'],
+    lamp: [
+      170,
+      270,
+      (c) => [
+        [rr(-7, -150, 14, 130), c.ink],
+        ['M-46 -4q0 -24 46 -24t46 24Z', c.d],
+        [ci(0, -92, 26, 32), c.b],
+        ['M-44 -264H44L82 -146H-82Z', '#ffe08a'],
+        ['M-68 -170H68', 0, 6],
+        ['M50 -146V-112', 0, 4],
+        [ci(50, -106, 6), c.ink],
+      ],
     ],
+    quiz: [
+      170,
+      220,
+      (c) => [
+        [rr(-78, -216, 156, 212, 16), '#fff'],
+        [rr(-62, -200, 124, 180, 8), c.d],
+        ['M-28 -138C-28 -176 32 -178 32 -138C32 -112 0 -116 0 -86', 0, 26],
+        ['M-28 -138C-28 -176 32 -178 32 -138C32 -112 0 -116 0 -86', 0, 15, '#ffc928'],
+        [ci(0, -50, 12), '#ffc928', 5],
+      ],
+    ],
+    pan: [
+      330,
+      120,
+      (c) => [
+        ['M70 -76H176', 0, 27],
+        ['M74 -76H174', 0, 15, '#6b4430'],
+        ['M-128 -92H92L74 -24q-6 18 -24 18H-86q-18 0 -24 -18Z', '#4a525b'],
+        [ci(-18, -92, 110, 24), '#4a525b'],
+        [ci(-18, -96, 82, 15), '#fff', 4],
+        [ci(-10, -98, 26, 9), '#ffc021', 4],
+      ],
+    ],
+  });
+  Object.assign(things, SZ.drawings({ rr, ci, star }));
+  const kits = SZ.kits;
+  /* what each drawing is called when its own key isn't the plain word for it */
+  const CALLED = {
+    ...{
+      amp: 'amplifier',
+      can: 'tin can',
+      bulb: 'light bulb',
+      vase: 'pot',
+      wheel: 'potter’s wheel',
+      shop: 'shopfront',
+    },
+    ...{
+      electric: 'electric guitar',
+      sax: 'saxophone',
+      mic: 'microphone',
+      cone: 'ice cream',
+      wine: 'glass of wine',
+    },
+    ...{
+      reel: 'film reel',
+      rack: 'clothes',
+      tag: 'price tag',
+      hand: 'raised hand',
+      ballot: 'ballot box',
+      lamp: 'lamp',
+    },
+    ...{
+      pins: 'bowling',
+      gloves: 'work gloves',
+      bag: 'rubbish bag',
+      maple: 'maple leaf',
+      hoop: 'basketball hoop',
+    },
+    ...{
+      shoe: 'running shoe',
+      mat: 'yoga mat',
+      roller: 'paint roller',
+      hat: 'hard hat',
+      quiz: 'question card',
+    },
+    ...{
+      sewing: 'sewing machine',
+      pan: 'frying pan',
+      paint: 'paint palette',
+      spray: 'watering can',
+      chess: 'chess piece',
+    },
+    ...{
+      cards: 'playing cards',
+      bingo: 'bingo card',
+      box: 'cardboard box',
+      smile: 'smiley',
+      bubble: 'speech bubble',
+    },
   };
   const NAMED = (l) => {
-    const s = l.map((k) => ({ amp: 'amplifier', pie: 'pie', can: 'tin can' })[k] || k);
+    const s = l.map((k) => CALLED[k] || k);
     s[0] = s[0][0].toUpperCase() + s[0].slice(1);
-    return `${s[0]}, ${s[1]}, ${s[2]}`;
+    return s.join(', ');
   };
-  const pack = (topics, R) => {
-    const own = topics.find((t) => kits[t]) || 'any',
+  const pack = (d, R) => {
+    const said = [d.kicker, d.title, ...d.support, ...d.fine].join(' '),
+      kit = (SZ.kitOf.find(([k, re]) => re.test(d.title) || (k !== 'stage' && re.test(said))) || [])[0],
+      own = kit || d.topics.find((t) => kits[t]) || 'any',
+      /* things the words name come first, then the rest of the set */
+      hits = SZ.namedThings.filter(([, re]) => re.test(said)).map(([k]) => k),
+      big = (k) => things[k][1] >= 170 || things[k][0] >= 220,
+      tallest = hits.filter(big),
+      named = SZ.namedThings.filter(([k, re]) => big(k) && re.test(d.title)).map(([k]) => k),
       [b, f] = kits[own],
-      wide = (l, more) => (R.free ? [...new Set([...l, ...more])] : l),
-      back = R.shuffle(wide(b, kits.any[0])).slice(0, 3),
-      front = R.shuffle(wide(f, kits.any[1])),
+      lead = named[0] || b[0],
+      back = [lead, ...new Set([...tallest, ...R.shuffle(b)].filter((k) => k !== lead))].slice(0, 3);
+    while (back.length < 3) back.push(kits.any[0].find((k) => !back.includes(k)));
+    const low = [
+        ...new Set([
+          ...hits.filter((k) => !back.includes(k)),
+          ...(d.topics.includes('cause') ? ['jar'] : []),
+        ]),
+      ],
+      front = [...new Set([...low, ...R.shuffle(f), 'star', 'heart', 'smile'])].filter(
+        (k) => !back.includes(k),
+      ),
       mark = R.pick(['star', 'heart', 'smile', 'bolt', 'flower']);
-    /* the object that says it best takes the middle */
-    const lead = {
-        shop: 'shop',
-        tech: 'laptop',
-        craft: 'wheel',
-        party: 'house',
-        cat: 'cat',
-        library: 'books',
-        sport: 'trophy',
-      }[own],
-      i = back.indexOf(lead);
-    if (lead && i < 0) back[1] = lead;
-    else if (i >= 0) [back[1], back[i]] = [back[i], back[1]];
-    if (topics.includes('cause')) front.unshift('jar');
+    /* the drawing that says it best takes the middle */
+    [back[0], back[1]] = [back[1], back[0]];
     SZ.note('art', NAMED(back), [...back].sort());
-    return { back, front, mark: front.slice(0, 2).includes(mark) ? 'star' : mark };
+    return { back, front, mark: [...front.slice(0, 2), ...back].includes(mark) ? 'star' : mark };
   };
 
   /* hard shadow, white paper edge, then the drawing */
   const EDGE = 9,
     ROUND = 'stroke-linejoin="round" stroke-linecap="round"';
   const sticker = (k, c, x, y, s, rot) => {
-    const items = things[k][2](c),
+    const items = things[k][2]({ ...c, ...(natural[k] || {}) }),
       put = (dx, dy, inner) =>
         G(
           `translate(${n(x + dx)} ${n(y + dy)}) rotate(${n(rot)}) scale(${Math.round(s * 1000) / 1000})`,
@@ -679,7 +902,7 @@
     P(ci(x + s / 2, y + s / 2, s / 2), f) +
     G(`translate(${n(x + s / 2)} ${n(y + s / 2)}) scale(${n(s / 3.2) / 10})`, marks[k](ink, f));
   const isTime = (s) =>
-    /\d\s*(?:am|pm)\b|\b(?:noon|midnight)\b/i.test(s) &&
+    /\d\s*(?:am|pm)\b|^\d{1,2}(?::\d\d)? to \d|\b(?:noon|midnight)\b/i.test(s) &&
     !/day\b|january|february|march|april|\bmay\b|june|july|august|september|october|november|december/i.test(
       s,
     );
@@ -690,6 +913,22 @@
     BODY = 'gabaritom';
   const wide = (font, s, z) => (SZ.outline(font, s, 0).w * z) / 100;
   /* breaks a line that would otherwise have to shrink */
+  const greedy = (font, s, z, w) =>
+    s.split(' ').reduce((l, v) => {
+      const last = l[l.length - 1];
+      if (last !== undefined && wide(font, last + ' ' + v, z) <= w) l[l.length - 1] = last + ' ' + v;
+      else l.push(v);
+      return l;
+    }, []);
+  const evenly = (font, s, z, w, was) => {
+    let best = was;
+    for (let q = 0.95; q > 0.5; q -= 0.05) {
+      const l = greedy(font, s, z, w * q);
+      if (l.length > was.length) break;
+      best = l;
+    }
+    return best;
+  };
   const wrap = (font, s, z, w) => {
     const out = [];
     let l = '';
@@ -699,7 +938,9 @@
         l = v;
       } else l = l ? l + ' ' + v : v;
     }
-    return [...out, l];
+    out.push(l);
+    /* the same number of lines, but no single word left over on the last */
+    return out.length > 1 && w > 120 && wide(font, l, z) < w * 0.45 ? evenly(font, s, z, w, out) : out;
   };
   const rows = (parts, font, z, w) => {
     const out = [];
@@ -831,7 +1072,7 @@
       label,
       keep,
       sheet,
-      set: pack(d.topics, R.art),
+      set: pack(d, R.art),
     };
   }
   /* text shrinks in steps until the drawings have room; with none to spare they stay off */
@@ -845,7 +1086,8 @@
     return best.draw(Math.max(0, best.k));
   };
   const LEAST = 0.3,
-    sets = ['butter', 'ruby', 'violet', 'azure', 'blush', 'aqua', 'limeade', 'navy', 'teal'];
+    sets = ['stickSky', 'stickTomato', 'stickGrass', 'stickGrape', 'stickSun', 'stickGum'],
+    more = ['butter', 'ruby', 'violet', 'azure', 'blush', 'aqua', 'limeade', 'navy', 'teal'];
 
   SZ.stickers = {
     things,
@@ -860,6 +1102,7 @@
     BODY,
     LEAST,
     sets,
+    more,
     wide,
     wrap,
     rows,

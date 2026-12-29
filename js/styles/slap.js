@@ -5,13 +5,15 @@
     A = SZ.art,
     n = SZ.n,
     { G } = A;
-  const { P, WHITE, F, BODY, LEAST, sets, wrap, rows, even, sticker, setup, fitted, ROUND } = SZ.stickers;
+  const { P, WHITE, F, BODY, LEAST, sets, more, wrap, rows, even, sticker, setup, fitted, ROUND } =
+    SZ.stickers;
 
   SZ.styles.slap = {
     name: 'Slap',
     bright: true,
     ground: [2],
     palettes: sets,
+    more,
     make(d, R, p) {
       const {
           W,
@@ -101,7 +103,7 @@
             z = 33 * f,
             sup = d.support.flatMap((s) => wrap(F, s, z, (W - 2 * M - 70) * 1.14)),
             fine = rows(d.fine, BODY, 27, (W - 2 * M - 70) * 1.1),
-            pl = pills(0, 32 * f, W - 2 * M, true),
+            pl = pills(0, 39 * f, W - 2 * M, true),
             step = z * 1.74 + 11;
           const kh = d.kicker ? 70 : 0,
             block = kh + th + 34 + (sup.length ? sup.length * step + 12 : 0) + pl.y2 + 12 + fine.length * 58,

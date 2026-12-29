@@ -1,11 +1,11 @@
-/* Block: big shapes and plain, useful type. Either one shape or a cut of colour, flat or filled with a grainy gradient, and plain type at a useful size. */
+/* Block: big flat shapes and plain, useful type. */
 (function () {
   const SZ = window.SZ,
     C = SZ.colour,
     A = SZ.art,
     n = SZ.n,
     { P, O, B, G } = A;
-  const { lines, sheet, facts, flow, ends, up } = SZ.kit;
+  const { lines, sheet, facts, flow, ends, up, hue } = SZ.kit;
   let W, H;
   SZ.onSheet((s) => ({ W, H } = s));
 
@@ -23,31 +23,6 @@
   };
   /* Each drawing fills a box as wide as the sheet and h tall, from y down. a and b are its two fills */
   const draw = {
-    /* a thick loop with a bar that leaves the sheet */
-    loop(y, h, c, R) {
-      const r = Math.min(h / 2, W * 0.42),
-        w = r * 0.62,
-        cx = r + W * 0.055,
-        cy = y + h / 2,
-        i = r - w,
-        ex = Math.sqrt(r * r - i * i);
-      return (
-        P(
-          `M${n(cx + ex)} ${n(cy + i)}H${W + 4}V${n(cy + r)}H${n(cx)}A${n(r)} ${n(r)} 0 1 1 ${n(cx + ex)} ${n(cy + i)}ZM${n(cx + i)} ${n(cy)}A${n(i)} ${n(i)} 0 1 0 ${n(cx - i)} ${n(cy)}A${n(i)} ${n(i)} 0 1 0 ${n(cx + i)} ${n(cy)}Z`,
-          c.a,
-        ) + (R.dot && W - cx - r > r * 0.5 ? O(W - W * 0.055 - r * 0.3, cy - r * 0.55, r * 0.3, c.b) : '')
-      );
-    },
-    /* a disc cut in two, the halves slipped along the cut */
-    halves(y, h, c) {
-      const r = Math.min(h / 2.7, W * 0.42),
-        cx = W * 0.5,
-        s = h / 2 - r;
-      return (
-        P(`M${n(cx)} ${n(y)}A${n(r)} ${n(r)} 0 0 0 ${n(cx)} ${n(y + 2 * r)}Z`, c.a) +
-        P(`M${n(cx)} ${n(y + 2 * s)}A${n(r)} ${n(r)} 0 0 1 ${n(cx)} ${n(y + 2 * s + 2 * r)}Z`, c.b)
-      );
-    },
     /* upright bars with round ends, each a different height */
     bars(y, h, c, R) {
       const gap = W * 0.03,
@@ -59,11 +34,6 @@
           return `<rect x="${n(W * 0.055 + i * (w + gap))}" y="${n(i % 2 ? y : y + h - b)}" width="${n(w)}" height="${n(b)}" rx="${n(Math.min(w, b) / 2)}" fill="${i % 2 ? c.b : c.a}"/>`;
         })
         .join('');
-    },
-    /* one disc that melts into the sheet */
-    orb(y, h, c, R) {
-      const r = Math.min(h / 2, W * 0.445);
-      return O(R.dot ? W * 0.5 : W * 0.055 + r, y + h / 2, r, c.melt);
     },
     /* rows of small tiles, each with a long slanted shadow */
     tiles(y, h, c, R) {
@@ -110,42 +80,7 @@
             g += O(q.x + (i + 0.5) * q.cell, q.y + (j + 0.5) * q.cell, q.cell * 0.47, fill);
         return g;
       };
-      return `${discs(c.b)}<clipPath id="${id}"><path d="${field}"/></clipPath><g clip-path="url(#${id})">${B(q.x, q.y, q.w, y2 - q.y, c.a)}${discs(c.k)}</g>`;
-    },
-    /* large square tiles, each a quarter disc, a disc or a fold */
-    quarters(y, h, c, R) {
-      const q = grid(y, h, [2, 3, 4]),
-        pairs = R.art.shuffle([
-          [c.bg, c.a],
-          [c.a, c.k],
-          [c.bg, c.b],
-          [c.k, c.b],
-          [c.bg, c.k],
-          [c.b, c.a],
-        ]),
-        kinds = R.art.shuffle(['quarter', 'disc', 'quarter', 'fold']),
-        s = q.cell;
-      let g = '';
-      for (let j = 0; j < q.rows; j++)
-        for (let i = 0; i < q.cols; i++) {
-          const [under, over] = pairs[(i + j * 2) % pairs.length],
-            kind = kinds[(i + j * 3) % 4],
-            turn = R.art.i(0, 3) * 90,
-            x = q.x + i * s,
-            y1 = q.y + j * s;
-          g +=
-            (under === c.bg ? '' : B(x - 0.3, y1 - 0.3, s + 0.6, s + 0.6, under)) +
-            (kind === 'disc'
-              ? O(x + s / 2, y1 + s / 2, s * 0.4, over)
-              : P(
-                  kind === 'fold'
-                    ? `M0 0H${n(s)}L0 ${n(s)}Z`
-                    : `M0 0H${n(s)}A${n(s)} ${n(s)} 0 0 1 0 ${n(s)}Z`,
-                  over,
-                  `transform="rotate(${turn} ${n(x + s / 2)} ${n(y1 + s / 2)}) translate(${n(x)} ${n(y1)})"`,
-                ));
-        }
-      return g;
+      return `${discs(c.k)}<clipPath id="${id}"><path d="${field}"/></clipPath><g clip-path="url(#${id})">${B(q.x, q.y, q.w, y2 - q.y, c.a)}${discs(c.bg)}</g>`;
     },
     /* a soft, cloudy field printed as dots that swell and shrink */
     dots(y, h, c, R) {
@@ -180,15 +115,83 @@
       return P(d, c.c);
     },
   };
+  Object.assign(draw, {
+    /* one disc across a hard horizon; colour and ground trade places at the line */
+    trade(y, h, c, R) {
+      const id = SZ.id(),
+        r = Math.min(h * 0.44, W * 0.4),
+        cx = R.dot ? W * 0.5 : W * 0.62,
+        cy = y + h / 2,
+        m = cy + r * 0.1;
+      return (
+        B(-2, m, W + 4, y + h - m + 2, c.a) +
+        O(cx, cy, r, c.k) +
+        `<clipPath id="${id}"><path d="M-2 ${n(m)}H${W + 2}V${n(y + h + 2)}H-2Z"/></clipPath><g clip-path="url(#${id})">${O(cx, cy, r, c.bg)}</g>`
+      );
+    },
+    /* flat bars on one slope, each wider than the last */
+    march(y, h, c, R) {
+      const id = SZ.id(),
+        sl = h * 0.42;
+      let g = '',
+        x = -sl,
+        w = 10,
+        i = 0;
+      while (x < W + sl) {
+        g += P(`M${n(x + sl)} ${n(y)}h${n(w)}l${n(-sl)} ${n(h)}h${n(-w)}Z`, i === 6 ? c.a : c.k);
+        x += w + 26;
+        w *= 1.3;
+        i++;
+      }
+      return `<clipPath id="${id}"><path d="M0 ${n(y)}H${W}V${n(y + h)}H0Z"/></clipPath><g clip-path="url(#${id})">${g}</g>`;
+    },
+    /* half discs in a strict grid, turned by rule so they read as waves */
+    half(y, h, c, R) {
+      const q = grid(y, h, [3, 4, 5]),
+        s = q.cell;
+      let g = '';
+      for (let j = 0; j < q.rows; j++)
+        for (let i = 0; i < q.cols; i++) {
+          const up = (i + j) % 2,
+            x = q.x + i * s,
+            y1 = q.y + j * s,
+            f = (i * 2 + j * 3) % 5 === 0 ? c.a : c.k,
+            r = s / 2;
+          g += up
+            ? P(`M${n(x)} ${n(y1 + r)}a${n(r)} ${n(r)} 0 0 1 ${n(s)} 0v${n(r)}h${n(-s)}Z`, f)
+            : P(`M${n(x)} ${n(y1 + r)}a${n(r)} ${n(r)} 0 0 0 ${n(s)} 0Z`, f);
+        }
+      return g;
+    },
+    /* thick quarter rings joined corner to corner into one path */
+    path(y, h, c, R) {
+      const q = grid(y, h, [3, 4]),
+        s = q.cell;
+      let g = '';
+      for (let j = 0; j < q.rows; j++)
+        for (let i = 0; i < q.cols; i++) {
+          const x = q.x + i * s,
+            y1 = q.y + j * s,
+            t = [0, 90, 270, 180][(i % 2) + (j % 2) * 2],
+            f = (i + j * 2) % 4 === 1 ? c.a : c.k;
+          g += P(
+            `M0 ${n(s)}V${n(s * 0)}A${n(s)} ${n(s)} 0 0 1 ${n(s)} ${n(s)}H${n(s * 0.45)}A${n(s * 0.45)} ${n(s * 0.45)} 0 0 0 0 ${n(s * 0.55)}Z`,
+            f,
+            `transform="translate(${n(x)} ${n(y1)}) rotate(${t} ${n(s / 2)} ${n(s / 2)})"`,
+          );
+        }
+      return g;
+    },
+  });
   const names = {
+    trade: 'Disc on a horizon',
+    march: 'Marching bars',
+    half: 'Half discs',
+    path: 'Quarter rings',
     dots: 'Printed dots',
     swap: 'Swapped discs',
-    quarters: 'Quarter discs',
     tiles: 'Tiles with shadows',
-    loop: 'Loop',
-    halves: 'Split disc',
     bars: 'Rounded bars',
-    orb: 'Melting disc',
     cut: 'Slanted cut',
   };
 
@@ -231,6 +234,77 @@
     mixed: 'Mixed shapes',
   };
 
+  /* flat compositions that take the place of the grid */
+  const compose = {
+    /* unequal planes held by black bars, with a bar all the way round. Colour stays at the edges */
+    planes(x, y, w, h, c) {
+      const t = w * 0.026,
+        o = t / 2,
+        [X, Y, U, V] = [x + o, y + o, w - t, h - t],
+        cell = (a, b, k, l, f) => B(X + a * U, Y + b * V, k * U, l * V, f),
+        bars = `M0 0H1V1H0ZM.3 0V1M.8 0V.64M0 .4H.3M.3 .64H1M.8 .26H1M0 .82H.3`.replace(
+          /([MHV])([\d.]+)(?: ([\d.]+))?/g,
+          (m, k, a, b) =>
+            k === 'M'
+              ? `M${n(X + a * U)} ${n(Y + b * V)}`
+              : k === 'H'
+                ? `H${n(X + a * U)}`
+                : `V${n(Y + a * V)}`,
+        );
+      return (
+        cell(0, 0, 1, 1, c.pale) +
+        cell(0, 0, 0.3, 0.4, c.b) +
+        cell(0.8, 0, 0.2, 0.26, c.y) +
+        cell(0.47, 0.64, 0.53, 0.36, c.r) +
+        cell(0.3, 0.64, 0.17, 0.36, c.ink) +
+        cell(0, 0.82, 0.3, 0.18, c.y) +
+        stroke(bars, t, c.ink)
+      );
+    },
+    /* loose bars, upright and level, that never touch */
+    floating(x, y, w, h, c) {
+      const N = 10,
+        s = w / N,
+        rows = Math.max(2, Math.round(h / s)),
+        v = h / rows,
+        used = new Set(),
+        turn = [c.ink, c.r, c.ink, c.y, c.ink, c.b],
+        sizes = [
+          [3, 1],
+          [1, 2],
+          [2, 1],
+          [1, 3],
+          [1, 1],
+          [2, 2],
+          [4, 1],
+          [1, 2],
+          [2, 1],
+          [1, 1],
+        ];
+      let k = 0,
+        g = '';
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < N; i++) {
+          if (used.has(`${i},${j}`)) continue;
+          let [a, b] = sizes[(k * 3 + j) % sizes.length];
+          const cells = () =>
+            Array.from({ length: a * b }, (_, z) => `${i + (z % a)},${j + Math.floor(z / a)}`);
+          if (i + a > N || j + b > rows || cells().some((q) => used.has(q))) a = b = 1;
+          cells().forEach((q) => used.add(q));
+          if (k % 4 !== 3)
+            g += B(
+              x + i * s + s * 0.13,
+              y + j * v + v * 0.13,
+              a * s - s * 0.26,
+              b * v - v * 0.26,
+              turn[k % 6],
+            );
+          k++;
+        }
+      return g;
+    },
+  };
+
   /* The second kind of layout: capitals as heavy as the shadows, over or under a grid of bright shapes that each cast one long solid shadow. */
   const heavy = (d, R, p) => {
     const L = lines(d),
@@ -240,11 +314,18 @@
       place = R.layout.pick(['over', 'under', 'over']),
       head = R.type.pick(['archivo', 'inter', 'anton', 'rubik', 'gabarito', 'schibsted']),
       bold = { archivo: 'inter', anton: 'schibsted', rubik: 'inter' }[head] || head,
-      kind = R.art.pick(['square', 'square', 'square', 'disc', 'quarter', 'arch', 'disc', 'mixed']),
+      kind = R.art.pick([
+        ...['square', 'square', 'square', 'square', 'square', 'disc', 'disc', 'quarter', 'arch', 'mixed'],
+        ...['planes', 'planes', 'floating', 'floating'],
+      ]),
       mirror = R.art.chance(0.5),
       lift = R.art.chance(0.25);
     SZ.note('layout', { over: 'Heavy capitals on top', under: 'Heavy capitals below' }[place]);
-    SZ.note('art', `${solids[kind]} with long shadows`, [kind, mirror, lift].join());
+    SZ.note(
+      'art',
+      { planes: 'Planes and bars', floating: 'Floating bars' }[kind] || `${solids[kind]} with long shadows`,
+      solids[kind] ? [kind, mirror, lift].join() : kind,
+    );
     /* tiles have to stand off both the ground and the shadow */
     const bright = [...new Set([p.a, p.b, p.c, p.d])].filter(
         (c) => c && C.contrast(c, ink) >= 1.6 && C.contrast(c, bg) >= 1.12,
@@ -325,6 +406,13 @@
       stops = q.h2 ? 2 : 1,
       top = place === 'over' ? M + q.h1 + gap + spare / stops : M,
       titleY = place === 'over' ? M : M + tall + gap + spare / stops;
+    if (kind === 'planes' || kind === 'floating') {
+      const at = (y, g) => G(`translate(0 ${n(y)})`, g),
+        c = { r: p.a, y: p.b, b: p.c, ink, pale: C.L(bg) > 0.9 ? '#ffffff' : C.mix(bg, '#ffffff', 0.6) };
+      if (C.contrast(c.y, bg) < 1.12) c.y = c.r;
+      if (C.contrast(c.b, bg) < 1.12) c.b = ink;
+      return sheet(bg, compose[kind](M, top, width, tall, c) + at(titleY, q.high) + at(H - M - q.h2, q.low));
+    }
     const order = ['square', 'disc', 'arch', 'quarter'],
       path = (pts) => `M${pts.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`;
     let dark = '',
@@ -345,41 +433,24 @@
     return sheet(bg, P(dark, ink) + tiles + at(titleY, q.high) + at(H - M - q.h2, q.low));
   };
 
-  /* codes picked by hand, and the drawing each was picked for */
-  const kept = { wtbn: 'dots', '555l': 'dots', qfdj: 'tiles', '5u6b': 'bars' };
-  const calm = ['wtbn', '555l', 'qfdj', '5u6b', '76gh'];
+  const HEAVY = ['posterWhite', 'posterCream', 'posterRed', 'posterYellow', 'posterGrey'],
+    FLAT = ['onePaper', 'oneBlue', 'oneMustard', 'oneGreen', 'oneNight'];
   SZ.styles.block = {
     name: 'Block',
-    palettes: [
-      ...[
-        'chalk',
-        'primer',
-        'ribbon',
-        'taxi',
-        'crayon',
-        'harbour',
-        'coal',
-        'birch',
-        'conifer',
-        'kite',
-        'daybreak',
-      ],
-      ...[
-        'afterglow',
-        'lateshow',
-        'orchard',
-        'primary',
-        'ember',
-        'daybreak',
-        'damson',
-        'coral',
-        'record',
-        'neon',
-      ],
-    ],
+    palettes: [...HEAVY, ...FLAT],
     make(d, R, p, cast) {
-      const seed = cast.seed('layout');
-      if (!calm.includes(seed) && SZ.rng(`${seed}:block:heavy`).chance(0.42)) return heavy(d, R, p);
+      const strong = (part) => SZ.rng(`${cast.seed(part)}:block:heavy`).chance(0.45),
+        /* the colours belong to the kind of layout in use, whichever part was changed */
+        big = strong('layout');
+      p =
+        hue(
+          R,
+          big ? HEAVY : FLAT,
+          big
+            ? ['primer', 'taxi', 'crayon', 'lantern', 'kite', 'sorbet', 'damson', 'ribbon']
+            : ['chalk', 'harbour', 'coal', 'birch', 'conifer', 'orchard', 'coral', 'record', 'neon'],
+        ) || p;
+      if (big) return heavy(d, R, p);
       const L = lines(d),
         /* the drawing has to stand off the ground, and its colours off each other */
         pool = [p.a, p.b, p.c, p.ink].filter((c) => C.contrast(p.bg, c) >= 1.3),
@@ -389,12 +460,11 @@
         place = R.layout.pick(['top', 'middle', 'bottom', 'side']),
         lean = R.layout.chance(0.5) ? 1 : -1,
         side = place === 'side',
-        /* these four suit the style best, so they come up most */
-        crisp = ['dots', 'dots', 'dots', 'tiles', 'tiles', 'swap', 'quarters'],
-        picked = R.art.pick([...crisp, 'bars', 'bars', 'cut', 'cut', 'loop', 'orb', 'halves']),
-        chosen = kept[cast.seed('art')] || picked,
-        kind = side ? 'cut' : chosen,
-        finish = R.art.pick(crisp.includes(kind) ? ['glow', 'flat'] : ['glow', 'glow', 'glow', 'flat']),
+        picked = R.art.pick([
+          ...['dots', 'trade', 'trade', 'march', 'march', 'half', 'half'],
+          ...['path', 'swap', 'tiles', 'bars', 'cut'],
+        ]),
+        kind = side ? 'cut' : picked,
         wide = [
           ['inter', 'interm'],
           ['schibsted', 'schibstedm'],
@@ -415,7 +485,7 @@
           place
         ],
       );
-      SZ.note('art', names[kind] + (finish === 'glow' ? ', glowing' : ', flat'));
+      SZ.note('art', names[kind]);
 
       const M = W * 0.055,
         near = SZ.near > 1 ? 1.1 : 1,
@@ -471,57 +541,8 @@
               : H - M - (q.h2 ? q.h2 + air : 0),
         h = y1 - y0;
 
-      /* the fills: flat, or a gradient that turns through neighbouring hues, so two colours never meet in grey */
-      const way = R.colour.chance(0.5) ? 1 : -1,
-        lift = C.shift(a, C.L(a) > 0.75 ? -0.06 : 0.1, 0.05, 34 * way),
-        /* a dark second colour would turn the gradient to mud, so a paler turn of the first stands in */
-        far = C.L(b) > 0.6 ? C.mix(b, lift, 0.2) : C.shift(lift, 0.12, -0.15, 22 * way),
-        id = [SZ.id(), SZ.id(), SZ.id()],
-        spin = R.art.i(20, 70) * lean,
-        ramp = (i, l, x) =>
-          `<linearGradient id="${i}" gradientUnits="userSpaceOnUse" ${x}>${l.map(([o, c, op]) => `<stop offset="${o}" stop-color="${c}"${op === undefined ? '' : ` stop-opacity="${op}"`}/>`).join('')}</linearGradient>`,
-        span = (up) =>
-          `x1="${n(W / 2 - Math.sin((spin * Math.PI) / 180) * W * 0.5 * up)}" y1="${n(up > 0 ? y0 : y1)}" x2="${n(W / 2 + Math.sin((spin * Math.PI) / 180) * W * 0.5 * up)}" y2="${n(up > 0 ? y1 : y0)}"`,
-        glow = finish === 'glow',
-        c = glow
-          ? {
-              bg: p.bg,
-              a: `url(#${id[0]})`,
-              b: `url(#${id[1]})`,
-              melt: `url(#${id[2]})`,
-              k: ink,
-              d: third,
-              c: `url(#${id[0]})`,
-            }
-          : { bg: p.bg, a, b, melt: a, k: ink, d: third, c: ink };
-      let g = glow
-        ? ramp(
-            id[0],
-            [
-              [0.05, a],
-              [0.55, lift],
-              [1, far],
-            ],
-            span(1),
-          ) +
-          ramp(
-            id[1],
-            [
-              [0, b],
-              [1, C.shift(b, C.L(b) > 0.8 ? -0.07 : 0.09, 0, 22 * way)],
-            ],
-            span(-1),
-          ) +
-          ramp(
-            id[2],
-            [
-              [0.02, a],
-              [0.45, lift],
-              [0.97, far, 0],
-            ],
-            `x1="0" y1="${n(y0)}" x2="${n(W * 0.12 * lean)}" y2="${n(y1)}"`,
-          )
-        : '';
+      const c = { bg: p.bg, a, b, k: ink, d: third, c: ink };
+      let g = '';
       if (kind === 'cut') {
         const s = Math.min(h * 0.3, W * 0.16) * lean,
           x = M + width + W * 0.08,
@@ -533,21 +554,13 @@
               : place === 'bottom'
                 ? `M-2 ${n(y0 + Math.max(0, s))}L${W + 2} ${n(y0 - Math.min(0, s))}V${H + 2}H-2Z`
                 : `M-2 ${n(y0 + Math.max(0, s))}L${W + 2} ${n(y0 - Math.min(0, s))}V${n(y1 - Math.max(0, s))}L-2 ${n(y1 + Math.min(0, s))}Z`;
-        if (glow) {
-          const m = SZ.mesh(R.art, [a, lift, far, C.L(b) > 0.6 ? b : far, a], 90, 120),
-            x0 = side ? x - Math.abs(t) - 4 : -4,
-            box = SZ.id();
-          g += `<clipPath id="${box}"><path d="${shape}"/></clipPath><g clip-path="url(#${box})"><image href="${m.url}" x="${n(x0)}" y="${n(y0 - 4)}" width="${n(W + 8 - x0)}" height="${n(h + 8)}" preserveAspectRatio="none"/></g>`;
-        } else g += P(shape, a);
+        g += P(shape, a);
       } else {
-        const flush = kind === 'steps' || (kind === 'peaks' && place === 'bottom') ? 0 : M,
+        const flush = kind === 'march' || kind === 'trade' ? 0 : M,
           a0 = y0 + (place === 'top' ? flush : 0),
           a1 = y1 - (place === 'bottom' ? flush : 0);
         g += draw[kind](a0, a1 - a0, c, R);
       }
-      /* the words stay clean vector type above the grain */
-      if (glow)
-        g = `<g style="isolation:isolate"><g data-flat="1">${B(0, 0, W, H, p.bg)}${g}${SZ.grain(0.55)}</g></g>`;
       g +=
         side || place === 'middle'
           ? at(M, q.up) + at(H - M - q.h2, q.low)

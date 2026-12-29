@@ -52,7 +52,7 @@
   const FINER = [
     [
       'craft',
-      /\b(potter\w*|ceramics?|clay|paint\w*|draw(?:ing)?|sketch\w*|crafts?|knit\w*|crochet|sew\w*|quilt\w*|weav\w*|printmaking|art (?:show|class|fair)|life drawing)\b/i,
+      /\b(potter\w*|ceramics?|clay|(?<!wet )paint\w*|draw(?:ing)?|sketch\w*|crafts?|knit\w*|crochet|sew\w*|quilt\w*|weav\w*|printmaking|art (?:show|class|fair)|life drawing)\b/i,
     ],
     [
       'tech',
@@ -770,6 +770,18 @@
         /^(?:concert|gig|show|event|live music|live concert|live show|party|meeting|sale)$/i.test(strip(s));
     const where = [];
     const street = (s) => clean(s);
+    /* "meet at the footbridge" stays whole: it says where to be, which may not be where the event is */
+    take(
+      /(?:^|(?<=[,.;|!]\s*))(?:please\s+)?(meet|gather)(?:\s+up)?(?:\s*\|)?\s+(at|by|in|near|outside|behind)\s+([^,.;|!]+?)(?=\s*(?:[,.;|!]|$))/gi,
+      (m, a, b, c, at) => {
+        where.push([P(c, at), `${cap(a.toLowerCase())} ${b.toLowerCase()} ${clean(c)}`]);
+      },
+    );
+    /* an agenda keeps its name and its list together */
+    take(/(?:^|(?<=[,.;|!]\s*))(?:the )?agenda(?: includes)?\s*[:|]?\s+([^.;|!]+)/gi, (m, a, at) => {
+      if (at === 0 && !/[.;|!]\s*\S/.test(t.slice(m.length))) return false;
+      out.support.push(`Agenda: ${clean(a)}`);
+    });
     take(/\b(?:last seen|found|seen)\b(?: (?:near|on|at|in|around|by))?[^.;|]*/gi, (m, at) => {
       where.push([P(m, at), cap(clean(m))]);
     });
@@ -1354,7 +1366,12 @@
     const finer = (s) => FINER.filter(([, re]) => re.test(s)).map(([k]) => k),
       near = finer(`${out.title} ${out.kicker}`),
       elsewhere = out.where.reduce((v, w) => v.split(w).join(' '), raw),
-      base = lead.length ? lead : about(elsewhere);
+      loose = lead.length ? lead : about(elsewhere),
+      /* "Jess + the Freaks at Phil's Bar. Alley Cats open." is a gig, though no word says so */
+      base =
+        loose.length || !out.support.some((q) => /^(?:[A-ZÀ-Þ][\w'’]*\s+){2,4}(?:open|opening)$/.test(q))
+          ? loose
+          : ['music'];
     out.topics = [
       ...near,
       ...base,

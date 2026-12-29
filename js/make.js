@@ -12,7 +12,7 @@
     return all.filter((s) => !all.some((t) => SZ.family(t) === SZ.family(s) && edition(t) > edition(s)));
   };
   SZ.faces = Object.fromEntries(
-    'germania marcellus federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo limelight chango bricolage schibsted schibstedm barlow dmmono martian dmserif gabarito gabaritom rubik inter interm'
+    'germania federo josefin anton league bigshoulders sofia archivo alfa bowlby holtwood ultra abril gloock rozha bodoni caprasimo bricolage schibsted schibstedm barlow dmserif gabarito gabaritom rubik inter interm righteous'
       .split(' ')
       .map((f) => [f, `fonts/${f}.woff`]),
   );
@@ -68,7 +68,10 @@
     const held = (SZ.tones.held = SZ.tones.kept.includes(`${family}-${cast.seed('colour')}`)),
       solemn = data.topics.includes('quiet'),
       quiet = solemn && !st.bright /* the sticker styles need their own bright sets */,
-      name = R.colour.pick(quiet && !held ? SZ.quiet : st.palettes);
+      /* a plain code stays with the sets a style was designed in; shuffling the colours opens up more */
+      name = R.colour.pick(
+        quiet && !held ? SZ.quiet : R.colour.free && st.more ? [...st.palettes, ...st.more] : st.palettes,
+      );
     if (solemn) data.topics = ['garden'];
     const chosen = !!mine && !!mine.length;
     SZ.tones.now = chosen
@@ -93,7 +96,7 @@
           st.ground,
         );
     return {
-      svg: st.make(data, R, SZ.palette(name, R.colour, 1, own), cast),
+      svg: st.make(data, R, SZ.palette(name, R.colour, R.colour.free ? 1 : 0.4, own), cast),
       palette: name,
       seed,
       style,

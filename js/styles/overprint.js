@@ -5,7 +5,7 @@
     A = SZ.art,
     n = SZ.n,
     { P, O, B, G } = A;
-  const { lines, sheet, cellSize } = SZ.kit;
+  const { lines, sheet, cellSize, hue } = SZ.kit;
   let W, H, Y;
   SZ.onSheet((s) => ({ W, H, Y } = s));
 
@@ -41,17 +41,11 @@
       cz = cellSize(cells, sf, 29, gx - 24),
       box = [];
     const info = (y) => {
-      let o = '',
-        y2 = y;
       box.length = 0;
-      cells.forEach((q, i) => {
-        const x = M + i * gx,
-          t = SZ.para(q, { font: sf, size: cz, x, y: y + 24, width: gx - 24, lead: 1.32, fill: ink });
-        o += B(x, y, gx - 18, 4, ink) + t.svg;
-        y2 = Math.max(y2, t.y2);
-        box.push([x, y, x + gx - 18, t.y2]);
-      });
-      return { svg: o, y2 };
+      if (!cells.length) return { svg: '', y2: y };
+      const q = SZ.kit.details(d, { x: M, w: W - 2 * M, y, bold: 'schibsted', font: sf, fill: ink, rule: 4 });
+      box.push([M, y, W - M, q.y2]);
+      return q;
     };
     const t = SZ.rag(d.title, {
         font: tf,
@@ -67,7 +61,7 @@
       }),
       th = t.y2 - t.y1,
       i0 = info(0).y2,
-      more = (y) => SZ.para(over, { font: sf, size: 32, x: M, y, width: W - 2 * M, lead: 1.3, fill: ink }),
+      more = (y) => SZ.para(over, { font: sf, size: 35, x: M, y, width: W - 2 * M, lead: 1.3, fill: ink }),
       s0 = over.length ? more(0).y2 + 32 : 0;
     const ty = high ? M : H - M - (away ? 0 : i0 + (i0 ? 46 : 0)) - th - s0,
       infoY = away ? (high ? M + th + s0 + 46 : M) : H - M - i0,
@@ -113,34 +107,39 @@
     return sheet(bg, g + words);
   }
 
+  const PRINTS = ['printMeadow', 'printDusk', 'printCoast', 'printBerry', 'printMoss', 'printLilac'];
   SZ.styles.overprint = {
     name: 'Overprint',
     ground: [],
-    palettes: ['linen', 'cyanotype', 'bone', 'rosewood', 'mint', 'lemon', 'sky', 'lilac', 'brick'],
+    palettes: PRINTS,
     make(d, R, p, cast) {
-      /* codes chosen by hand keep their drawing. Among the rest, half of the plain circles and arches stay, and new drawings take the place of everything else */
-      const mode = R.art.i(0, 3),
-        q0 = cast.stream('art', 'new-pick'),
-        stay =
-          ['x739', 'gdjm', 'rewr', 'tbd3', 'j264', '42dd'].includes(cast.seed('art')) ||
-          (mode % 3 === 0 && q0.chance(0.5)),
-        kind = stay ? '' : q0.pick(['giant', 'rings', 'petals', 'nested', 'grids']),
-        night = !stay && q0.chance(0.22),
+      const night = R.art.chance(0.1),
+        kind = R.art.pick(['montage', 'montage', 'giant', 'rings', 'petals', 'petals', 'nested', 'grids']),
         bleed = kind === 'giant' || kind === 'rings';
       SZ.note(
         'art',
         night
           ? 'Glowing dots'
-          : kind
-            ? {
-                giant: 'Giant circles',
-                rings: 'Crossing rings',
-                petals: 'Petals',
-                nested: 'Nested dots',
-                grids: 'Dot grids',
-              }[kind]
-            : ['Circles', 'Tiles', 'Bars', 'Rainbows'][mode],
+          : {
+              montage: 'Montage',
+              giant: 'Giant circles',
+              rings: 'Crossing rings',
+              petals: 'Petals',
+              nested: 'Nested dots',
+              grids: 'Dot grids',
+            }[kind],
       );
+      p =
+        hue(
+          R,
+          kind === 'montage' && !night
+            ? ['montage']
+            : kind === 'rings'
+              ? [...PRINTS, 'printBazaar', 'printBazaar']
+              : PRINTS,
+          ['linen', 'cyanotype', 'bone', 'rosewood', 'mint', 'lemon', 'sky', 'lilac', 'brick'],
+          [],
+        ) || p;
       if (night) return dotted(d, R, p);
       const L = lines(d),
         bg = C.L(p.bg) > 0.86 ? p.bg : C.mix(p.bg, '#fffdf6', 0.72),
@@ -172,19 +171,10 @@
         );
       const gx = (W - 2 * M) / Math.max(2, [L.when, L.where, L.fine].filter((q) => q.length).length),
         over = [d.kicker, ...L.support].filter(Boolean),
-        info = (y) => {
-          const cells = [L.when, L.where, L.fine].filter((q) => q.length);
-          let o = '',
-            y2 = y;
-          const cz = cellSize(cells, sf, 28 * SZ.near, gx - 24);
-          cells.forEach((q, i) => {
-            const x = M + i * gx;
-            const s = SZ.para(q, { font: sf, size: cz, x, y: y + 24, width: gx - 24, lead: 1.32, fill: ink });
-            o += B(x, y, gx - 18, 4, ink) + s.svg;
-            y2 = Math.max(y2, s.y2);
-          });
-          return { svg: o, y2 };
-        };
+        info = (y) =>
+          L.when.length + L.where.length + L.fine.length
+            ? SZ.kit.details(d, { x: M, w: W - 2 * M, y, bold: 'schibsted', font: sf, fill: ink, rule: 4 })
+            : { svg: '', y2: y };
       const mk = (y, fill) =>
         SZ.rag(d.title, {
           font: tf,
@@ -204,7 +194,7 @@
         s0 = over.length
           ? SZ.para(over, {
               font: sf,
-              size: 31 * Math.sqrt(SZ.near),
+              size: 35 * Math.sqrt(SZ.near),
               x: M,
               y: 0,
               width: W - 2 * M,
@@ -249,13 +239,82 @@
       /* near-white ink vanishes when multiplied, so it is laid on again as a veil that lightens what it crosses */
       const pale = (f) => C.L(f) > 0.94;
       let veil = '';
-      if (kind) {
+      {
         const turn = R.art.i(0, 3),
           dot = (x, y, r, f, m) => {
             art += O(x, y, r, f, m);
           };
         const byL = inks.slice(0, 3).sort((a, b) => C.contrast(b, bg) - C.contrast(a, bg));
-        if (kind === 'grids') {
+        if (kind === 'montage') {
+          /* a poster-school collage: a few plain shapes, each touching or crossing the next on purpose, black last */
+          const w = aw,
+            h = ah,
+            x = (v) => M + v,
+            y = (v) => a1 + v,
+            S0 = Math.min(w, h),
+            [r1, r2, r3] = [p.a, p.b, p.c],
+            put = (d, f) => {
+              art += P(d, f, mul);
+            },
+            half = (cx, cy, r, a, f) =>
+              put(
+                `M${n(cx - r * Math.cos(a))} ${n(cy - r * Math.sin(a))}A${n(r)} ${n(r)} 0 0 1 ${n(cx + r * Math.cos(a))} ${n(cy + r * Math.sin(a))}Z`,
+                f,
+              );
+          const which = turn % 3;
+          if (which === 0) {
+            const r = Math.min(h * 0.4, w * 0.3),
+              cx = x(r * 1.05),
+              cy = y(h * 0.5);
+            dot(cx, cy, r, r1, mul);
+            const bw = w * 0.13;
+            put(`M${n(cx + r * 0.35)} ${n(a1)}h${n(bw)}v${n(h)}h${n(-bw)}Z`, r2);
+            const hr = Math.min(h * 0.5, w * 0.3);
+            half(x(w - hr), y(h), hr, 0, r3);
+            half(x(w - hr), y(h), hr * 0.5, 0, r1);
+            for (let i = 0; i < 5; i++)
+              art += B(
+                cx + r * 0.35 + bw + 14,
+                a1 + i * h * 0.062,
+                x(w) - (cx + r * 0.35 + bw + 14),
+                h * 0.028,
+                ink,
+              );
+            art += O(cx, cy, r * 0.2, ink);
+          } else if (which === 1) {
+            const cx = x(w * 0.5),
+              cy = y(h * 0.5),
+              r = Math.min(h * 0.44, w * 0.34),
+              id = SZ.id();
+            let q = '';
+            const bar = (dx, dy, l, t, f, m) =>
+              (q += `<rect x="${n(dx)}" y="${n(dy)}" width="${n(l)}" height="${n(t)}" fill="${f}" ${m ? mul : ''}/>`);
+            q += `<circle r="${n(r)}" fill="${r3}" ${mul}/>`;
+            bar(-w * 0.62, -r * 0.62, w * 0.9, r * 0.34, r1, 1);
+            bar(-w * 0.2, -r * 0.12, w * 0.85, r * 0.34, r2, 1);
+            bar(-w * 0.55, r * 0.42, w * 0.75, r * 0.12, ink);
+            bar(-w * 0.4, r * 0.64, w * 0.75, r * 0.12, ink);
+            bar(-w * 0.25, r * 0.86, w * 0.75, r * 0.12, ink);
+            q += `<circle cx="${n(r * 0.62)}" cy="${n(-r * 0.45)}" r="${n(r * 0.26)}" fill="${ink}"/>`;
+            art += `<clipPath id="${id}"><path d="M${M} ${n(a1)}h${n(w)}v${n(h)}h${n(-w)}Z"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${n(cx)} ${n(cy)}) rotate(-32)">${q}</g></g>`;
+          } else {
+            const u = Math.min(w / 5, h / 3),
+              y0 = a1 + (h - 3 * u) / 2,
+              X = (i) => M + (w - 5 * u) / 2 + i * u,
+              Yv = (j) => y0 + j * u;
+            put(
+              `M${n(X(0))} ${n(Yv(0))}h${n(2 * u)}a${n(2 * u)} ${n(2 * u)} 0 0 1 ${n(-2 * u)} ${n(2 * u)}Z`,
+              r2,
+            );
+            dot(X(2), Yv(1.5), u, r1, mul);
+            put(`M${n(X(2))} ${n(Yv(3))}a${n(1.5 * u)} ${n(1.5 * u)} 0 0 1 ${n(3 * u)} 0Z`, r3);
+            put(`M${n(X(3))} ${n(Yv(0))}h${n(2 * u)}v${n(2 * u)}Z`, r3);
+            for (let i = 0; i < 4; i++) art += B(X(0), Yv(2.12 + i * 0.235), u * 1.55, u * 0.11, ink);
+            for (const q of [1, 0.66, 0.33])
+              art += `<path d="M${n(X(5) - u * q)} ${n(Yv(3))}a${n(u * q)} ${n(u * q)} 0 0 1 ${n(u * q)} ${n(-u * q)}" fill="none" stroke="${ink}" stroke-width="${n(u * 0.1)}"/>`;
+            art += O(X(3.5), Yv(1.05), u * 0.2, ink);
+          }
+        } else if (kind === 'grids') {
           const N = 9,
             u = aw / N,
             rr = Math.max(3, Math.round(ah / u)),
@@ -378,149 +437,6 @@
               else leaf(x, y, s, sy, (i + j) % 2 === 1, byL[2]);
             }
         }
-      } else if (mode === 0) {
-        /* circles on a measured plan: equal sizes, even overlaps, edges on the margins */
-        const cir = (x, y, r, i) => {
-            const f = inks[i % 3],
-              c = `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${f}"`;
-            art += `${c} ${mul}/>`;
-            if (pale(f)) veil += `${c} opacity="0.45"/>`;
-          },
-          plan = R.art.i(0, 3),
-          lap = R.art.pick([0.72, 0.8]);
-        if (plan === 0) {
-          const k = 3,
-            r = Math.min(aw / (2 + (k - 1) * 2 * lap), ah / 2),
-            sy = (ah - 2 * r) / (k - 1),
-            dir = R.art.chance(0.5);
-          for (let i = 0; i < k; i++)
-            cir(M + r + i * ((aw - 2 * r) / (k - 1)), a1 + r + (dir ? i : k - 1 - i) * sy, r, i);
-        } else if (plan === 1) {
-          const c = 4,
-            r = aw / (2 + (c - 1) * 2 * lap),
-            rr = Math.max(1, Math.floor((ah / r - 2) / (2 * lap)) + 1),
-            sy = rr > 1 ? (ah - 2 * r) / (rr - 1) : 0;
-          for (let y = 0; y < rr; y++)
-            for (let x = 0; x < c; x++)
-              cir(M + r + x * 2 * r * lap, rr > 1 ? a1 + r + y * sy : a1 + ah / 2, r, x + y);
-        } else if (plan === 2) {
-          /* rows laid like brickwork */
-          const c = 3,
-            r = aw / (2 + (c - 0.5) * 2 * lap),
-            rr = Math.max(2, Math.floor((ah / r - 2) / (1.732 * lap)) + 1),
-            q = Math.min(r, ah / (2 + (rr - 1) * 1.732 * lap)),
-            sx = (aw - 2 * q) / (c - 0.5),
-            sy = (ah - 2 * q) / (rr - 1);
-          for (let y = 0; y < rr; y++)
-            for (let x = 0; x < c; x++) cir(M + q + (x + (y % 2) / 2) * sx, a1 + q + y * sy, q, x + y * 2);
-        } else {
-          const r = Math.min(ah / (2 + 1.732 * lap), aw / (2 + 2 * lap)),
-            cx = M + aw / 2,
-            cy = a1 + ah / 2,
-            d2 = r * lap;
-          const up2 = R.art.chance(0.5) ? 1 : -1,
-            h2 = d2 * 1.732;
-          [
-            [-d2, (h2 / 2) * up2],
-            [d2, (h2 / 2) * up2],
-            [0, (-h2 / 2) * up2],
-          ].forEach(([x, y], i) => cir(cx + x, cy + y, r, i));
-        }
-      } else if (mode === 1) {
-        const c = Math.max(3, Math.round(aw / (ah / R.art.pick([2, 3])))),
-          s = aw / c,
-          rr = Math.round(ah / s),
-          sy = ah / rr;
-        for (let r = 0; r < rr; r++)
-          for (let q = 0; q < c; q++) {
-            const x = M + q * s,
-              y = a1 + r * sy,
-              u = R.art.i(0, 6),
-              f = inks[(r * 2 + q + R.art.i(0, 1)) % 3],
-              f2 = inks[(r + q * 2 + 1) % 3];
-            const arc = (X, Y, A1, B1, C1, D1) =>
-              P(`M${n(X)} ${n(Y)}L${n(A1)} ${n(B1)}A${n(s)} ${n(sy)} 0 0 1 ${n(C1)} ${n(D1)}Z`, f, mul);
-            if (u === 0) art += arc(x, y + sy, x, y, x + s, y + sy);
-            else if (u === 1) art += arc(x, y, x + s, y, x, y + sy);
-            else if (u === 2)
-              art +=
-                P(
-                  `M${n(x)} ${n(y + sy / 2)}A${n(s / 2)} ${n(sy / 2)} 0 0 1 ${n(x + s)} ${n(y + sy / 2)}Z`,
-                  f,
-                  mul,
-                ) +
-                P(`M${n(x)} ${n(y + sy)}A${n(s / 2)} ${n(sy / 2)} 0 0 1 ${n(x + s)} ${n(y + sy)}Z`, f2, mul);
-            else if (u === 3)
-              art +=
-                B(x, y, s, sy, f2) +
-                `<ellipse cx="${n(x + s / 2)}" cy="${n(y + sy / 2)}" rx="${n(Math.min(s, sy) * 0.36)}" ry="${n(Math.min(s, sy) * 0.36)}" fill="${bg}"/>`;
-            else if (u === 4) art += P(`M${n(x)} ${n(y)}L${n(x + s)} ${n(y + sy)}H${n(x)}Z`, f, mul);
-            else if (u === 5)
-              art += arc(x + s, y + sy, x, y + sy, x + s, y) + O(x + s * 0.74, y + sy * 0.74, s * 0.12, bg);
-            else art += [0, 1, 2, 3].map((i) => B(x, y + (i * sy) / 4, s, sy / 8, f)).join('');
-          }
-      } else if (mode === 2) {
-        /* level meters: every bar and segment sits on one shared grid */
-        const N = R.art.pick([9, 11, 13]),
-          s = aw / N,
-          bw = s * 0.72,
-          kind = R.art.i(0, 1),
-          f1 = R.art.r(0.35, 0.6),
-          f2 = R.art.r(0.9, 1.5),
-          ph = R.art.r(0, 6),
-          level = (i) => 0.5 + 0.3 * Math.sin(i * f1 + ph) + 0.18 * Math.sin(i * f2 + ph * 2);
-        if (kind === 0) {
-          const seg = Math.max(8, Math.round(ah / (s * 0.42))),
-            sh = ah / seg,
-            sgH = sh * 0.72;
-          for (let i = 0; i < N; i++) {
-            const lv = Math.max(3, Math.min(seg - 2, Math.round(level(i) * seg))),
-              x = M + i * s + (s - bw) / 2,
-              bar = (q, f) => {
-                art += B(x, a2 - (q + 1) * sh + (sh - sgH) / 2, bw, sgH, f, n(Math.min(sgH / 2, 7)));
-              };
-            for (let q = 0; q < lv; q++) bar(q, inks[q < seg * 0.45 ? 0 : q < seg * 0.7 ? 1 : 2]);
-            bar(Math.min(seg - 1, lv + 1), inks[2]);
-          }
-        } else {
-          const u = ah / 24,
-            mid = a1 + ah / 2;
-          for (let i = 0; i < N; i++) {
-            const h = Math.max(3, Math.min(12, Math.round(level(i) * 12))),
-              x = M + i * s + (s - bw) / 2;
-            [
-              [h, 0],
-              [Math.round(h * 0.62), 1],
-              [Math.round(h * 0.28), 2],
-            ].forEach(([q, k]) => {
-              if (q > 0) art += B(x, mid - q * u, bw, 2 * q * u, inks[k], n(bw / 2));
-            });
-          }
-        }
-      } else {
-        /* half-rainbows whose centres sit a whole number of rings apart, so the lines mesh */
-        const alt = R.art.chance(0.5),
-          step = R.art.pick([5, 6]),
-          s = Math.min(alt ? ah / 2 : ah, aw / (2 + (2 * step) / 8)),
-          two = !alt && ah >= 1.9 * s,
-          pit = s / 8,
-          cx = M + aw / 2,
-          base = alt || two ? a1 + ah / 2 : a1 + ah / 2 + s / 2;
-        let q = '';
-        for (let i = 0; i < 8; i++) {
-          const r2 = s - i * pit,
-            r1 = r2 - pit / 2;
-          q += `M${n(-r2)} 0A${n(r2)} ${n(r2)} 0 0 1 ${n(r2)} 0H${n(r1)}A${n(r1)} ${n(r1)} 0 0 0 ${n(-r1)} 0Z`;
-        }
-        const half = (k, dn, f) => {
-          art += `<g ${mul} transform="translate(${n(cx + (k - 1) * step * pit)} ${n(base)})${dn ? ' scale(1 -1)' : ''}">${P(q, f)}</g>`;
-          if (pale(f))
-            veil += `<g opacity="0.45" transform="translate(${n(cx + (k - 1) * step * pit)} ${n(base)})${dn ? ' scale(1 -1)' : ''}">${P(q, f)}</g>`;
-        };
-        for (let k = 0; k < 3; k++) {
-          half(k, alt && k === 1, inks[k]);
-          if (two) half(k, true, inks[(k + 1) % 3]);
-        }
       }
       {
         const drawn = A.clip(
@@ -534,7 +450,7 @@
       if (s0)
         g += SZ.para(over, {
           font: sf,
-          size: 31 * Math.sqrt(SZ.near),
+          size: 35 * Math.sqrt(SZ.near),
           x: M,
           y: ty + th + 32,
           width: W - 2 * M,
