@@ -211,6 +211,16 @@ input:focus {
   letter-spacing: -0.04em;
   line-height: 1;
 }
+.brand .maker {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.brand .maker:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* ---------- start ---------- */
 #start,
@@ -1139,7 +1149,7 @@ details[open] summary svg {
     padding: 0 20px;
     border: 0;
   }
-  .brand span {
+  .brand .maker {
     display: none;
   }
   .brand a {

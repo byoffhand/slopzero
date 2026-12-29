@@ -210,15 +210,15 @@
         'music',
       ),
     ],
-    jam: [
-      'sunrise',
-      'BDTA-CEB4',
+    techno: [
+      'block',
+      '73W5',
       words(
-        'One Long Jam',
-        'Two sets, three songs',
-        ['Saturday, June 19', '8 pm to late'],
-        'Miller’s Field',
-        'Bring a blanket',
+        'Minimal Techno',
+        'One note, eight hours',
+        ['Friday, September 10', '10 pm'],
+        'The Print Shop',
+        '$10',
         'music',
       ),
     ],
@@ -275,7 +275,7 @@
   SZ.wall = {
     columns: [
       ['swap', 'stomp', 'keytar', 'book'],
-      ['yacht', 'shoe', 'jam'],
+      ['yacht', 'shoe', 'techno'],
       ['nap', 'yard', 'jungle', 'emo'],
     ],
     phone: ['stomp', 'keytar', 'jungle'],
