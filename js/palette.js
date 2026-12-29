@@ -102,13 +102,13 @@
     taxi: ['#ffd75a', '#161414', '#e1402a', '#fffaf0', '#1f5fd0'],
     damson: ['#e9d9c6', '#2a1a3a', '#e2603a', '#8d7be0', '#f2b33c'],
     /* one ink on one paper, for Mono */
-    inkPaper: ['#fdf8ec', '#1d1a1b', '#1d1a1b', '#fdf8ec', '#1d1a1b'],
-    inkSnow: ['#ffffff', '#111111', '#111111', '#ffffff', '#111111'],
-    inkAsh: ['#d9d7d0', '#171717', '#171717', '#d9d7d0', '#171717'],
-    inkNight: ['#121212', '#f7f3e8', '#f7f3e8', '#121212', '#f7f3e8'],
-    inkCobalt: ['#f4f1e6', '#1c33c4', '#1c33c4', '#f4f1e6', '#1c33c4'],
-    inkBrick: ['#fbeee4', '#b8261b', '#b8261b', '#fbeee4', '#b8261b'],
-    inkMoss: ['#eef2e2', '#1c4a34', '#1c4a34', '#eef2e2', '#1c4a34'],
+    inkPaper: ['#fffaec', '#1b1817', '#1b1817', '#fffaec', '#1b1817'],
+    inkSnow: ['#fffdf5', '#12100f', '#12100f', '#fffdf5', '#12100f'],
+    inkAsh: ['#fff6e0', '#171412', '#171412', '#fff6e0', '#171412'],
+    inkNight: ['#121110', '#fff9ea', '#fff9ea', '#121110', '#fff9ea'],
+    inkCobalt: ['#fffaec', '#1c33c4', '#1c33c4', '#fffaec', '#1c33c4'],
+    inkBrick: ['#fff7ea', '#b8261b', '#b8261b', '#fff7ea', '#b8261b'],
+    inkMoss: ['#fffaec', '#1c4a34', '#1c4a34', '#fffaec', '#1c4a34'],
     breeze: ['#b9d8ec', '#14213a', '#dd3b22', '#ffffff', '#2456d6'],
   });
   /* the fixed sets each style is known by */

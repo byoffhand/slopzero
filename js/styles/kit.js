@@ -227,7 +227,7 @@
       const set = (c, x, y, w) => flow(c.l, { font: f, size: s, x, y, width: w, fill: c.fill }),
         w = cells.map((c) => Math.max(...c.l.map((v) => (SZ.outline(f, v, 0).w * s) / 100))),
         second = Math.max(width / 2, w[0] + s * 1.1);
-      if (cells.length > 1 && second + w[1] <= width) {
+      if (cells.length > 1 && !o.stack && second + w[1] <= width) {
         const t = cells.map((c, i) => set(c, x + (i ? second : 0), y, width));
         svg += t.map((q) => q.svg).join('');
         y += Math.max(...t.map((q) => q.h));

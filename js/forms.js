@@ -177,41 +177,32 @@
     return g + O(0, 0, 40, c.shade) + O(0, 0, 25, c.light) + O(0, 0, 10, c.shade);
   };
   const R0 = 'stroke-linejoin="round" stroke-linecap="round"';
-  /* a citrus wheel: rind, pith and a ring of segments */
+  /* a whole apple: red or green whatever the sheet's colours are, unless someone chose the colours */
   F.fruit = (c) => {
-    let g =
+    const own = SZ.tones && SZ.tones.now,
+      [r, g, b] = SZ.colour.rgb(c.accent),
+      green = g > r && g > b,
+      skin = own ? c.accent : green ? '#7fb24a' : '#d8392b',
+      leafy = own ? c.base : green ? '#2f7d4c' : '#4c9a55',
+      body =
+        'M0 -104C-34 -142 -112 -146 -154 -102C-204 -48 -190 52 -142 122C-108 172 -62 200 -28 190C-10 184 10 184 28 190C62 200 108 172 142 122C190 52 204 -48 154 -102C112 -146 34 -142 0 -104Z',
+      leaf = 'M16 -146C26 -204 88 -236 156 -214C144 -156 84 -124 16 -146Z';
+    return (
       tone(
-        cd(0, 0, 196),
-        c.accent,
+        body,
+        skin,
         c.shade,
-        [-196, -196, 392, 392],
-        (x, y) => Math.max(0, x + y - 1.1) * 1.2,
+        [-190, -140, 380, 336],
+        (x, y) => Math.max(0, x * 0.8 + y * 0.75 - 0.86) * 1.5,
         9,
       ) +
-      S(cd(0, 0, 196), c.shade, 6) +
-      P(cd(0, 0, 164), c.light);
-    const N = 9;
-    for (let i = 0; i < N; i++) {
-      const w = Math.PI / N - 0.055,
-        q = (r, a) => `${n(r * Math.sin(a))} ${n(-r * Math.cos(a))}`,
-        seg = `M${q(26, 0)}L${q(132, -w)}Q${q(146, -w)} ${q(148, -w * 0.72)}A150 150 0 0 1 ${q(148, w * 0.72)}Q${q(146, w)} ${q(132, w)}Z`;
-      g += G(
-        `rotate(${n((i * 360) / N)})`,
-        tone(
-          seg,
-          i % 3 ? c.accent : c.base,
-          c.shade,
-          [-60, -150, 120, 130],
-          (x, y) => Math.max(0, y - 0.45) * 0.9,
-          7,
-        ) + S(seg, c.shade, 4.5, R0),
-      );
-    }
-    const leaf = 'M70 -176C76 -236 140 -268 204 -250C190 -196 132 -160 70 -176Z';
-    return (
-      g +
-      tone(leaf, c.base, c.shade, [70, -262, 134, 90], (x, y) => Math.max(0, y - 0.4), 7) +
-      S(leaf + 'M74 -178Q130 -200 178 -234', c.shade, 5, R0)
+      S('M-142 -14C-146 -62 -122 -92 -88 -96', c.light, 20, R0) +
+      S('M-134 30V32', c.light, 20, R0) +
+      S('M-58 -112Q0 -62 58 -112', c.shade, 6, R0) +
+      S(body, c.shade, 6, R0) +
+      S('M0 -88C-2 -130 -10 -164 -30 -196', c.shade, 17, R0) +
+      tone(leaf, leafy, c.shade, [16, -224, 140, 90], (x, y) => Math.max(0, y - 0.4), 7) +
+      S(leaf + 'M16 -146Q76 -164 122 -194', c.shade, 5, R0)
     );
   };
   /* rolling water: three crests, one behind the other */

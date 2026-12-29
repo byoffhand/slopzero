@@ -10,31 +10,8 @@
   SZ.onSheet((s) => ({ W, H } = s));
 
   const stroke = (d, w, c) => P(d, 'none', `stroke="${c}" stroke-width="${n(w)}"`);
-  /* the grid of square cells that wastes least of a box; a grid never leaves the margins */
-  const grid = (y, h, sizes) => {
-    const x = W * 0.055,
-      w = W - 2 * x,
-      rows = (k) => Math.floor((h * k) / w + 0.02),
-      waste = (k) => h - rows(k) * (w / k),
-      cols = sizes.filter((k) => rows(k) >= 2).sort((i, j) => waste(i) - waste(j))[0] || 8,
-      cell = w / cols,
-      down = Math.max(1, rows(cols));
-    return { x, y: y + (h - down * cell) / 2, w, cols, rows: down, cell };
-  };
   /* Each drawing fills a box as wide as the sheet and h tall, from y down. a and b are its two fills */
   const draw = {
-    /* upright bars with round ends, each a different height */
-    bars(y, h, c, R) {
-      const gap = W * 0.03,
-        w = (W * 0.89 - gap * 3) / 4;
-      return R.art
-        .shuffle([1, 0.62, 0.8, 0.45])
-        .map((k, i) => {
-          const b = Math.min(h, Math.max(w, h * k));
-          return `<rect x="${n(W * 0.055 + i * (w + gap))}" y="${n(i % 2 ? y : y + h - b)}" width="${n(w)}" height="${n(b)}" rx="${n(Math.min(w, b) / 2)}" fill="${i % 2 ? c.b : c.a}"/>`;
-        })
-        .join('');
-    },
     /* rows of small tiles, each with a long slanted shadow */
     tiles(y, h, c, R) {
       const x = W * 0.055,
@@ -63,24 +40,6 @@
               P(`M${at(0, 0)}L${at(s, 0)}L${at(s, s)}L${at(0, s)}Z`, fill);
         }
       return R.art.chance(0.5) ? g : G(`translate(${W} 0) scale(-1 1)`, g);
-    },
-    /* discs that swap colours where a slanted field passes under them */
-    swap(y, h, c, R) {
-      const q = grid(y, h, [4, 5, 6]),
-        id = SZ.id(),
-        x2 = q.x + q.w,
-        y2 = q.y + q.rows * q.cell,
-        field = R.art.chance(0.5)
-          ? `M${n(q.x)} ${n(y2)}L${n(x2)} ${n(q.y)}V${n(y2)}Z`
-          : `M${n(q.x)} ${n(q.y)}L${n(x2)} ${n(y2)}H${n(q.x)}Z`;
-      const discs = (fill) => {
-        let g = '';
-        for (let j = 0; j < q.rows; j++)
-          for (let i = 0; i < q.cols; i++)
-            g += O(q.x + (i + 0.5) * q.cell, q.y + (j + 0.5) * q.cell, q.cell * 0.47, fill);
-        return g;
-      };
-      return `${discs(c.k)}<clipPath id="${id}"><path d="${field}"/></clipPath><g clip-path="url(#${id})">${B(q.x, q.y, q.w, y2 - q.y, c.a)}${discs(c.bg)}</g>`;
     },
     /* a soft, cloudy field printed as dots that swell and shrink */
     dots(y, h, c, R) {
@@ -145,53 +104,12 @@
       }
       return `<clipPath id="${id}"><path d="M0 ${n(y)}H${W}V${n(y + h)}H0Z"/></clipPath><g clip-path="url(#${id})">${g}</g>`;
     },
-    /* half discs in a strict grid, turned by rule so they read as waves */
-    half(y, h, c, R) {
-      const q = grid(y, h, [3, 4, 5]),
-        s = q.cell;
-      let g = '';
-      for (let j = 0; j < q.rows; j++)
-        for (let i = 0; i < q.cols; i++) {
-          const up = (i + j) % 2,
-            x = q.x + i * s,
-            y1 = q.y + j * s,
-            f = (i * 2 + j * 3) % 5 === 0 ? c.a : c.k,
-            r = s / 2;
-          g += up
-            ? P(`M${n(x)} ${n(y1 + r)}a${n(r)} ${n(r)} 0 0 1 ${n(s)} 0v${n(r)}h${n(-s)}Z`, f)
-            : P(`M${n(x)} ${n(y1 + r)}a${n(r)} ${n(r)} 0 0 0 ${n(s)} 0Z`, f);
-        }
-      return g;
-    },
-    /* thick quarter rings joined corner to corner into one path */
-    path(y, h, c, R) {
-      const q = grid(y, h, [3, 4]),
-        s = q.cell;
-      let g = '';
-      for (let j = 0; j < q.rows; j++)
-        for (let i = 0; i < q.cols; i++) {
-          const x = q.x + i * s,
-            y1 = q.y + j * s,
-            t = [0, 90, 270, 180][(i % 2) + (j % 2) * 2],
-            f = (i + j * 2) % 4 === 1 ? c.a : c.k;
-          g += P(
-            `M0 ${n(s)}V${n(s * 0)}A${n(s)} ${n(s)} 0 0 1 ${n(s)} ${n(s)}H${n(s * 0.45)}A${n(s * 0.45)} ${n(s * 0.45)} 0 0 0 0 ${n(s * 0.55)}Z`,
-            f,
-            `transform="translate(${n(x)} ${n(y1)}) rotate(${t} ${n(s / 2)} ${n(s / 2)})"`,
-          );
-        }
-      return g;
-    },
   });
   const names = {
     trade: 'Disc on a horizon',
     march: 'Marching bars',
-    half: 'Half discs',
-    path: 'Quarter rings',
     dots: 'Printed dots',
-    swap: 'Swapped discs',
     tiles: 'Tiles with shadows',
-    bars: 'Rounded bars',
     cut: 'Slanted cut',
   };
 
@@ -316,7 +234,7 @@
       bold = { archivo: 'inter', anton: 'schibsted', rubik: 'inter' }[head] || head,
       kind = R.art.pick([
         ...['square', 'square', 'square', 'square', 'square', 'disc', 'disc', 'quarter', 'arch', 'mixed'],
-        ...['planes', 'planes', 'floating', 'floating'],
+        ...['planes', 'planes', 'floating', 'square'],
       ]),
       mirror = R.art.chance(0.5),
       lift = R.art.chance(0.25);
@@ -439,7 +357,7 @@
     name: 'Block',
     palettes: [...HEAVY, ...FLAT],
     make(d, R, p, cast) {
-      const strong = (part) => SZ.rng(`${cast.seed(part)}:block:heavy`).chance(0.45),
+      const strong = (part) => SZ.rng(`${cast.seed(part)}:block:heavy`).chance(0.8),
         /* the colours belong to the kind of layout in use, whichever part was changed */
         big = strong('layout');
       p =
@@ -461,8 +379,8 @@
         lean = R.layout.chance(0.5) ? 1 : -1,
         side = place === 'side',
         picked = R.art.pick([
-          ...['dots', 'trade', 'trade', 'march', 'march', 'half', 'half'],
-          ...['path', 'swap', 'tiles', 'bars', 'cut'],
+          ...['dots', 'trade', 'trade', 'march', 'march', 'trade', 'tiles'],
+          ...['tiles', 'tiles', 'tiles', 'cut', 'cut'],
         ]),
         kind = side ? 'cut' : picked,
         wide = [

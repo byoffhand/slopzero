@@ -4,7 +4,7 @@
     C = SZ.colour,
     A = SZ.art,
     n = SZ.n,
-    { P, O, B, G } = A;
+    { P, O, G } = A;
   const { lines, sheet, flow } = SZ.kit;
   let W, H;
   SZ.onSheet((s) => ({ W, H } = s));
@@ -148,8 +148,7 @@
           ['gabarito', 'gabaritom'],
         ]),
         [bold, plain] = faces;
-      const layout = R.layout.pick(['bubbles', 'bubbles', 'picture', 'bubbles']),
-        shut =
+      const shut =
           /^(until|closed)\b/i.test(L.when[0] || '') || /\b(closed|cancell?ed|postponed)\b/i.test(d.title),
         event = !shut && !!(L.when.length || L.where.length),
         said = R.art.pick(voices),
@@ -159,31 +158,17 @@
             ? said
             : { ...said, ...NOTICE, ...(/^until/i.test(L.when[0] || '') ? { when: 'until when' } : {}) },
         loved = R.art.chance(0.6) && !SZ.solemn,
-        kind = R.art.pick(['ripple', 'swell', 'sway', 'simmer', 'gather', 'pluck']),
-        turn = R.art.r(-20, 20),
         /* the empty message box at the foot: the code decides, unless someone switched it */
         box = cast.option ? cast.option === '1' : R.layout.minor.chance(0.3);
       cast.toggle = { name: 'Message box', on: box };
-      SZ.note('layout', { bubbles: 'Bubbles', picture: 'With a picture' }[layout]);
-      SZ.note('art', voice.name || said.name, [voice.name || said.name, loved, kind].join());
+      SZ.note('layout', 'Bubbles');
+      SZ.note('art', voice.name || said.name, [voice.name || said.name, loved].join());
       const M = W * 0.05,
         u = W / 900,
         top = M * 1.05,
         foot = box ? 122 * u : M * 1.1,
         room = H - top - foot;
-      const draw = (f, x, y, r) =>
-        G(
-          `translate(${n(x)} ${n(y)}) rotate(${n(turn)}) scale(${n((r / 200) * 1000) / 1000})`,
-          SZ.forms[f]({
-            base: accent,
-            shade: C.shift(me, C.L(me) > 0.7 ? -0.2 : 0),
-            light: C.mix(accent, '#ffffff', 0.5),
-            accent: C.on(accent, [set[0], set[1]], 1.5),
-          }),
-        );
-
-      let list = talk(L, d, voice, event),
-        pictured = layout === 'picture';
+      let list = talk(L, d, voice, event);
       const measure = (s) => {
         let y = 0;
         const items = [];
@@ -197,13 +182,7 @@
             wide = (W - 2 * M) * (big ? 0.93 : 0.8) - 2 * px;
           if (last) y += last.me === b.me ? s * 0.16 : s * 0.5;
           /* room for the heart on its corner */
-          if (big && loved && !pictured) y += s * 0.62;
-          if (big && pictured) {
-            const w = Math.min((W - 2 * M) * 0.86, s * 12.5),
-              h = w * 0.62;
-            items.push({ pic: true, x: M, y, w, h });
-            y += h + s * 0.16;
-          }
+          if (big && loved) y += s * 0.62;
           const t = big
             ? SZ.rag(b.text[0], {
                 font: bold,
@@ -262,33 +241,21 @@
       };
       let s = best();
       const least = W * 0.0365;
-      if (s < least && pictured) {
-        pictured = false;
-        s = best();
-      }
       while (s < least && list.some((b) => b.drop)) {
         const go = Math.min(...list.filter((b) => b.drop).map((b) => b.drop));
         list = list.filter((b) => b.drop !== go);
         s = best();
       }
       const { items, h } = measure(s),
-        turns = items.filter(
-          (q, i) => i && !q.pic && !items[i - 1].pic && items[i - 1].b.me !== q.b.me,
-        ).length,
+        turns = items.filter((q, i) => i && items[i - 1].b.me !== q.b.me).length,
         slack = room - h,
         air = turns ? Math.min(slack / turns, s * 0.75) : 0;
       let g = '',
         extra = Math.max(0, (slack - air * turns) * 0.5);
       items.forEach((q, i) => {
         const was = items[i - 1];
-        if (was && !q.pic && !was.pic && was.b.me !== q.b.me) extra += air;
+        if (was && was.b.me !== q.b.me) extra += air;
         const y = top + q.y + extra;
-        if (q.pic) {
-          const id = SZ.id(),
-            r = s * 0.95;
-          g += `<clipPath id="${id}"><path d="M${n(q.x + r)} ${n(y)}h${n(q.w - 2 * r)}a${n(r)} ${n(r)} 0 0 1 ${n(r)} ${n(r)}v${n(q.h - 2 * r)}a${n(r)} ${n(r)} 0 0 1 ${n(-r)} ${n(r)}h${n(2 * r - q.w)}a${n(r)} ${n(r)} 0 0 1 ${n(-r)} ${n(-r)}v${n(2 * r - q.h)}a${n(r)} ${n(r)} 0 0 1 ${n(r)} ${n(-r)}z"/></clipPath><g clip-path="url(#${id})">${B(q.x, y, q.w, q.h, them)}${draw(kind, q.x + q.w / 2, y + q.h / 2, q.w * 0.5)}</g>`;
-          return;
-        }
         const { me: mine, role } = q.b,
           x = mine ? W - M - q.w : M,
           fill = mine ? me : them,

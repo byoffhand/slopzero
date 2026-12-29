@@ -245,9 +245,14 @@
             y += 30;
           }
           const z = 41 * f,
-            ic = 50 * f;
+            ic = 50 * f,
+            /* where each line of facts ends, so the drawing in the corner can keep clear of it */
+            ends = [];
           for (const [k, s] of facts) {
             const ls = wrap(F, s, z, iw - ic - 18);
+            ls.forEach((l, i) =>
+              ends.push([L + ic + 18 + Math.min(iw - ic - 18, wide(F, l, z)), y + i * z * 1.1 + ic]),
+            );
             g +=
               badge(k, L, y, ic, c.c, ink) +
               ls
@@ -286,6 +291,7 @@
                     line(l, BODY, s0, X + 15, y + 21 + i * 28 + SZ.capH(BODY, s0) / 2, 'l', on(c.t), fw - 30),
                   )
                   .join('');
+              ends.push([X + fw, y + fh]);
               X += fw + 12;
               if (ls.length > 1) {
                 y += fh + 12;
@@ -320,9 +326,18 @@
                     `stroke="${WHITE}" stroke-width="11"`,
                   ) + trio(k, () => cy + 34, [0.21, 0.52, 0.81], [1, 1.12, 1], [-8, 3, 8]);
               o += ticket(11, ink) + ticket(0, WHITE) + G(`translate(0 ${n(cy + 46)})`, g);
-              return more
-                ? o + sticker(front[0], c, W - 150, cy + ch - 8, 0.82 * even(front[0], 165, 190), -7)
-                : o;
+              if (!more) return o;
+              const [tw, th] = things[front[0]],
+                most = 0.82 * even(front[0], 165, 190);
+              /* it shrinks beside a long line, and stays off when there is no room for it */
+              for (let z = most; z > most * 0.62; z *= 0.94) {
+                const half = (tw / 2) * z + 16,
+                  cx = Math.max(W - 150, W - 40 - half),
+                  up = cy + ch - 8 - th * z - 30 - (cy + 46);
+                if (ends.every(([e, b]) => b < up || e < cx - half))
+                  return o + sticker(front[0], c, cx, cy + ch - 8, z, -7);
+              }
+              return o;
             },
           };
         }),

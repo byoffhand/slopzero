@@ -113,8 +113,11 @@
     ground: [],
     palettes: PRINTS,
     make(d, R, p, cast) {
-      const night = R.art.chance(0.1),
-        kind = R.art.pick(['montage', 'montage', 'giant', 'rings', 'petals', 'petals', 'nested', 'grids']),
+      const night = R.art.chance(0.22),
+        kind = R.art.pick([
+          ...['montage', 'montage', 'montage', 'giant', 'giant', 'giant', 'giant'],
+          ...['rings', 'rings', 'rings', 'petals', 'petals', 'petals', 'nested', 'grids'],
+        ]),
         bleed = kind === 'giant' || kind === 'rings';
       SZ.note(
         'art',
@@ -159,7 +162,9 @@
         sf = 'schibstedm',
         M = 58,
         tight = tf === 'league' || tf === 'sofia',
-        inks = R.colour.shuffle([p.a, p.c, p.b, p.bg].filter((c) => C.contrast(c, bg) > 1.35 && c !== ink));
+        inks = R.colour.shuffle(
+          [...new Set([p.a, p.c, p.b, p.bg])].filter((c) => C.contrast(c, bg) > 1.35 && c !== ink),
+        );
       while (inks.length < 3)
         inks.push(
           C.shift(
@@ -360,6 +365,7 @@
               dot(x, y, R0 * (0.12 + 0.36 * (1 - v)), byL[1], mul);
             }
         } else if (kind === 'giant') {
+          /* three circles, never more: two over one, or one over two */
           const w = W,
             h = a2,
             cir = (x, y, r, i) => {
@@ -369,15 +375,11 @@
             };
           const r = w * 0.36,
             s = r * 1.44;
-          if (turn % 2) {
-            [
-              [-1, 0],
-              [0, 0],
-              [1, 0],
-            ].forEach(([x], i) => {
-              cir(w / 2 + x * s, h - r, r, i);
-            });
-            [[-0.5], [0.5]].forEach(([x], i) => cir(w / 2 + x * s, h - r - s * 0.866, r, i + 2));
+          /* two over one needs height; on a short sheet the upper circle would hardly show */
+          if (turn % 2 && h > r * 2.5) {
+            cir(w / 2 - s / 2, h - r, r, 0);
+            cir(w / 2 + s / 2, h - r, r, 1);
+            cir(w / 2, h - r - s * 0.866, r, 2);
           } else {
             cir(w * 0.5, h - r * 1.0, r * 1.0, 0);
             cir(w * 0.5 - s * 0.5, h - r - s * 0.5, r, 1);
@@ -407,8 +409,12 @@
                   [0, 0],
                   [w, h],
                 ];
+          /* two different inks, so a set of two colours shows both */
+          const other = byL.find(
+            (f) => f !== byL[0] && Math.hypot(...C.lab(f).map((v, i) => v - C.lab(byL[0])[i])) > 0.12,
+          );
           arc(...c2[0], byL[0]);
-          arc(...c2[1], byL[1]);
+          arc(...c2[1], other || byL[1]);
         } else {
           /* petals: one quarter-round, turned by rule, then printed again over circles in a second ink */
           const c = 4,

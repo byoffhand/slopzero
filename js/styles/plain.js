@@ -19,7 +19,7 @@
         ink = C.on(p.bg, [p.ink, p.light, p.dark], 4.5),
         /* one colour besides the ink, or none if the ground won't carry it */
         hot = [p.a, p.c, p.b].find((c) => C.contrast(p.bg, c) >= 3 && C.contrast(ink, c) >= 1.4) || ink,
-        layout = R.layout.pick(['top', 'foot', 'top', 'foot']),
+        layout = R.layout.pick(['top', 'foot', 'top', 'top']),
         accent = R.art.pick(['when', 'title', 'none', 'when']),
         [head, text] = R.type.pick([
           ['inter', 'interm'],
@@ -51,7 +51,8 @@
       SZ.note('art', { when: 'Date in colour', title: 'Headline in colour', none: 'One colour' }[accent]);
       const back = ground();
 
-      /* a large headline at one end, the facts at the other */
+      /* a large headline at one end, the facts at the other. At the foot the headline stands alone, with all the small type
+         together at the top, so the space between stays whole */
       const set = (k) => {
         const S = (W / 900) * 54 * near * (k > 0.6 ? 0.8 + (k - 0.6) * 0.5 : k + 0.2),
           t = SZ.rag(d.title, {
@@ -73,8 +74,17 @@
           extra = s.svg;
           y = s.h;
         }
-        const f = facts(L, { x: M, width, size: S, bold, font: text, fill: ink, hot: tint('when') });
-        return { t, th: t.y2, extra, eh: y, f, S, gap: y ? S * 0.8 : 0 };
+        const f = facts(L, {
+          x: M,
+          width,
+          size: S,
+          bold,
+          font: text,
+          fill: ink,
+          hot: tint('when'),
+          stack: true,
+        });
+        return { t, th: t.y2, extra, eh: y, f, S, gap: y ? S * 0.85 : 0 };
       };
       let k = 1,
         q = set(1);
@@ -85,7 +95,7 @@
         back +
           (layout === 'top'
             ? at(M, q.t.svg) + at(M + q.th + q.gap, q.extra) + at(H - M - q.f.h, q.f.svg)
-            : at(M, q.f.svg) + at(H - M - q.th - q.gap - q.eh, q.extra) + at(H - M - q.th, q.t.svg)),
+            : at(M, q.extra) + at(M + q.eh + q.gap, q.f.svg) + at(H - M - q.th, q.t.svg)),
       );
     },
   };

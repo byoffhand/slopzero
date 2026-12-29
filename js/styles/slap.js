@@ -27,11 +27,14 @@
           label,
           keep,
           sheet,
-          set: { back, front, mark },
+          set: { back, front, marks },
         } = setup(d, R, p),
         tf = R.type.pick(['bowlby', 'gabarito', 'caprasimo', 'schibsted']),
         tilt = R.layout.r(2, 3.8) * (R.layout.chance(0.72) ? -1 : 1),
         high = R.layout.free ? R.layout.pick([0.56, 0.36, 0.72]) : 0.56,
+        /* three drawings over the words, and one more under them among simple shapes: six in all, now and then five or four */
+        foot = R.layout.pick([3, 3, 2, 3, 3, 3, 1, 3]),
+        first = R.layout.chance(0.5),
         bg = c.a;
       SZ.note(
         'layout',
@@ -128,17 +131,15 @@
                     [-10, 4, 8][i],
                   );
                 });
-                [front[0], mark, front[1]].forEach((o, i) => {
-                  const s = low * [1, 0.86, 1][i] * even(o, 200, 215);
-                  g += sticker(
-                    o,
-                    c,
-                    keep(o, [0.2, 0.52, 0.82][i] * W, s),
-                    H + [4, 40, 0][i],
-                    s,
-                    [8, -6, -9][i],
-                  );
-                });
+                const under = [
+                  [front[0], first ? 0.2 : 0.82, 1, first ? 8 : -9],
+                  [marks[0], first ? 0.82 : 0.2, 0.96, first ? -9 : 8],
+                  [marks[1], first ? 0.53 : 0.49, 0.8, -6],
+                ].slice(0, foot);
+                for (const [o, x, m, turn] of under) {
+                  const s = low * m * even(o, 200, 215);
+                  g += sticker(o, c, keep(o, x * W, s), H + (m === 0.8 ? 36 : 4), s, turn);
+                }
               } else y = Math.max(40, free / 2);
               if (d.kicker) {
                 g += label(d.kicker, W / 2, y - 6, 32, C.contrast(c.t, bg) > 1.3 ? c.t : WHITE, tilt, F).svg;
