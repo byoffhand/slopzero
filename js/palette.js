@@ -92,7 +92,7 @@
     coral: ['#ff5c58', '#1a1f1d', '#fff4ea', '#ffc23d', '#1a1f1d'],
     record: ['#f8f1e4', '#04293a', '#ef3a24', '#048a9c', '#fbab10'],
     neon: ['#101c17', '#f0f8e8', '#f0106f', '#f0f8e8', '#ffb23e'],
-    /* a pale ground, one dark shadow and bright tiles, for Shade */
+    /* a pale ground, one dark shadow and bright tiles, for Block */
     crayon: ['#f0e4cc', '#1a171b', '#cc4738', '#f5c613', '#1a7bbf'],
     primer: ['#fffaeb', '#0b0b0b', '#dd2626', '#ffc82c', '#0063b8', '#41a8ac'],
     ribbon: ['#f9c4d2', '#1b1416', '#e2382a', '#fff6ea', '#2b6a50'],
