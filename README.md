@@ -18,7 +18,7 @@ Type what's happening in your own words and get a finished poster to print or po
 
 Every poster has a code, such as `FOLK-UKNF`. The same code and the same words always give the same poster. Shuffle picks a new code.
 
-What you type stays in your browser unless you share a link, because the link carries the words. Colour photos are read on your device and never uploaded.
+What you type stays in your browser unless you share a link or send your posters to another device, because the link carries the words. Colour photos are read on your device and never uploaded.
 
 ## Run it
 
@@ -69,7 +69,10 @@ The page works from any static host, in any folder. For byoffhand.com/slopzero i
 | `js/core.js` | Seeded randomness, colour maths and vector text |
 | `js/parts.js` | Changes the typeface, colours, graphics or layout on its own |
 | `js/codes.js`, `js/shelf.js` | Codes, links and saved posters |
+| `js/pack.js` | Packs saved posters into a link, to [send to another device](docs/sending.md) |
 | `js/pdf.js` | Image and PDF files |
+
+**When you add a style,** also add its name to the end of `STYLES` in `js/pack.js`, so links can carry it.
 
 **Before you change a style:** a code replays a fixed series of random picks. Adding to a list, reordering it, or adding a pick in the middle changes posters people already have.
 
@@ -91,4 +94,4 @@ Please open an issue before you write any code. Most changes to a style also cha
 
 [Functional Source License 1.1, with an Apache 2.0 future licence](LICENSE.md) (FSL-1.1-ALv2). You can use, change and share the code for anything except a competing commercial product or service. Each version becomes Apache 2.0 two years after it's released.
 
-The bundled typefaces keep their own licences, in [`fonts/licenses`](fonts/licenses). So does [opentype.js](vendor/opentype.LICENSE), which is MIT.
+The bundled typefaces keep their own licences, in [`fonts/licenses`](fonts/licenses). So do [opentype.js](vendor/opentype.LICENSE) and [qrcode-generator](vendor/qrcode.LICENSE), which are both MIT.

@@ -57,7 +57,7 @@
   K.write = (s, c, p) => [s, c, ...paint(p).map((h) => h.slice(1))].join('-').toUpperCase();
   K.same = (a, b) => a.s === b.s && a.c === b.c && String(a.p || '') === String(b.p || '');
 
-  /* ---------- words: what a poster says, checked because links and backups come from anywhere ---------- */
+  /* ---------- words: what a poster says, checked because links and files come from anywhere ---------- */
   K.words = (w) => {
     if (!w || typeof w !== 'object') return null;
     const line = (v) => (typeof v === 'string' ? v.slice(0, 2000) : ''),
@@ -261,16 +261,24 @@
     d.recent = [it, ...d.recent.filter((q) => !K.same(q, it))].slice(0, RECENT);
     put(d);
   };
-  K.backup = () => JSON.stringify({ slopzero: 1, saved: K.all().saved }, null, 1);
-  K.restore = (text) => {
-    let d;
+  /* the saved poster that `it` would land on, if there is one: the same design under the same headline */
+  K.twin = (it) => {
+    const title = (q) => (q.w ? q.w.title : '');
+    return K.all().saved.find((q) => K.same(q, it) && title(q) === title(it));
+  };
+  /* Posters sent from another device: a link, or a copy saved as a file before there were links.
+     Gives { items }, or { wrong } when a link is cut short or too new, or null when it's something else */
+  K.arrived = (text) => {
+    const got = SZ.pack.find(text);
+    if (got) return got.items ? { items: got.items.map(item).filter(Boolean) } : got;
+    const one = K.fromLink(text);
+    if (one) return { items: [one] };
+    if (/#/.test(text) && K.isNewer(text)) return { wrong: 'newer' };
     try {
-      d = JSON.parse(text);
+      const d = JSON.parse(text);
+      return d && d.slopzero && Array.isArray(d.saved) ? { items: clean(d).saved } : null;
     } catch {
       return null;
     }
-    if (!d || !d.slopzero || !Array.isArray(d.saved)) return null;
-    const good = clean(d).saved;
-    return { ...K.save(good), read: good.length };
   };
 })();
