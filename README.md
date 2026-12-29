@@ -1,6 +1,6 @@
 # SlopZero
 
-AI poster designs suck. SlopZero doesn't.
+AI poster designs suck. SlopZero doesn't (as much).
 
 **[Make a poster at byoffhand.com/slopzero](https://byoffhand.com/slopzero/)**
 
