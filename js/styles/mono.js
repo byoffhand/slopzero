@@ -3,7 +3,8 @@
   const SZ = window.SZ,
     C = SZ.colour,
     n = SZ.n,
-    { P, B, G } = SZ.art;
+    A = SZ.art,
+    { P, B, G } = A;
   const { lines, sheet, flow, ends, up } = SZ.kit;
   let W, H;
   SZ.onSheet((s) => ({ W, H } = s));
@@ -93,7 +94,7 @@
     },
   };
   /* flecks where the ink didn't take: a few patches and some strays, all much smaller than a letter's stroke */
-  const wear = (R, t, bg) => {
+  const wear = (R, t) => {
     const spots = Array.from({ length: 3 }, () => [R.art.r(t.x1, t.x2), R.art.r(t.y1, t.y2)]),
       most = t.size * 0.026;
     let d = '';
@@ -112,7 +113,65 @@
           })
           .join('') + 'Z';
     }
-    return P(d, bg);
+    return d;
+  };
+  /* a rough speck, flat enough to pass for dirt */
+  const speck = (R, x, y, r) => {
+    const turn = R.r(0, 6);
+    return (
+      [0, 1, 2, 3, 4]
+        .map((k) => {
+          const a = turn + (k * Math.PI) / 2.5,
+            q = r * R.r(0.5, 1.4);
+          return `${k ? 'L' : 'M'}${(x + Math.cos(a) * q * 1.3).toFixed(2)} ${(y + Math.sin(a) * q).toFixed(2)}`;
+        })
+        .join('') + 'Z'
+    );
+  };
+  /* one spot in the headline where the ink ran thin: a loose cluster of very fine specks */
+  const dry = (R, t) => {
+    const it = R.pick(t.items),
+      x = R.r(it.x1 + it.w * 0.15, it.x2 - it.w * 0.15),
+      y = R.r(it.y1 + it.h * 0.3, it.y2 - it.h * 0.3);
+    let d = '';
+    for (let j = 0; j < 4; j++) {
+      const cx = x + R.r(-0.34, 0.34) * t.size,
+        cy = y + R.r(-0.16, 0.16) * t.size,
+        wide = R.r(0.06, 0.15) * t.size;
+      for (let i = 0; i < 46; i++) {
+        const a = R.r(0, 6.283),
+          far = R.f();
+        d += speck(
+          R,
+          cx + Math.cos(a) * far * wide * 1.6,
+          cy + Math.sin(a) * far * wide,
+          t.size * (0.002 + 0.007 * R.f() ** 3) * (1.2 - far * 0.6),
+        );
+      }
+    }
+    return d;
+  };
+  /* dust on the copier glass: specks around the margins, and often one hairline down a side */
+  const dust = (R, ink) => {
+    const mm = W / 216,
+      rim = W * 0.055;
+    let d = '';
+    for (let i = 0; i < 24; i++) {
+      const off = R.r(0, rim),
+        far = R.chance(0.5),
+        r = mm * (0.12 + 0.38 * R.f() ** 3);
+      d += i % 2 ? speck(R, far ? W - off : off, R.r(0, H), r) : speck(R, R.r(0, W), far ? H - off : off, r);
+    }
+    if (R.chance(0.65)) {
+      const x = R.chance(0.5) ? W * 0.026 : W * 0.974;
+      let y = H * R.r(0.08, 0.3);
+      for (const long of [0.17, 0.05, 0.02, 0.11]) {
+        const l = H * long * R.r(0.6, 1.2);
+        d += `M${f1(x)} ${f1(y)}l${(mm * 0.13).toFixed(2)} ${f1(l / 2)}l-${(mm * 0.06).toFixed(2)} ${f1(l / 2)}Z`;
+        y += l + H * R.r(0.01, 0.08);
+      }
+    }
+    return P(d, ink);
   };
 
   /* three or more chosen colours: the two plainest that read against each other are the paper and the ink, and the strongest of the rest is the splash */
@@ -136,7 +195,7 @@
     name: 'Mono',
     palettes: ['inkPaper', 'inkPaper', 'inkSnow', 'inkAsh', 'inkNight'],
     more: ['inkCobalt', 'inkBrick', 'inkMoss'],
-    make(d, R, p) {
+    make(d, R, p, cast) {
       const L = lines(d),
         own = press(SZ.tones.now),
         bg = own ? own.bg : p.bg,
@@ -284,19 +343,35 @@
           y += h + s * 0.55;
         });
       }
+      const mm = W / 216,
+        off = [0.5 * mm, 0.36 * mm].map(n),
+        grit = cast.stream('art', 'grit'),
+        bare = worn ? wear(R, q.t) + dry(grit, q.t) : '';
       if (splash) {
         /* the darkest parts of the picture print in the ink, so there is something for the splash to miss */
-        const mm = W / 216,
-          deep = (u, v) => (dark(u, v) - 0.68) * 2.4,
+        const deep = (u, v) => (dark(u, v) - 0.68) * 2.4,
           plate = screens[screen](dark, box, splash) + gaps.join('');
         g =
           /* the headline shows only the faintest edge of it */
-          G(`translate(${n(0.5 * mm)} ${n(0.36 * mm)})`, at(titleY, q.t.svg.split(ink).join(splash))) +
+          G(`translate(${off.join(' ')})`, at(titleY, q.t.svg.split(ink).join(splash))) +
           G(`translate(${n(0.75 * mm)} ${n(0.55 * mm)}) rotate(0.12 ${n(W / 2)} ${n(H / 2)})`, plate) +
           screens[screen](deep, box, ink) +
           g;
       } else g = screens[screen](dark, box, ink) + g;
-      g += at(titleY, q.high + (worn ? wear(R, q.t, bg) : '')) + at(H - top - q.h2, q.low);
+      g += at(titleY, q.high) + at(H - top - q.h2, q.low);
+      if (bare) {
+        /* where the ink is missing the paper shows, or the splash where that was printed underneath */
+        const under = splash
+          ? G(
+              `translate(${off.join(' ')})`,
+              A.clip(
+                q.t.items.map((t) => t.d).join(''),
+                G(`translate(-${off[0]} -${off[1]})`, P(bare, splash)),
+              ),
+            )
+          : '';
+        g += at(titleY, P(bare, bg) + under) + dust(grit, ink);
+      }
       if (layout === 'corners') {
         const e = edge * 0.72,
           a = W * 0.085;
