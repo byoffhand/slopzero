@@ -167,7 +167,10 @@
         slope = R.layout.r(34, 62) * (R.layout.chance(0.5) ? 1 : -1);
       let hi = '',
         lo = '';
-      for (let x = -20, v = 0; x <= W + 20; x += 9) {
+      /* the same number of picks on every size of sheet, so the drawing chosen after them is always the same one */
+      const step = W / 100;
+      for (let i = 0, v = 0; i < 105; i++) {
+        const x = n(i * step - 20);
         v = v * 0.86 + (R.art.f() - 0.5) * 13;
         const y = tear - 26 + slope * (x / W - 0.5) + v;
         hi += `${hi ? 'L' : 'M'}${x} ${n(y - 12 - R.art.f() * 9)}`;

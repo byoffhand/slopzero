@@ -59,6 +59,16 @@ for (const s in SZ.styles) {
   });
 }
 
+/* a code means the same graphics on every size of sheet */
+for (const s of SZ.current())
+  for (const c of ['A2BC', 'D3EF', 'G4HJ', 'K5LM', 'N6PQ', 'R7ST', 'V8WX', 'Y9ZA'])
+    for (const z of ['square', 'story', 'letter'])
+      assert.equal(
+        SZ.look(s, texts[1], c, z).art.key,
+        SZ.look(s, texts[1], c, 'poster').art.key,
+        `${s}-${c} changes its graphics at the size ${z}`,
+      );
+
 /* an extra that can be switched changes the poster, and survives a change to another part */
 const extra = (c) => SZ.make('thread', texts[0], c.toLowerCase());
 assert.notEqual(print(extra('KQQT-X1').svg), print(extra('KQQT-X0').svg));
