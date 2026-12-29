@@ -140,7 +140,7 @@
   const wall = {
     swap: [
       'cutout',
-      '7SN6',
+      '3QTV',
       words(
         'Plant Swap',
         'My fern deserves better',
@@ -152,7 +152,7 @@
     ],
     stomp: [
       'folk',
-      '789K',
+      'ZMDH-CS5F',
       words(
         'Stomp, Clap, Hey!',
         'A sad hayride with hipsters',
@@ -164,7 +164,7 @@
     ],
     keytar: [
       'incline',
-      'PPWG',
+      'FASV-CCYH',
       words(
         'Keytar Solo',
         'Nobody asked for this',
@@ -176,7 +176,7 @@
     ],
     book: [
       'glow',
-      'L76R',
+      '285B-CRQC',
       words(
         'Book Club',
         'Nobody finished it',
@@ -188,7 +188,7 @@
     ],
     yacht: [
       'archway',
-      'H4VD',
+      'TYDL-CUD3',
       words(
         'Yacht Rock',
         'aboard the Sloop John B',
@@ -199,8 +199,8 @@
       ),
     ],
     shoe: [
-      'headliner',
-      'RF3C',
+      'cutout',
+      'LQXM',
       words(
         'Shoegaze',
         'Eye contact is optional',
@@ -212,7 +212,7 @@
     ],
     jam: [
       'sunrise',
-      'YVMK',
+      'BDTA-CEB4',
       words(
         'One Long Jam',
         'Two sets, three songs',
@@ -224,7 +224,7 @@
     ],
     nap: [
       'sunrise',
-      '2EQU',
+      'BK8C-CR5B',
       words(
         'Disco Nap',
         'Lie down at 8, dance at 11',
@@ -234,10 +234,10 @@
         'music',
       ),
     ],
-    yard: ['slap', 'KKBR', null],
+    yard: ['slap', 'RY7L', null],
     jungle: [
       'overprint',
-      'NQQY',
+      'Q4EK-CM8A',
       words(
         'Junglist Massive',
         'West Staines chapter',
@@ -248,8 +248,8 @@
       ),
     ],
     emo: [
-      'cutout',
-      'SEWU',
+      'headliner',
+      'QSJ9',
       words(
         'Emo Night',
         'It was never a phase',
