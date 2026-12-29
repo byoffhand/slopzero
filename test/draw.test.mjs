@@ -59,6 +59,24 @@ for (const s in SZ.styles) {
   });
 }
 
+/* a code means the same graphics on every size of sheet */
+for (const s of SZ.current())
+  for (const c of ['A2BC', 'D3EF', 'G4HJ', 'K5LM', 'N6PQ', 'R7ST', 'V8WX', 'Y9ZA'])
+    for (const z of ['square', 'story', 'letter']) {
+      const a = SZ.look(s, texts[1], c, 'poster'),
+        b = SZ.look(s, texts[1], c, z);
+      assert.equal(b.art.key, a.art.key, `${s}-${c} changes its graphics at the size ${z}`);
+      assert.equal(b.face, a.face, `${s}-${c} changes its typeface at the size ${z}`);
+    }
+
+/* another layout keeps the drawing */
+for (const s of ['cutout', 'headliner'])
+  for (const c of SZ.good[s].slice(0, 6)) {
+    const now = SZ.look(s, texts[0], c, 'letter');
+    for (const v of SZ.others('layout', s, texts[0], c, 'letter', null, 5))
+      assert.equal(v.art.name, now.art.name, `${s}-${c} loses its drawing in another layout`);
+  }
+
 /* an extra that can be switched changes the poster, and survives a change to another part */
 const extra = (c) => SZ.make('thread', texts[0], c.toLowerCase());
 assert.notEqual(print(extra('KQQT-X1').svg), print(extra('KQQT-X0').svg));

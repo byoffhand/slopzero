@@ -620,11 +620,15 @@
         return b;
       },
       use = (q) => () => change({ s: q.s, c: q.c });
+    const z = SZ.sizes[state.size];
     const poster = (q, name) =>
       make(
         'button',
         { type: 'button', className: 'card', onclick: use(q) },
-        thumb('span', () => svg({ ...q, t: state.on.t })),
+        /* drawn at the size in use, so it is exactly what its name says and what choosing it gives */
+        thumb('span', () => svg({ ...q, t: state.on.t }, null, state.size), {
+          style: `aspect-ratio: ${z.w} / ${z.h}`,
+        }),
         name,
       );
     let body;
@@ -810,6 +814,10 @@
               remember();
               state.size = id;
               paint();
+              if (open) {
+                open.list = null;
+                drawDesign();
+              }
               refresh();
               drawOutput();
               $(`size-${id}`).focus();

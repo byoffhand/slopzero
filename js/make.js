@@ -36,6 +36,11 @@
 
   /* code -> independent streams, so one part can change while the rest stays (js/parts.js) */
   SZ.make = function (style, data, seed, size, mine) {
+    /* a style that tries several typefaces for the best fit settles it on the poster, so other sizes keep the same one */
+    const face =
+      SZ.styles[style].fits && size && size !== 'poster'
+        ? SZ.make(style, data, seed, 'poster', mine).cast.face
+        : '';
     SZ.spelled = [];
     const z = SZ.sizes[size || 'poster'];
     SZ.W = z.w;
@@ -57,7 +62,7 @@
     };
     const st = SZ.styles[style],
       family = SZ.family(style),
-      cast = SZ.cast(seed, family),
+      cast = SZ.cast(seed, family, face),
       s = (k) => cast.stream('colour', k),
       R = {
         type: cast.stream('type'),

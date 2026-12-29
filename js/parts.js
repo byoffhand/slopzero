@@ -58,9 +58,10 @@
 
   /* What a style draws from. Each part has its own seed, which is the code's base until that part is changed.
      A stream is `free` once its part has been changed, and may then use choices that no plain code reaches. */
-  SZ.cast = function (code, style) {
-    const o = split(code),
-      c = { base: o.base, wish: o.type, option: o.option, faces: [], face: '', notes: {}, trail: [] },
+  SZ.cast = function (code, style, face) {
+    const o = split(code);
+    o.type = o.type || face || null;
+    const c = { base: o.base, wish: o.type, option: o.option, faces: [], face: '', notes: {}, trail: [] },
       seed = (part) => (o[part] && part !== 'type' ? o[part] : o.base);
     /* the first typeface a style picks is the headline's: that is the one people can choose */
     const choose = (l, got) => {
@@ -129,8 +130,23 @@
     return (SZ.now = c);
   };
 
+  /* what a poster's graphics would be called, without drawing the rest of it */
+  let peeking = false;
+  const peek = (style, data, code, size, mine) => {
+    peeking = true;
+    try {
+      SZ.make(style, data, code.toLowerCase(), size, mine);
+    } catch (e) {
+      if (!('peeked' in e)) throw e;
+      return e.peeked;
+    } finally {
+      peeking = false;
+    }
+  };
+
   /* A style says what a part turned out as: in words for the page, and with a key if the words alone don't tell two versions apart */
   SZ.note = (part, name, key) => {
+    if (peeking && part === 'art') throw { peeked: name };
     SZ.now.notes[part] = { name, key: key === undefined ? name : String(key), sure: key !== undefined };
   };
 
@@ -218,19 +234,14 @@
         v = SZ.look(style, data, join({ ...next, type: now.face }).toUpperCase(), size, mine);
       if (v.face !== now.face && i < most * 5) continue;
       if (part !== 'art' && v.art.name !== now.art.name && !out.some((q) => same(part, v, q)))
-        for (let j = 0; j < 14; j++) {
-          const w = SZ.look(
-            style,
-            data,
-            join({
-              ...split(v.code),
-              art: Array.from({ length: 3 }, () => letters[Math.floor(f() * 32)]).join(''),
-            }).toUpperCase(),
-            size,
-            mine,
-          );
-          if (w.art.name === now.art.name) {
-            v = w;
+        /* the drawing follows the poster to its new layout or colours, wherever they can take it */
+        for (let j = 0; j < 150; j++) {
+          const w = join({
+            ...split(v.code),
+            art: Array.from({ length: 3 }, () => letters[Math.floor(f() * 32)]).join(''),
+          }).toUpperCase();
+          if (peek(style, data, w, size, mine) === now.art.name) {
+            v = SZ.look(style, data, w, size, mine);
             break;
           }
         }

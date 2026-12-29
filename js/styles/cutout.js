@@ -116,20 +116,26 @@
               tile[kinds[q++ % kinds.length]](i * s, j * s, s, c.pal[over === undefined ? 0 : over]),
             );
         }
-      const kind = drawing(R, [
-          'pluck',
-          'turned',
-          'gather',
-          'swell',
-          'stack',
-          'sway',
-          'fruit',
-          'tide',
-          'summit',
-          'bunch',
-          'wings',
-        ]),
+      const kind = drawing(
+          R,
+          [
+            'pluck',
+            'turned',
+            'gather',
+            'swell',
+            'stack',
+            'sway',
+            'fruit',
+            'tide',
+            'summit',
+            'bunch',
+            'wings',
+          ],
+          ['simmer', 'door'],
+        ),
         [k, rot] = {
+          simmer: [0.82, 8],
+          door: [0.9, 4],
           pluck: [0.92, -16],
           turned: [0.93, -7],
           gather: [0.88, 12],
@@ -167,7 +173,10 @@
         slope = R.layout.r(34, 62) * (R.layout.chance(0.5) ? 1 : -1);
       let hi = '',
         lo = '';
-      for (let x = -20, v = 0; x <= W + 20; x += 9) {
+      /* the same number of picks on every size of sheet, so the drawing chosen after them is always the same one */
+      const step = W / 100;
+      for (let i = 0, v = 0; i < 105; i++) {
+        const x = n(i * step - 20);
         v = v * 0.86 + (R.art.f() - 0.5) * 13;
         const y = tear - 26 + slope * (x / W - 0.5) + v;
         hi += `${hi ? 'L' : 'M'}${x} ${n(y - 12 - R.art.f() * 9)}`;
@@ -175,20 +184,26 @@
       }
       const side = R.layout.chance(0.5),
         r = W * R.layout.r(0.18, 0.25),
-        kind = drawing(R, [
-          'door',
-          'stack',
-          'turned',
-          'gather',
-          'swell',
-          'simmer',
-          'fruit',
-          'tide',
-          'summit',
-          'bunch',
-          'wings',
-        ]),
+        kind = drawing(
+          R,
+          [
+            'door',
+            'stack',
+            'turned',
+            'gather',
+            'swell',
+            'simmer',
+            'fruit',
+            'tide',
+            'summit',
+            'bunch',
+            'wings',
+          ],
+          ['pluck', 'sway'],
+        ),
         [k, dy] = {
+          pluck: [0.98, 0.56],
+          sway: [0.94, 0.56],
           door: [1.02, 0.56],
           stack: [0.98, 0.56],
           turned: [1.02, 0.56],
@@ -256,20 +271,14 @@
     g +=
       tile[kinds[0]](side ? 44 : W - 44 - s1, foot - s1 - ah * 0.08, s1, rest[0] || c.ink) +
       tile[kinds[1]](side ? W - 44 - s2 : 44, a0 + ah * 0.12, s2, rest[1] || rest[0] || c.ink);
-    const kind = drawing(R, [
-        'simmer',
-        'sway',
-        'swell',
-        'gather',
-        'turned',
-        'stack',
-        'fruit',
-        'tide',
-        'summit',
-        'bunch',
-        'wings',
-      ]),
+    const kind = drawing(
+        R,
+        ['simmer', 'sway', 'swell', 'gather', 'turned', 'stack', 'fruit', 'tide', 'summit', 'bunch', 'wings'],
+        ['pluck', 'door'],
+      ),
       k = {
+        pluck: 0.9,
+        door: 0.88,
         simmer: 0.82,
         sway: 0.88,
         swell: 0.82,
