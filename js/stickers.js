@@ -889,7 +889,122 @@
     );
   };
   /* the size a drawing gets, so tall and wide ones carry the same weight */
-  const even = (k, tall, wide) => Math.min(1, tall / things[k][1], wide / things[k][0]);
+  /* the true edges of a drawing, read from its outlines: left, top, right, bottom */
+  const edges = {};
+  const box = (k) => {
+    if (edges[k]) return edges[k];
+    const e = [1e9, 1e9, -1e9, -1e9],
+      see = (x, y) => {
+        e[0] = Math.min(e[0], x);
+        e[1] = Math.min(e[1], y);
+        e[2] = Math.max(e[2], x);
+        e[3] = Math.max(e[3], y);
+      };
+    for (const [d] of things[k][2]({
+      a: WHITE,
+      b: WHITE,
+      c: WHITE,
+      d: WHITE,
+      g: WHITE,
+      t: WHITE,
+      ink: WHITE,
+    })) {
+      let x = 0,
+        y = 0,
+        sx = 0,
+        sy = 0,
+        /* the last curve's handle, for the short forms of curves */
+        hx = 0,
+        hy = 0;
+      for (const [, cmd, rest] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+        const q = (rest.match(/-?(?:\d*\.\d+|\d+)/g) || []).map(Number),
+          up = cmd.toUpperCase(),
+          size = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }[up];
+        if (up === 'Z') [x, y] = [sx, sy];
+        for (let i = 0; size && i + size <= q.length; i += size) {
+          const v = q.slice(i, i + size),
+            ox = cmd === up ? 0 : x,
+            oy = cmd === up ? 0 : y,
+            [px, py] = [x, y];
+          if (up === 'H') x = v[0] + ox;
+          else if (up === 'V') y = v[0] + oy;
+          else [x, y] = [v[size - 2] + ox, v[size - 1] + oy];
+          if (up === 'M' && !i) [sx, sy] = [x, y];
+          if (up === 'A') {
+            /* find the middle, then walk round it. An oval is a circle with its height stretched */
+            const oval = v[1] / v[0] || 1,
+              w = x - px,
+              h = (y - py) / oval,
+              l = Math.hypot(w, h) || 1,
+              r = Math.max(v[0], l / 2),
+              off = Math.sqrt(r * r - (l * l) / 4) * (!!v[3] === !!v[4] ? 1 : -1),
+              mx = w / 2 + (off * h) / l,
+              my = h / 2 - (off * w) / l,
+              from = Math.atan2(-my, -mx);
+            let turn = Math.atan2(h - my, w - mx) - from;
+            if (v[4] && turn < 0) turn += 2 * Math.PI;
+            if (!v[4] && turn > 0) turn -= 2 * Math.PI;
+            for (let t = 0; t <= 1; t += 0.1)
+              see(px + mx + r * Math.cos(from + turn * t), py + (my + r * Math.sin(from + turn * t)) * oval);
+          } else if ('CSQT'.includes(up)) {
+            const a = up === 'C' || up === 'Q' ? [v[0] + ox, v[1] + oy] : [2 * px - hx, 2 * py - hy],
+              b = up === 'C' ? [v[2] + ox, v[3] + oy] : up === 'S' ? [v[0] + ox, v[1] + oy] : a;
+            for (let t = 0; t <= 1; t += 0.1) {
+              const u = 1 - t,
+                at = (p, m, w, z) =>
+                  'CS'.includes(up)
+                    ? u * u * u * p + 3 * u * u * t * m + 3 * u * t * t * w + t * t * t * z
+                    : u * u * p + 2 * u * t * m + t * t * z;
+              see(at(px, a[0], b[0], x), at(py, a[1], b[1], y));
+            }
+            [hx, hy] = b;
+          } else see(x, y);
+          if (!'CSQT'.includes(up)) [hx, hy] = [x, y];
+        }
+      }
+    }
+    return (edges[k] = e);
+  };
+  /* the scale that gives every drawing about the same presence, whether it is long and thin or short and wide */
+  const even = (k, tall, wide) => {
+    const [a, b, c, e] = box(k),
+      w = c - a,
+      h = e - b;
+    return Math.min(1.3, tall / h, wide / w, Math.sqrt((tall * wide * 0.6) / (w * h)));
+  };
+  /* drawings in a line across the sheet: the same air between each and its neighbour, and as much again at both ends.
+     Each is [drawing, scale, turn]; the answer is where each one stands, and all shrink together if the line is too long */
+  const spread = (list, x1, x2, air, ends = 0.7) => {
+    const wide = ([k, s, turn]) => {
+        const [a, b, c, e] = box(k),
+          r = (Math.abs(turn) * Math.PI) / 180;
+        return ((c - a) * Math.cos(r) + (e - b) * Math.sin(r)) * s;
+      },
+      all = list.reduce((v, q) => v + wide(q), 0),
+      parts = list.length - 1 + 2 * ends,
+      fit = Math.min(1, (x2 - x1 - air * parts) / all),
+      gap = (x2 - x1 - all * fit) / parts;
+    let x = x1 + gap * ends;
+    return list.map(([k, s, turn]) => {
+      const w = wide([k, s, turn]) * fit,
+        [a, b, c, e] = box(k),
+        z = s * fit,
+        r = (turn * Math.PI) / 180,
+        mx = ((a + c) / 2) * z,
+        my = ((b + e) / 2) * z,
+        /* a drawing turns about its foot, so its middle swings to one side */
+        at = {
+          k,
+          s: z,
+          turn,
+          x: x + w / 2 - (mx * Math.cos(r) - my * Math.sin(r)),
+          mid: x + w / 2,
+          h: (e - b) * z,
+        };
+      x += w + gap;
+      return at;
+    });
+  };
 
   /* solid marks on a round badge */
   const marks = {
@@ -1107,6 +1222,8 @@
     wrap,
     rows,
     even,
+    box,
+    spread,
     sticker,
     setup,
     fitted,

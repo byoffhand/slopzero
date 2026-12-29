@@ -423,7 +423,7 @@
       wall(y + h * 0.8, 8, [0.24, 0.32, 0.27], c.mid, 0.9);
     const f = (t) => y + h * (0.9 - 0.05 * Math.sin(Math.PI * t));
     g += layer(f, c.dark);
-    const trunk = (t, k, s) => {
+    const trunk = (t, k, boughs) => {
       const X = at(t),
         a = w * 0.026 * k;
       return (
@@ -431,15 +431,27 @@
           `M${n(X - a)} ${n(y - 5)}H${n(X + a)}L${n(X + a * 1.15)} ${n(y + h * 0.78)}Q${n(X + a * 1.3)} ${n(y + h * 0.9)} ${n(X + a * 2.6)} ${n(y + h + 4)}H${n(X - a * 2.6)}Q${n(X - a * 1.3)} ${n(y + h * 0.9)} ${n(X - a * 1.15)} ${n(y + h * 0.78)}Z`,
           c.dark,
         ) +
-        S(
-          `M${n(X)} ${n(y + h * 0.26)}Q${n(X + s * w * 0.05)} ${n(y + h * 0.24)} ${n(X + s * w * 0.085)} ${n(y + h * 0.13)}`,
-          c.dark,
-          a * 0.8,
-          RD,
-        )
+        /* each bough: how far down it leaves the trunk, how far out and up it reaches, how thick it is */
+        boughs
+          .map(([v, out, rise, thick]) =>
+            S(
+              `M${n(X)} ${n(y + h * v)}Q${n(X + w * out * 0.6)} ${n(y + h * (v - 0.02))} ${n(X + w * out)} ${n(y + h * (v - rise))}`,
+              c.dark,
+              a * thick,
+              RD,
+            ),
+          )
+          .join('')
       );
     };
-    g += trunk(0.05, 1.15, 1) + trunk(0.165, 0.75, 1) + trunk(0.95, 1.15, -1) + trunk(0.845, 0.7, -1);
+    g +=
+      trunk(0.05, 1.15, []) +
+      trunk(0.165, 0.75, [
+        [0.2, 0.11, 0.12, 0.8],
+        [0.4, -0.055, 0.09, 0.6],
+      ]) +
+      trunk(0.95, 1.15, []) +
+      trunk(0.845, 0.7, [[0.31, -0.085, 0.11, 0.85]]);
     return (
       g +
       G(

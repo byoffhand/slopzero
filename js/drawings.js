@@ -109,26 +109,16 @@
           [rr(-20, -258, 40, 34, 10), c.b],
         ],
       ],
-      strawberries: [
+      strawberry: [
+        150,
         190,
-        170,
         () => [
           [
-            'M-40 -136C-90 -146 -104 -96 -84 -58C-72 -34 -54 -18 -40 -12C-26 -18 -8 -34 4 -58C24 -96 10 -146 -40 -136Z',
+            'M0 -148C-62 -162 -84 -104 -62 -58C-46 -28 -22 -10 0 -4C22 -10 46 -28 62 -58C84 -104 62 -162 0 -148Z',
             RED,
           ],
-          [
-            'M46 -112C2 -120 -8 -78 8 -46C18 -24 34 -10 46 -4C58 -10 74 -24 84 -46C100 -78 90 -120 46 -112Z',
-            '#e8483b',
-          ],
-          ['M-40 -124L-78 -132L-56 -146L-58 -166L-40 -152L-22 -166L-24 -146L-2 -132Z', LEAF],
-          ['M46 -102L14 -108L32 -120L30 -138L46 -126L62 -138L60 -120L78 -108Z', LEAF],
-          [
-            'M-62 -100v7M-40 -92v7M-18 -100v7M-52 -66v7M-28 -66v7M28 -76v7M46 -68v7M64 -76v7M38 -44v7M54 -44v7',
-            0,
-            5,
-            '#ffe08a',
-          ],
+          ['M0 -132L-52 -138L-26 -158L-32 -186L0 -168L32 -186L26 -158L52 -138Z', LEAF],
+          ['M-40 -108v8M0 -102v8M40 -108v8M-22 -74v8M22 -74v8M0 -44v8', 0, 5, '#ffe08a'],
         ],
       ],
       watermelon: [
@@ -902,7 +892,7 @@
     ],
     baking: [
       ['cake', 'pie', 'apron', 'jar'],
-      ['doughnut', 'bun', 'croissant', 'strawberries', 'pie'],
+      ['doughnut', 'bun', 'croissant', 'strawberry', 'pie'],
     ],
     kitchen: [
       ['pan', 'apron', 'pot', 'pepper', 'tongs'],
@@ -934,7 +924,7 @@
     ],
     garden: [
       ['fern', 'sun', 'spray', 'tree', 'rake'],
-      ['flower', 'strawberries', 'gloves', 'mushroom', 'lemon'],
+      ['flower', 'strawberry', 'gloves', 'mushroom', 'lemon'],
     ],
     meeting: [
       ['hand', 'table', 'megaphone', 'ballot'],
@@ -1008,7 +998,7 @@
     ['wine', /\bwine\b/i],
     ['pint', /\b(?:beers?|pub|brewery|taproom)\b/i],
     ['cocktail', /\bcocktails?\b/i],
-    ['strawberries', /\b(?:strawberr\w+|berr(?:y|ies))\b/i],
+    ['strawberry', /\b(?:strawberr\w+|berr(?:y|ies))\b/i],
     ['watermelon', /\bwatermelon\b/i],
     ['lemon', /\blemon\w*\b/i],
     ['pumpkin', /\b(?:pumpkins?|hallowe'?en)\b/i],

@@ -23,7 +23,9 @@
         top = y + (h - rows * cell) / 2,
         s = cell / 2,
         round = R.art.chance(0.75),
-        fills = [...new Set([c.a, c.b, c.d])],
+        /* a tile is never the colour of its own shadow */
+        bright = [...new Set([c.a, c.b, c.d])].filter((q) => C.contrast(q, c.k) >= 1.6),
+        fills = bright.length ? bright : [C.mix(c.bg, c.k, 0.45)],
         k = s * 0.5 * (1 - Math.SQRT1_2),
         m = s * 0.5 * (1 + Math.SQRT1_2);
       let g = '';

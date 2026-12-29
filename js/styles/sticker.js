@@ -19,6 +19,8 @@
     wrap,
     rows,
     even,
+    box,
+    spread,
     sticker,
     setup,
     fitted,
@@ -48,7 +50,6 @@
           para,
           pills,
           label,
-          keep,
           sheet,
           set: { back, front },
         } = q,
@@ -88,14 +89,14 @@
           fine
             .map((s, i) => line(s, F, 28, x, H - 52 - (fine.length - 1 - i) * 38, anchor, on(c.a), W - 2 * M))
             .join('');
-      const trio = (k, top, xs, sizes, turns) =>
-        back
-          .map((o, i) => {
-            const z = k * sizes[i] * even(o, 250, 215),
-              x = keep(o, xs[i] * W, z);
-            return sticker(o, c, x, top(x), z, turns[i]);
-          })
-          .join('');
+      const tallest = (o) => box(o)[3] - box(o)[1];
+      const trio = (k, sizes, turns, x1 = 0, x2 = W) =>
+        spread(
+          back.map((o, i) => [o, k * sizes[i] * even(o, 250, 215), turns[i]]),
+          x1,
+          x2,
+          30,
+        );
 
       if (layout === 'horizon')
         return sheet(
@@ -128,7 +129,7 @@
                 ...back.map(
                   (o, i) =>
                     (at([0.2, 0.52, 0.82][i] * W, hy, 46) - y - 6) /
-                    ([0.92, 1.18, 0.96][i] * even(o, 250, 215) * things[o][1] + 14),
+                    ([0.96, 1.16, 0.96][i] * even(o, 250, 215) * tallest(o) + 14),
                 ),
               );
             return {
@@ -136,24 +137,21 @@
               draw: (k) => {
                 const show = k > LEAST;
                 let o = g;
-                if (show)
-                  o += trio(k, (x) => at(x, hy, 46) + 26, [0.2, 0.52, 0.82], [0.92, 1.18, 0.96], [-6, 3, 7]);
+                const row = show ? trio(k, [0.96, 1.16, 0.96], [-6, 2, 6]) : [];
+                for (const q of row) o += sticker(q.k, c, q.x, at(q.mid, hy, 46) + 26, q.s, q.turn);
                 o += land(hy, 46);
-                if (show)
-                  [
-                    [0.37, 84, 6],
-                    [0.71, 104, -7],
-                  ].forEach(([x, dy, r], i) => {
-                    const z = k * 0.88 * even(front[i], 200, 230);
-                    o += sticker(
-                      front[i],
-                      c,
-                      keep(front[i], x * W, z),
-                      at(x * W, hy, 46) + dy * Math.max(1, k * 0.8),
-                      z,
-                      r,
-                    );
-                  });
+                /* clear of the small print at the foot */
+                const floor = H - (fine.length ? 98 + (fine.length - 1) * 38 : 24);
+                /* two smaller drawings lie on the hill, each in front of a gap in the row behind */
+                row.slice(1).forEach((q, i) => {
+                  const o2 = front[i],
+                    z = k * 0.74 * even(o2, 200, 215),
+                    turn = i ? -6 : 6,
+                    was = row[i],
+                    x = (was.mid + q.mid) / 2,
+                    [one] = spread([[o2, z, turn]], x - W, x + W, 0);
+                  o += sticker(o2, c, one.x, Math.min(at(x, hy, 46) + 40 + one.h * 0.62, floor), one.s, turn);
+                });
                 return o + small(W / 2, 'm');
               },
             };
@@ -189,20 +187,25 @@
               draw: (room) => {
                 const show = room > LEAST;
                 let o = g;
-                if (show) {
-                  const z = k * 0.6 * even(back[2], 262, 262),
-                    x = keep(back[2], W * 0.17, z);
-                  o += sticker(back[2], c, x, at(x, hy, 40) + 30, z, -7);
-                }
+                /* the big one in the middle, with a small one on each side, half its size */
+                const [l, m, r] = show
+                  ? spread(
+                      [
+                        [back[2], k * 0.62 * even(back[2], 228, 228), -7],
+                        [big, k * 1.15 * even(big, 228, 300), 4],
+                        [front[0], k * 0.62 * even(front[0], 228, 228), 7],
+                      ],
+                      0,
+                      W,
+                      26,
+                    )
+                  : [];
+                if (show) o += sticker(l.k, c, l.x, at(l.mid, hy, 40) + 26, l.s, l.turn);
                 o += land(hy, 40);
-                if (show) {
-                  const z = k * 0.55 * even(front[0], 220, 230),
-                    x = keep(front[0], W * 0.86, z),
-                    zb = Math.min(k * 1.15 * even(big, 228, 330), (W * 0.62) / things[big][0]);
+                if (show)
                   o +=
-                    sticker(big, c, W * 0.55, hy + 52, zb, 5) +
-                    sticker(front[0], c, x, at(x, hy, 40) + 62, z, -6);
-                }
+                    sticker(m.k, c, m.x, hy + 52, m.s, m.turn) +
+                    sticker(r.k, c, r.x, at(r.mid, hy, 40) + 44, r.s, r.turn);
                 return o + G(`translate(0 ${n(H - pl.y2 - foot)})`, pl.svg) + small(M, 'l');
               },
             };
@@ -324,7 +327,10 @@
                     ci(W / 2, cy + 20, Math.min(W * 0.4, (cy + 60) * 0.72)),
                     c.t,
                     `stroke="${WHITE}" stroke-width="11"`,
-                  ) + trio(k, () => cy + 34, [0.21, 0.52, 0.81], [1, 1.12, 1], [-8, 3, 8]);
+                  ) +
+                  trio(k, [1, 1.1, 1], [-8, 2, 8], 20, W - 20)
+                    .map((q) => sticker(q.k, c, q.x, cy + 34, q.s, q.turn))
+                    .join('');
               o += ticket(11, ink) + ticket(0, WHITE) + G(`translate(0 ${n(cy + 46)})`, g);
               if (!more) return o;
               const [tw, th] = things[front[0]],
