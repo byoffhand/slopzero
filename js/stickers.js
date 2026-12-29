@@ -787,7 +787,6 @@
       reel: 'film reel',
       rack: 'clothes',
       tag: 'price tag',
-      hand: 'raised hand',
       ballot: 'ballot box',
       lamp: 'lamp',
     },

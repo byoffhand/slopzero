@@ -329,7 +329,19 @@
                     `stroke="${WHITE}" stroke-width="11"`,
                   ) +
                   trio(k, [1, 1.1, 1], [-8, 2, 8], 20, W - 20)
-                    .map((q) => sticker(q.k, c, q.x, cy + 34, q.s, q.turn))
+                    .map((q) => {
+                      const [a, , b] = box(q.k),
+                        lift = ((b - a) / 2) * q.s * Math.sin((Math.abs(q.turn) * Math.PI) / 180);
+                      /* the card hides about a tenth of each, and never so little that a corner shows under it */
+                      return sticker(
+                        q.k,
+                        c,
+                        q.x,
+                        cy + Math.min(34, Math.max(lift + 10, q.h * 0.1)),
+                        q.s,
+                        q.turn,
+                      );
+                    })
                     .join('');
               o += ticket(11, ink) + ticket(0, WHITE) + G(`translate(0 ${n(cy + 46)})`, g);
               if (!more) return o;
