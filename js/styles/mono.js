@@ -220,7 +220,7 @@
         };
       box.h = H - top - (q.h2 ? q.h2 + gap : 0) - box.y - (first ? q.h1 + gap : 0);
       const titleY = first ? box.y + box.h + gap : top;
-      /* one ink, unless colours were shuffled or chosen: then the picture may take a second, printed a little out of line */
+      /* one ink, unless colours were shuffled or chosen: then the picture may take a second, on a plate that sits a little out of line */
       const spare = own
           ? own.splash
           : SZ.tones.now
@@ -231,11 +231,10 @@
           (R.colour.free && !SZ.tones.now && R.colour.chance(0.6)
             ? C.on(bg, [R.colour.pick(['#e8432e', '#f0a81c', '#ff5fa2', '#2f9e74', '#2f7fd6'])], 1.5)
             : null);
-      let g = screens[screen](
-        views[view](R, box.h / box.w),
-        splash ? { ...box, x: box.x + (layout === 'wide' ? 0 : 5), y: box.y + 4 } : box,
-        splash || ink,
-      );
+      const dark = views[view](R, box.h / box.w),
+        /* the splash has a plate of its own: the picture, less the labels */
+        gaps = [];
+      let g = '';
 
       /* the labels: each line on a strip of ink, a little crooked, sharing one size */
       if (said.length) {
@@ -262,12 +261,15 @@
               ? 0
               : R.art.r(1.2, 3.4) * (i % 2 ? 1 : -1) * (l.rows.length === 3 && i === 1 ? 0.1 : 1),
             slide = mid ? R.art.r(-0.03, 0.03) * W : 0;
-          let one = '';
+          let one = '',
+            gap = '';
           r.items.forEach((t, j) => {
             const w = t.w + 2 * pad * s,
               x0 = mid ? W / 2 - w / 2 + slide : box.x + W * 0.05,
               y0 = y + j * s * 1.42;
-            one += B(x0, y0, w, s * 1.42 + (j < r.items.length - 1 ? 0.6 : 0), ink);
+            const strip = (c) => B(x0, y0, w, s * 1.42 + (j < r.items.length - 1 ? 0.6 : 0), c);
+            one += strip(ink);
+            gap += strip(bg);
             one += SZ.text(t.cmds.str, {
               font: bold,
               size: s,
@@ -276,10 +278,24 @@
               fill: bg,
             }).svg;
           });
-          g += `<g transform="rotate(${n(turn)} ${n(mid ? W / 2 : box.x + W * 0.3)} ${n(y + h / 2)})">${one}</g>`;
+          const tilt = `rotate(${n(turn)} ${n(mid ? W / 2 : box.x + W * 0.3)} ${n(y + h / 2)})`;
+          g += G(tilt, one);
+          gaps.push(G(tilt, gap));
           y += h + s * 0.55;
         });
       }
+      if (splash) {
+        /* the darkest parts of the picture print in the ink, so there is something for the splash to miss */
+        const mm = W / 216,
+          deep = (u, v) => (dark(u, v) - 0.68) * 2.4,
+          plate = screens[screen](dark, box, splash) + gaps.join('');
+        g =
+          /* the headline shows only the faintest edge of it */
+          G(`translate(${n(0.5 * mm)} ${n(0.36 * mm)})`, at(titleY, q.t.svg.split(ink).join(splash))) +
+          G(`translate(${n(0.75 * mm)} ${n(0.55 * mm)}) rotate(0.12 ${n(W / 2)} ${n(H / 2)})`, plate) +
+          screens[screen](deep, box, ink) +
+          g;
+      } else g = screens[screen](dark, box, ink) + g;
       g += at(titleY, q.high + (worn ? wear(R, q.t, bg) : '')) + at(H - top - q.h2, q.low);
       if (layout === 'corners') {
         const e = edge * 0.72,

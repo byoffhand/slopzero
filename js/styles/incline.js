@@ -65,10 +65,24 @@
         all.find((c) => C.contrast(c, edge) > 1.9 && C.contrast(c, paper) > 1.45) || C.mix(paper, edge, 0.3),
     };
   };
+  /* one flat colour in the letters: the splash if there is one, else a strong colour the stripes don't use, else the ink itself */
+  const solid = (p, bg, ink, taken) => {
+    const mine = SZ.tones.now && SZ.tones.now.length > 1 ? SZ.tones.now.map((v) => C.lab(v)) : null,
+      /* with chosen colours it is one of those, never a tint of one */
+      own = (v) => !mine || mine.some((q) => Math.hypot(...C.lab(v).map((u, i) => u - q[i])) < 0.06),
+      ok = (v) => C.contrast(v, bg) > 1.7 && C.chroma(v) > 0.05 && own(v),
+      all = [p.a, p.c, p.b].filter(ok),
+      paper = p.splash || all.find((v) => v !== taken && C.contrast(v, p.dark) > 2.4) || all[0];
+    if (!paper) return { solid: true, paper: ink, edge: ink, side: C.mix(ink, bg, 0.5) };
+    return { solid: true, paper, edge: C.on(paper, [p.dark, p.light], 2) };
+  };
   const LETTERING = ['Lined letters', 'Dotted letters', 'Fading letters'];
-  const filler = (R, shade) => {
-    const face = R.art.i(0, 2);
-    SZ.note('art', face ? LETTERING[face] : 'Plain letters');
+  const filler = (R, c) => {
+    const face = R.art.i(0, 2),
+      shade = c.shade;
+    SZ.note('art', c.solid ? 'Filled letters' : face ? LETTERING[face] : 'Plain letters');
+    c.plain = !c.solid && !face;
+    if (c.solid) return () => '';
     return (it) => {
       const b = [it.x1, it.y1, it.w, it.h],
         f = Math.min(1.15, Math.max(0.6, it.h / 190));
@@ -84,13 +98,13 @@
     };
   };
   const faced = (d, it, c, fill) => {
-    const small = it.h < 95;
+    const small = it.h < 95 || c.solid;
     return (
       P(d, c.paper) +
       (small
         ? ''
         : A.clip(d, fill(it) + S(d, c.paper, Math.min(11, it.h * 0.06), 'stroke-linejoin="miter"'))) +
-      S(d, c.edge, small ? 2.6 : 3.6, 'stroke-linejoin="round"')
+      S(d, c.side ? c.bg : c.edge, it.h < 95 ? 2.6 : 3.6, 'stroke-linejoin="round"')
     );
   };
   const incFonts = ['alfa', 'holtwood', 'ultra', 'bowlby', 'anton'];
@@ -131,14 +145,14 @@
     const L = lines(d),
       bg = p.bg,
       ink = p.ink,
-      c = relief(p, bg, ink),
+      c = p.solid ? { bg, ...solid(p, bg, ink) } : relief(p, bg, ink),
       dir = R.layout.chance(0.5) ? -1 : 1,
       k = R.layout.r(0.26, 0.34) * dir,
       tf = R.type.pick(incFonts),
       sf = R.type.pick(['league', 'barlow', 'sofia']),
       cx = W / 2,
       M = 56,
-      fill = filler(R, c.shade);
+      fill = filler(R, c);
     const t = SZ.stack(up(d.title), {
       font: tf,
       x: M,
@@ -154,7 +168,7 @@
     const deep = 14,
       sx = -dir;
     for (const it of t.items) {
-      title += sweep(it, 24 * sx, 15, c.edge) + faced(it.d, it, c, fill);
+      title += sweep(it, 24 * sx, 15, c.side || c.edge) + faced(it.d, it, c, fill);
     }
     const f = factRows(L, t.y2 + 44, {
         sf,
@@ -207,18 +221,18 @@
     const L = lines(d),
       bg = p.bg,
       ink = p.ink,
-      c = relief(p, bg, ink),
       k = R.layout.r(0.24, 0.32) * (R.layout.chance(0.7) ? -1 : 1),
       tf = R.type.pick(incFonts),
       sf = R.type.pick(['league', 'barlow', 'sofia']),
       cx = W / 2,
       M = 64,
-      acc = p.splash ? ink : C.on(bg, [p.a, p.c, p.b], 2),
+      stripe = p.splash ? ink : C.on(bg, [p.a, p.c, p.b], 2),
+      c = p.solid ? { bg, ...solid(p, bg, ink, stripe) } : relief(p, bg, ink),
       hot = p.splash ? ink : C.on(bg, [p.a, p.c, ink], SZ.clear),
-      fill = filler(R, c.shade),
+      fill = filler(R, c),
+      /* plain letters leave the splash to the stripes */
+      acc = p.splash && c.plain ? p.splash : stripe,
       dir = k < 0 ? 1 : -1;
-    /* the splash fills the letters, as if from a second pass through the press */
-    if (p.splash) Object.assign(c, { paper: p.splash, edge: C.on(p.splash, [p.dark], 1) });
     const f = factRows(L, 0, { sf, x: cx, anchor: 'm', w: W - 2 * M - 10, ink, hot }),
       fy = H - 74 - f.y,
       bot = fy - 34,
@@ -238,7 +252,7 @@
     });
     let title = '';
     for (const it of t.items) {
-      title += sweep(it, 22 * dir, 15, c.edge) + faced(it.d, it, c, fill);
+      title += sweep(it, 22 * dir, 15, c.side || c.edge) + faced(it.d, it, c, fill);
     }
     const y0 = (top + bot) / 2 - (t.y2 - kh) / 2,
       two = R.art.chance(0.5),
@@ -287,10 +301,12 @@
       ...['splashRed', 'splashGold', 'splashTeal', 'splashPink', 'splashCoal'],
     ],
     more: ['cyanotype', 'bone', 'linen', 'lemon', 'mint', 'mustard', 'lilac'],
-    make(d, R, p) {
+    make(d, R, p, cast) {
       const kind = R.layout.pick(['panel', 'sweep']);
       SZ.note('layout', { sweep: 'Stripes off the edges', panel: 'Framed panel' }[kind]);
       p.splash = !SZ.tones.now && /^splash/.test(p.name) ? p.a : null;
+      /* whether the letters are filled is its own choice, so every layout can have every kind of lettering */
+      p.solid = cast.stream('art', 'filled').chance(R.art.free ? 0.3 : p.splash ? 0.6 : 0.25);
       return layouts[kind](d, R, p);
     },
   };
