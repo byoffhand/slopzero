@@ -137,6 +137,7 @@
     fine: fine ? [fine] : [],
     topics: topic ? [topic] : [],
   });
+  /* style, code, words, and colours of its own if it has any */
   const wall = {
     swap: [
       'cutout',
@@ -233,6 +234,7 @@
         '$10',
         'music',
       ),
+      ['#16122b', '#f2b14b', '#ee6950', '#32285c', '#fbf0dc'],
     ],
     yard: ['slap', 'RY7L', null],
     jungle: [

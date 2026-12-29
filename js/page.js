@@ -273,12 +273,12 @@
           'div',
           {},
           ...col.map((k) => {
-            const [s, c, words] = w.posters[k],
-              t = thumb('button', () => SZ.make(s, words, c.toLowerCase()).svg, {
+            const [s, c, words, p] = w.posters[k],
+              t = thumb('button', () => SZ.make(s, words, c.toLowerCase(), 'poster', p).svg, {
                 type: 'button',
                 onclick: () => {
                   past = [];
-                  page.use({ s, c, w: K.words(words) });
+                  page.use({ s, c, p, w: K.words(words) });
                 },
               });
             t.setAttribute('aria-label', `Start from this poster: ${words.title}`);
