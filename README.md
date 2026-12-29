@@ -2,6 +2,10 @@
 
 AI poster designs suck. SlopZero doesn't.
 
+**[Make a poster at byoffhand.com/slopzero](https://byoffhand.com/slopzero/)**
+
+[![Four posters made with SlopZero: Plant Swap, Junglist Massive, Stomp Clap Hey, and Keytar Solo](docs/posters.jpg)](https://byoffhand.com/slopzero/)
+
 Type what's happening in your own words and get a finished poster to print or post. It's a free web page with no account, no image generator and no language model.
 
 > Bake sale this Saturday, 10 to 2, in the school gym. All money goes to the band trip.
@@ -76,6 +80,12 @@ If a style has to change that way, make a new edition and leave the old one alon
 3. Make your changes in the new file.
 
 New posters then get codes like `FOLK2-UKNF`. Codes without a number, like `FOLK-UKNF`, belong to the first edition and keep drawing the same poster. The page only offers the newest edition. Every edition shares `kit.js`, `js/make.js`, the colour sets and the artwork files, so only add to those. The tests tell you if an old poster changed.
+
+## Contributing
+
+Bug reports and ideas are welcome: [open an issue](https://github.com/byoffhand/slopzero/issues). If a poster came out wrong, include its code, the words you typed and the size.
+
+Please open an issue before you write any code. Most changes to a style also change posters people already have, so it's worth agreeing on the plan first.
 
 ## Licence
 
