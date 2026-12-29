@@ -152,6 +152,35 @@
     party: ['camp', 'tropics', 'desert'],
     sport: ['lake', 'canyon', 'forest'],
   };
+  /* the headline fills the measure without its letters being pulled wide: a short one in a wide face
+     first gets a little more height, then more air between its letters, and only then stops short of the edges */
+  const headline = (d, tf, M, maxH) => {
+    /* a narrow face can widen a good deal and still look drawn that way; a wide one can't */
+    const most = tf === 'sofia' ? 1.5 : 1.08;
+    let t, k;
+    for (const [tall, track] of [
+      [1, 0.02],
+      [1.1, 0.02],
+      [1.18, 0.02],
+      [1.18, 0.045],
+      [1.18, 0.07],
+    ]) {
+      t = SZ.stack(up(d.title), {
+        font: tf,
+        x: M,
+        y: 0,
+        width: W - 2 * M,
+        maxH: maxH * tall,
+        maxLines: 3,
+        gap: 26,
+        track,
+        ratio: 1.55,
+      });
+      k = (W - 2 * M) / (t.x2 - t.x1);
+      if (k < most) break;
+    }
+    return { t, k: Math.min(k, most + 0.02) };
+  };
   const scene = (d, R, open) => {
     const list = Object.keys(suits).concat(...d.topics.map((t) => leans[t] || []).map((l) => [...l, ...l])),
       k = R.art.pick(views(list));
@@ -228,25 +257,13 @@
       y = k.y2 + 24;
     }
     const rise = 46,
-      t = SZ.stack(up(d.title), {
-        font: tf,
-        x: M,
-        y: 0,
-        width: W - 2 * M,
-        maxH: 310 * Y,
-        maxLines: 3,
-        gap: 26,
-        track: 0.02,
-        ratio: 1.55,
-      });
+      { t, k } = headline(d, tf, M, 310 * Y);
     SZ.note('layout', 'Picture in a window', 'window');
-    const x0 = t.x1,
-      ww = t.x2 - t.x1,
-      k = (W - 2 * M) / ww,
+    const mid = (t.x1 + t.x2) / 2,
       th = t.y2;
     /* top edge flat, bottom edge follows the arch */
     const bend = (x, yy) => {
-      const X = M + (x - x0) * k,
+      const X = W / 2 + (x - mid) * k,
         u = (X - W / 2) / (W / 2 - M);
       return [X, y + yy + rise * u * u];
     };
@@ -367,24 +384,14 @@
       g += k.svg;
       y = k.y2 + 24;
     }
-    const t = SZ.stack(up(d.title), {
-        font: tf,
-        x: M,
-        y: 0,
-        width: W - 2 * M,
-        maxH: 330 * Y,
-        maxLines: 3,
-        gap: 26,
-        track: 0.02,
-        ratio: 1.55,
-      }),
-      k = (W - 2 * M) / (t.x2 - t.x1),
+    const { t, k } = headline(d, tf, M, 330 * Y),
+      mid = (t.x1 + t.x2) / 2,
       th = t.y2,
       /* a gentle curve: no letter grows by more than a fifth */
       rise = 40,
       U = (x) => (x - W / 2) / (W / 2 - M);
     const bend = (x, yy) => {
-      const X = M + (x - t.x1) * k,
+      const X = W / 2 + (x - mid) * k,
         u = U(X);
       return [X, y + yy + rise * u * u];
     };

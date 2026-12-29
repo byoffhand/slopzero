@@ -180,6 +180,7 @@
           L.when.length + L.where.length + L.fine.length
             ? SZ.kit.details(d, { x: M, w: W - 2 * M, y, bold: 'schibsted', font: sf, fill: ink, rule: 4 })
             : { svg: '', y2: y };
+      let give = 0;
       const mk = (y, fill) =>
         SZ.rag(d.title, {
           font: tf,
@@ -188,14 +189,14 @@
           width: W - 2 * M,
           maxH: 330 * Y,
           maxLines: 4,
-          maxSize: (tight ? 230 : 160) * Math.max(1, Y),
+          maxSize: give || (tight ? 230 : 160) * Math.max(1, Y),
           lead: tight ? 0.88 : 0.96,
           track: tight ? 0 : tf === 'bricolage' ? -0.008 : -0.025,
           fill,
         });
-      const t0 = mk(0),
-        th = t0.y2 - t0.y1,
-        i0 = info(0).y2,
+      let t0 = mk(0),
+        th = t0.y2 - t0.y1;
+      const i0 = info(0).y2,
         s0 = over.length
           ? SZ.para(over, {
               font: sf,
@@ -212,6 +213,34 @@
         high = flip || (up2 && !bleed),
         top = high && away,
         split = !high && away;
+      /* petals are drawn on squares. Four across is best, and the headline gives a little so that whole rows fit */
+      let across = 4,
+        down = 0;
+      if (kind === 'petals') {
+        const w = W - 2 * M,
+          rest = H - 2 * M - (s0 ? s0 + 32 : 0) - i0 - 90,
+          full = t0.size,
+          tried = [1, 0.94, 0.88, 0.82, 0.76, 0.7].map((q) => {
+            give = full * q;
+            const t = mk(0);
+            return { q, t, h: t.y2 - t.y1 };
+          });
+        let least = 1e9;
+        for (const { q, t, h } of tried)
+          for (const c of [4, 3, 5, 6, 7, 8]) {
+            const r = Math.floor((rest - h) / (w / c)),
+              cost = rest - h - (r * w) / c + Math.abs(c - 4) * w * 0.045 + (1 - q) * th * 0.5;
+            if (r >= (c < 8 ? 2 : 1) && cost < least) {
+              least = cost;
+              across = c;
+              down = r;
+              give = full * q;
+              t0 = t;
+            }
+          }
+        if (least === 1e9) give = 0;
+        th = t0.y2 - t0.y1;
+      }
       SZ.note(
         'layout',
         top
@@ -417,10 +446,13 @@
           arc(...c2[1], other || byL[1]);
         } else {
           /* petals: one quarter-round, turned by rule, then printed again over circles in a second ink */
-          const c = 4,
+          /* the squares stay square, so circles stay round */
+          const c = across,
             s = aw / c,
-            rr = Math.max(2, Math.round(ah / s)),
-            sy = ah / rr,
+            rr = Math.max(1, down),
+            sy = s,
+            /* what is left over goes beside the words, so the pattern keeps to the margin */
+            y0 = a1 + Math.max(0, ah - rr * s) * (split ? 0.5 : high ? 1 : 0),
             leaf = (x, y, w, h, flip, f) => {
               const over = (d) => {
                 art += P(d, f, mul);
@@ -437,7 +469,7 @@
           for (let j = 0; j < rr; j++)
             for (let i = 0; i < c; i++) {
               const x = M + i * s,
-                y = a1 + j * sy;
+                y = y0 + j * sy;
               leaf(x, y, s, sy, (i + j) % 2 === 0, byL[turn % 2 ? 0 : (j + i) % 2]);
               if (turn < 2) dot(x + s / 2, y + sy / 2, Math.min(s, sy) / 2, byL[2], mul);
               else leaf(x, y, s, sy, (i + j) % 2 === 1, byL[2]);
