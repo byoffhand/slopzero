@@ -269,14 +269,13 @@
         g += lines.join('');
         if (role === 'title' && loved) {
           const r = s * 0.78,
-            cx = Math.min(x + q.w - r * 0.1, W - M * 0.5 - r),
-            cy = y + r * 0.02;
+            cx = Math.min(x + q.w - r * 0.2, W - M * 0.5 - r),
+            cy = y + r * 0.1;
           const tag = me;
           g +=
             O(cx, cy, r * 1.16, bg) +
-            O(cx - r * 0.72, cy + r * 0.98, r * 0.3, tag) +
             O(cx, cy, r, tag) +
-            heart(cx, cy + r * 0.06, r * 0.5, C.on(tag, ['#ff8fb1', '#e5386f', '#ffffff'], 2));
+            heart(cx, cy + r * 0.05, r * 0.54, C.on(tag, ['#ff8fb1', '#e5386f', '#ffffff'], 2));
         }
       });
       if (box) {
