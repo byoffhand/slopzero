@@ -5,7 +5,10 @@
   "compatibility_date": "2026-12-07",
   "main": "worker.js",
   // The star also catches /slopzero with no slash and /slopzero?anything
-  "routes": [{ "pattern": "byoffhand.com/slopzero*", "zone_name": "byoffhand.com" }],
+  "routes": [
+    { "pattern": "byoffhand.com/slopzero*", "zone_name": "byoffhand.com" },
+    { "pattern": "www.byoffhand.com/slopzero*", "zone_name": "byoffhand.com" },
+  ],
   "workers_dev": false,
   "assets": {
     "directory": ".", // .assetsignore lists what gets uploaded
