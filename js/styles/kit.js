@@ -283,13 +283,23 @@
           Math.max(t[0].h, t[1].h) +
           (t[0].h + t[1].h) * 0.01 +
           t.flatMap((q) => q.items).filter((q) => q.cmds.str.length < 4).length * size * 1.3,
-        split = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65]
+        /* a date broken over two lines reads badly, so when a slightly smaller size keeps every line whole, use it */
+        whole = inner / (wide(L.when, size) + wide(L.where, size) + 2);
+      if (whole >= 0.8) {
+        const s = size * Math.min(1, whole);
+        add(
+          set(L.when, s, { ...left, width: wide(L.when, s) + 1 }),
+          set(L.where, s, { ...right, width: wide(L.where, s) + 1 }),
+        );
+      } else {
+        const split = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65]
           .map((k) => [
             set(L.when, size, { ...left, width: inner * k }),
             set(L.where, size, { ...right, width: inner * (1 - k) }),
           ])
           .sort((p, q) => cost(p) - cost(q));
-      add(...split[0]);
+        add(...split[0]);
+      }
     } else if (L.when.length || L.where.length) add(set([...L.when, ...L.where], size, mid));
     if (L.fine.length) {
       if (y) y += size * 0.66;
@@ -316,14 +326,18 @@
         y += o.rule + z * 0.42;
       }
       if (tops.length) {
-        const wd = tops.map((q) => Math.max(...q.map((s) => (SZ.outline(o.bold, s, 0).w * z) / 100)));
-        let cw = tops.length < 2 ? [o.w] : [Math.min(o.w * 0.6, Math.max(o.w * 0.4, wd[0] + 8))];
+        const wd = tops.map((q) => Math.max(...q.map((s) => (SZ.outline(o.bold, s, 0).w * z) / 100))),
+          /* date and place share one size: a long place takes both down a little, never just itself */
+          fits = tops.length < 2 ? 1 : (o.w - gap - 8) / (wd[0] + wd[1]),
+          t = fits < 1 && fits >= 0.87 ? fits : 1,
+          most = fits >= 0.87 ? o.w - gap - wd[1] * t : o.w * 0.6;
+        let cw = tops.length < 2 ? [o.w] : [Math.min(most, Math.max(o.w * 0.4, wd[0] * t + 8))];
         if (tops.length > 1) cw.push(o.w - cw[0] - gap);
         let y2 = y;
         tops.forEach((q, i) => {
           const s = SZ.para(q, {
             font: o.bold,
-            size: z,
+            size: z * t,
             x: o.x + (i ? cw[0] + gap : 0),
             y,
             width: cw[i],

@@ -64,7 +64,7 @@
         lead: font === 'league' || font === 'sofia' ? 0.92 : 0.9,
         anchor: 'l',
         fill: c.ink,
-        track: font === 'schibsted' || font === 'bricolage' ? -0.025 : 0,
+        track: { schibsted: -0.025, bricolage: -0.008 }[font] || 0,
       }),
       th = t.y2 - t.y1;
     return {
@@ -278,7 +278,7 @@
         stack: 0.9,
         fruit: 0.8,
         tide: 0.92,
-        summit: 0.8,
+        summit: 0.72,
         bunch: 0.88,
         wings: 1,
       }[kind];

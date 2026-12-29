@@ -148,7 +148,7 @@
         width = W - 2 * M,
         x = mid ? W / 2 : M,
         anchor = mid ? 'm' : 'l',
-        top = layout === 'corners' ? W * 0.085 : W * 0.06,
+        top = layout === 'corners' ? W * 0.1 : W * 0.06,
         full = (W / 900) * 46 * near;
       /* what goes on the labels: who else is on, or the small print when nobody is */
       const said = L.support.length ? L.support : L.fine.slice(0, 2),

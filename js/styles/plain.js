@@ -18,7 +18,10 @@
         width = W - 2 * M,
         ink = C.on(p.bg, [p.ink, p.light, p.dark], 4.5),
         /* one colour besides the ink, or none if the ground won't carry it */
-        hot = [p.a, p.c, p.b].find((c) => C.contrast(p.bg, c) >= 3 && C.contrast(ink, c) >= 1.4) || ink,
+        hot =
+          [p.a, p.c, p.b].find(
+            (c) => C.contrast(p.bg, c) >= (C.L(p.bg) < 0.4 ? 4.6 : 3) && C.contrast(ink, c) >= 1.4,
+          ) || ink,
         layout = R.layout.pick(['top', 'foot', 'top', 'top']),
         accent = R.art.pick(['when', 'title', 'none', 'when']),
         [head, text] = R.type.pick([
@@ -68,13 +71,14 @@
           });
         let extra = '',
           y = 0;
-        const more = [...(d.kicker ? [d.kicker] : []), ...L.support];
+        const foot = layout === 'foot',
+          more = [...(d.kicker ? [d.kicker] : []), ...(foot ? [] : L.support)];
         if (more.length) {
           const s = flow(more, { font: text, size: S, x: M, y: 0, width, fill: ink });
           extra = s.svg;
           y = s.h;
         }
-        const f = facts(L, {
+        const f = facts(foot ? { ...L, fine: [...L.support, ...L.fine] } : L, {
           x: M,
           width,
           size: S,

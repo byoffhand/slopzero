@@ -56,7 +56,7 @@
         maxLines: 4,
         maxSize: (tight ? 250 : 178) * Math.max(1, Y),
         lead: tight ? 0.88 : 0.96,
-        track: tight ? 0 : -0.025,
+        track: tight ? 0 : tf === 'bricolage' ? -0.008 : -0.025,
         fill: ink,
       }),
       th = t.y2 - t.y1,
@@ -190,7 +190,7 @@
           maxLines: 4,
           maxSize: (tight ? 230 : 160) * Math.max(1, Y),
           lead: tight ? 0.88 : 0.96,
-          track: tight ? 0 : -0.025,
+          track: tight ? 0 : tf === 'bricolage' ? -0.008 : -0.025,
           fill,
         });
       const t0 = mk(0),

@@ -136,9 +136,11 @@
                   [marks[0], first ? 0.82 : 0.2, 0.96, first ? -9 : 8],
                   [marks[1], first ? 0.53 : 0.49, 0.8, -6],
                 ].slice(0, foot);
+                /* one on its own stands in the middle */
+                if (foot === 1) under[0] = [front[0], 0.5, 0.8, first ? 6 : -6];
                 for (const [o, x, m, turn] of under) {
                   const s = low * m * even(o, 200, 215);
-                  g += sticker(o, c, keep(o, x * W, s), H + (m === 0.8 ? 36 : 4), s, turn);
+                  g += sticker(o, c, keep(o, x * W, s), H + (m === 0.8 && foot > 1 ? 36 : 4), s, turn);
                 }
               } else y = Math.max(40, free / 2);
               if (d.kicker) {
