@@ -114,8 +114,11 @@
     R.used(won[0]);
     return won;
   };
-  const drawing = (R, list) => {
-    const k = R.art.pick(list);
+  /* `more` holds the drawings a layout only takes on when asked, so that any drawing can follow a poster from layout to layout */
+  const drawing = (R, list, more) => {
+    const x = R.art.f() * list.length,
+      spare = (x % 1) / 0.12,
+      k = more && R.art.free && spare < 1 ? more[Math.floor(spare * more.length)] : list[Math.floor(x)];
     SZ.note('art', A.artName(k));
     return k;
   };

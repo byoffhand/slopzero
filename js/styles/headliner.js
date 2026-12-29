@@ -42,7 +42,7 @@
         r = Math.max(W * 0.5, Math.min(W * 0.62, (H - y1) * 0.64)),
         cy = y1 + r,
         cx = W * R.layout.minor.pick([0.56, 0.5, 0.44]),
-        kind = drawing(R, ['ripple', 'simmer', 'swell', 'sway', 'turned']);
+        kind = drawing(R, ['ripple', 'simmer', 'swell', 'sway', 'turned'], ['gather']);
       const ds = t.items.map((i) => i.d).join(''),
         id = SZ.id(),
         art = G(
@@ -337,6 +337,7 @@
 
   SZ.styles.headliner = {
     name: 'Headliner',
+    fits: true,
     palettes: ['tomato'],
     make(d, _, p, cast) {
       const R = fresh(cast);
